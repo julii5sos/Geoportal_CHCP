@@ -293,7 +293,8 @@
     const anios = prodInfo(prod).anios, a = anioActual(prod);
     if (barra.dataset.prod !== prod || !$('#pe-anio')) {
       barra.dataset.prod = prod;
-      barra.innerHTML = `<button type="button" class="pe-play" id="pe-play" aria-label="Reproducir los años">${icon('play', 16)}</button><span class="pe-anios-ext">${anios[0]}</span><input type="range" id="pe-anio" min="${anios[0]}" max="${anios[anios.length - 1]}" step="1" aria-label="Año"><span class="pe-anios-ext">${anios[anios.length - 1]}</span><output id="pe-anio-v"></output>`;
+      barra.innerHTML = `<button type="button" class="pe-play" id="pe-play" aria-label="Reproducir los años">${icon('play', 16)}</button><span class="pe-anios-ext">${anios[0]}</span><input type="range" id="pe-anio" min="${anios[0]}" max="${anios[anios.length - 1]}" step="1" aria-label="Año"><span class="pe-anios-ext">${anios[anios.length - 1]}</span><output id="pe-anio-v"></output><button type="button" class="pe-gif" id="pe-gif" title="Animación por años y descarga en GIF">${icon('download', 15)} GIF</button>`;
+      $('#pe-gif').addEventListener('click', abrirAnimacion);
       $('#pe-anio').addEventListener('input', (e) => { $('#pe-anio-v').textContent = e.target.value; });
       $('#pe-anio').addEventListener('change', (e) => ponerAnio(prod, Number(e.target.value)));
       $('#pe-play').addEventListener('click', () => {
@@ -305,6 +306,16 @@
     }
     barra.hidden = false;
     $('#pe-anio').value = a; $('#pe-anio-v').textContent = a;
+  }
+  function abrirAnimacion() {
+    const T = TEMA[st.tema];
+    const nombres = Object.fromEntries(Object.entries(st.series.territorios || {}).map(([id, x]) => [id, x.nombre]));
+    const contornoDe = (id) => {
+      const f = id === 'chcp' ? st.territory.basin : st.territory.subbasins.features.find((x) => x.properties.id === id);
+      return P.poligonos(f).flat();
+    };
+    window.CHCP_ANIMACION.abrir({ series: st.series, territorios: nombres, idInicial: st.vistaPol ? 'chcp' : st.id, prodInicial: T.prod,
+      bytes: bytesCache, serieFile, contornoDe, esc });
   }
   async function ponerAnio(prod, anio, conPanel = true) {
     st.anio[prod] = anio;
