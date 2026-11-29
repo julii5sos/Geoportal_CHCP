@@ -194,39 +194,39 @@
     const figs = [];
     const ley = new Map((st.data.leyendas_valores?.sinia_2021_detalle || []).map((x) => [x.codigo, x]));
     if (val('sinia_2021_detalle') && ley.size) {
-      figs.push({ id: 'sinia_det', tipo: 'valores', titulo: 'Cobertura y uso del suelo · SINIA 2021', archivo: mapFile(t.id, 'sinia_2021_detalle.v.png'), limites: t.mapas.limites,
+      figs.push({ id: 'sinia_det', tipo: 'valores', titulo: 'Cobertura y uso del suelo (SINIA 2021)', archivo: mapFile(t.id, 'sinia_2021_detalle.v.png'), limites: t.mapas.limites,
         clases: [...ley.values()].map((x) => ({ valor: x.codigo, color: x.color, etiqueta: x.categoria.replace(/^Código \d+ · /, '').replace(/ \(informe oficial; sin verificar en la cuenca\)$/, '') })),
         lectura: 'Cartografía oficial de MiAMBIENTE (raster de 10 m) con sus colores. Los bosques de esta capa son la base de la fragmentación y la conectividad.' });
     } else if (capa('sinia_2021')) figs.push(png('sinia_2021'));
     const esri = st.series?.productos?.esri;
     if (val('esri_2024') && esri) {
-      figs.push({ id: 'esri_2024', tipo: 'valores', titulo: 'Cobertura y uso del suelo 2024 · ESRI', archivo: mapFile(t.id, 'esri_2024.v.png'), limites: t.mapas.limites,
+      figs.push({ id: 'esri_2024', tipo: 'valores', titulo: 'Cobertura y uso del suelo 2024 (ESRI)', archivo: mapFile(t.id, 'esri_2024.v.png'), limites: t.mapas.limites,
         clases: esri.clases, lectura: 'Clasificación automática de Sentinel-2 (10 m) con los colores de ESRI. «Árboles» no es la misma definición de bosque que SINIA o JRC.' });
     }
     if (capa('jrc_2025')) figs.push(png('jrc_2025'));
     if (serie('hansen')) {
       const p = st.series.productos.hansen;
-      figs.push({ id: 'hansen_todo', tipo: 'valores', titulo: 'Pérdida de cobertura arbórea 2001–2025 · Hansen GFC', archivo: window.CHCP.serieFile(`mapas/${t.id}/hansen.v.png`), limites: st.series.territorios[t.id].mapas.hansen.limites,
+      figs.push({ id: 'hansen_todo', tipo: 'valores', titulo: 'Pérdida de cobertura arbórea 2001–2025 (Hansen GFC)', archivo: window.CHCP.serieFile(`mapas/${t.id}/hansen.v.png`), limites: st.series.territorios[t.id].mapas.hansen.limites,
         clases: p.clases, rampa: { colores: [p.clases[0].color, p.clases[p.clases.length - 1].color], etiquetas: ['2001', '2025'] },
         lectura: 'Año de la pérdida (30 m). Solo la pérdida de 2021–2025 cuenta para la preevaluación. Incluye cosecha de plantaciones; no indica la causa.' });
     } else if (capa('hansen')) figs.push(png('hansen'));
     if (capa('esri_cambio')) figs.push(png('esri_cambio'));
     const codGedi = st.data.codificacion_valores?.gedi;
     if (val('gedi') && codGedi) {
-      figs.push({ id: 'gedi', tipo: 'valores', titulo: 'Altura del dosel · GEDI', archivo: mapFile(t.id, 'gedi.v.png'), limites: t.mapas.limites,
+      figs.push({ id: 'gedi', tipo: 'valores', titulo: 'Altura del dosel (GEDI)', archivo: mapFile(t.id, 'gedi.v.png'), limites: t.mapas.limites,
         continuo: { minimo: 0, maximo: 30, paleta: GEDI_PALETA, codec: codGedi }, rampa: { colores: GEDI_PALETA, etiquetas: ['0 m', '15 m', '≥ 30 m'] },
         lectura: 'Altura del dosel estimada con el láser GEDI (NASA). Las zonas sin huellas válidas quedan sin color.' });
     }
     if (serie('ndvi')) {
       const p = st.series.productos.ndvi, anio = Math.max(...p.anios);
-      figs.push({ id: 'ndvi_anio', tipo: 'valores', titulo: `Vigor de la vegetación ${anio} · NDVI Sentinel-2`, archivo: window.CHCP.serieFile(`mapas/${t.id}/ndvi_${anio}.v.png`), limites: st.series.territorios[t.id].mapas.ndvi.limites,
+      figs.push({ id: 'ndvi_anio', tipo: 'valores', titulo: `Vigor de la vegetación ${anio}, NDVI Sentinel-2`, archivo: window.CHCP.serieFile(`mapas/${t.id}/ndvi_${anio}.v.png`), limites: st.series.territorios[t.id].mapas.ndvi.limites,
         clases: p.clases, lectura: 'Mediana anual sin nubes, con la escala de colores NDVI de Copernicus Browser. Describe vigor, no tipo de cobertura.' });
     }
     if (capa('ndvi_cambio')) figs.push(png('ndvi_cambio'));
     if (capa('coincidencia')) figs.push(png('coincidencia'));
     if (t.id !== 'chcp') figs.push({ id: 'red', tipo: 'red', titulo: 'Parches de bosque y red de conectividad', leyenda: '<div class="fi-legend"><span><i style="background:#1b5e20"></i>Importancia alta</span><span><i style="background:#66bb6a"></i>Media</span><span><i style="background:#c5e1a5"></i>Baja</span><span><i class="dash"></i>Brecha candidata</span></div>',
       lectura: 'Bosque oficial 2021 en parches, según su aporte a la conectividad (dIIC), y las brechas que convendría cerrar.' });
-    figs.push({ id: 'corredores', tipo: 'corredores', titulo: 'Corredores y puntos críticos · Almanaque Azul',
+    figs.push({ id: 'corredores', tipo: 'corredores', titulo: 'Corredores y puntos críticos (Almanaque Azul)',
       leyenda: '<div class="fi-legend"><span><i style="background:#1b5e2059;border:1.5px solid #1b5e20"></i>Conectividad alta</span><span><i style="background:#9ccc6559;border:1.5px solid #9ccc65"></i>Mediana</span><span><i style="background:#ffb74d59;border:1.5px solid #ffb74d"></i>Media-baja</span><span><i style="background:#ce93d866;border:1.5px solid #4a148c"></i>Corredor Biológico Mesoamericano</span><span><i class="pt"></i>Punto crítico</span></div>',
       lectura: 'Corredores de conectividad y puntos críticos publicados en el Almanaque Azul (2024), con el Corredor Biológico Mesoamericano resaltado. Es la referencia que usa la prioridad de visita.' });
     if (capa('eri')) {
@@ -253,7 +253,7 @@
     const n = t.ndvi;
     if (t.poligono && n?.ndvi_delta_medio != null) {
       const dp = n.ndvi_delta_medio, partep = t.area_ha ? n.ndvi_disminucion / t.area_ha * 100 : null;
-      return `<section class="fi-sec fi-two" id="fi-vigor"><div><h2>${icon('trend', 22)} Vigor de la vegetación · NDVI Sentinel-2</h2>
+      return `<section class="fi-sec fi-two" id="fi-vigor"><div><h2>${icon('trend', 22)} Vigor de la vegetación (NDVI Sentinel-2)</h2>
         <p><b>${dp <= -0.05 ? 'El vigor medio de la vegetación disminuyó de forma apreciable.' : dp >= 0.05 ? 'El vigor medio de la vegetación aumentó.' : 'El vigor medio se mantuvo prácticamente estable.'}</b> Cambio medio del NDVI entre 2020 y 2025: ${dp > 0 ? '+' : ''}${number(dp, 3)}. ${hectares(n.ndvi_disminucion)}${partep == null ? '' : ` (${pct(partep, 1)} del área)`} tuvieron un descenso fuerte (≥ 0.15) partiendo de vegetación vigorosa.</p></div>
         <div><h3>Cómo leer el NDVI</h3><ul class="fi-list"><li>Va de −1 a 1; la vegetación densa y sana suele estar entre 0.6 y 0.9.</li><li>Es la quinta fuente del índice de preevaluación (peso 0.5): solo suma cuando el descenso es extenso.</li><li>Un descenso aislado no prueba deforestación: puede ser cosecha, sequía, quema o nubes residuales. Por eso se contrasta con JRC, Hansen y ESRI en el mapa de señales coincidentes.</li></ul></div></section>`;
     }
@@ -261,7 +261,7 @@
     const d = n.ndvi_delta_medio ?? (n.ndvi_final_medio - n.ndvi_inicial_medio);
     const lectura = d <= -0.05 ? 'El vigor medio de la vegetación disminuyó de forma apreciable.' : d >= 0.05 ? 'El vigor medio de la vegetación aumentó.' : 'El vigor medio se mantuvo prácticamente estable.';
     const parte = t.area_ha ? n.ndvi_disminucion / t.area_ha * 100 : null;
-    return `<section class="fi-sec fi-two" id="fi-vigor"><div><h2>${icon('trend', 22)} Vigor de la vegetación · NDVI Sentinel-2</h2>
+    return `<section class="fi-sec fi-two" id="fi-vigor"><div><h2>${icon('trend', 22)} Vigor de la vegetación (NDVI Sentinel-2)</h2>
       ${bars([{ l: 'NDVI 2020', v: n.ndvi_inicial_medio, c: '#a6d96a' }, { l: 'NDVI 2025', v: n.ndvi_final_medio, c: d < 0 ? '#d8b365' : '#1a9850' }], (v) => number(v, 2))}
       <p><b>${lectura}</b> Cambio medio ${d > 0 ? '+' : ''}${number(d, 3)}. ${hectares(n.ndvi_disminucion)}${parte == null ? '' : ` (${pct(parte, 1)} del territorio)`} tuvieron un descenso fuerte (≥ 0.15) partiendo de vegetación vigorosa.</p></div>
       <div><h3>Cómo leer el NDVI</h3><ul class="fi-list"><li>Va de −1 a 1; la vegetación densa y sana suele estar entre 0.6 y 0.9.</li><li>Es la quinta fuente del índice de preevaluación (peso 0.5): solo suma cuando el descenso es extenso.</li><li>Un descenso aislado no prueba deforestación: puede ser cosecha, sequía, quema o nubes residuales. Por eso se contrasta con JRC, Hansen y ESRI en el mapa de señales coincidentes.</li></ul></div></section>`;
@@ -306,7 +306,7 @@
     const puntos = (st.territory.critical_points?.features || []).filter((p) => feature && RED && RED.puntoEnPoligono(p.geometry.coordinates, feature.geometry));
     const corr = t.corredores?.lista || [];
     const notas = new Map((st.territory.corridors?.features || []).map((f) => [f.properties.nombre, f.properties]));
-    return `<section class="fi-sec"><h2>${icon('map', 22)} Corredores y puntos críticos · Almanaque Azul</h2>
+    return `<section class="fi-sec"><h2>${icon('map', 22)} Corredores y puntos críticos (Almanaque Azul)</h2>
       <p>${pct(t.corredores?.porcentaje, 1)} ${t.poligono ? 'del área' : 'del territorio'} (${hectares(t.corredores?.area_ha)}) está dentro de corredores biológicos publicados en el Almanaque Azul${t.corredores?.intersecta_mesoamericano ? ', incluido el Corredor Biológico Mesoamericano' : ''}.${!corr.length && t.corredores?.distancia_mas_cercano_m ? ` El corredor más cercano está a ${number(t.corredores.distancia_mas_cercano_m / 1000, 1)} km.` : ''}</p>
       ${corr.length ? `<table class="fi-table"><thead><tr><th>Corredor</th><th>Categoría de conectividad</th><th>Superficie en la subcuenca</th><th>Condición media</th></tr></thead><tbody>${corr.map((c) => { const n = notas.get(c.nombre) || {}; return `<tr><td><i class="fi-dot" style="background:${COLOR_CORREDOR[c.categoria] || '#7fae00'}"></i>${esc(c.nombre)}</td><td>${esc(c.categoria || '—')}</td><td>${hectares(c.interseccion_ha)}</td><td>${n.cond_promedio == null ? '—' : number(n.cond_promedio, 1)}</td></tr>`; }).join('')}</tbody></table>` : ''}
       ${puntos.length ? `<h3>Puntos críticos dentro ${t.poligono ? 'del área' : 'de la subcuenca'}</h3><ul class="fi-list">${puntos.map((p) => `<li>${esc(p.properties.notas || p.properties.nombre || 'Punto crítico')}</li>`).join('')}</ul>` : `<p class="fi-note">No hay puntos críticos del Almanaque Azul dentro de ${t.poligono ? 'esta área' : 'esta subcuenca'}.</p>`}
@@ -581,15 +581,15 @@
       <section class="fi-sec fi-gal-sec"><h2>${icon('layers', 22)} Mapas temáticos</h2><p class="fi-note">Cada mapa muestra una fuente distinta sobre el mismo territorio, con los colores que usa cada fuente. Los ríos están en el mapa de la subcuenca y los corredores del Almanaque Azul tienen su propio mapa. El mapa base se cambia con el selector del mapa de arriba.</p>${seccionGaleria(t)}</section>
       <section class="fi-sec" id="fi-indicadores"><h2>${icon('chart', 22)} Indicadores y comparación con las demás subcuencas</h2><p class="fi-note">Verde: mejor que la mayoría de subcuencas; ámbar: intermedio; rojo: entre las más desfavorables. La comparación es relativa a la CHCP, no un umbral normativo.</p><div class="fi-inds">${indicadores}</div></section>
       ${seccionRelativa(t)}
-      <section class="fi-sec fi-two fi-dinamica" id="fi-dinamica"><div><h2>${icon('forest', 22)} Estado del bosque en 2025 · JRC</h2>${donut(jrc, hectares(t.area_ha, 0))}
-        <h3>Pérdida de cobertura arbórea por año · Hansen</h3>${bars(serie.filter((x) => x.hansen_perdida_ha != null).map((x) => ({ l: String(x.anio), v: x.hansen_perdida_ha, c: colorHansen(x.anio) })), (v) => hectares(v))}</div>
-        <div><h2>${icon('trend', 22)} Evolución 2020–2025 · JRC (ha)</h2>${serie.some((x) => x.jrc_deforestacion_ha != null) ? line(serie, [{ k: 'jrc_degradacion_ha', l: 'Degradado', c: '#649b23' }, { k: 'jrc_regeneracion_ha', l: 'Regeneración', c: '#d2fa3c' }, { k: 'jrc_deforestacion_ha', l: 'Deforestado', c: '#ff870f' }]) : '<p class="fi-pending">Sin serie anual para este territorio.</p>'}
+      <section class="fi-sec fi-two fi-dinamica" id="fi-dinamica"><div><h2>${icon('forest', 22)} Estado del bosque en 2025 (JRC)</h2>${donut(jrc, hectares(t.area_ha, 0))}
+        <h3>Pérdida de cobertura arbórea por año (Hansen)</h3>${bars(serie.filter((x) => x.hansen_perdida_ha != null).map((x) => ({ l: String(x.anio), v: x.hansen_perdida_ha, c: colorHansen(x.anio) })), (v) => hectares(v))}</div>
+        <div><h2>${icon('trend', 22)} Evolución 2020–2025 en ha (JRC)</h2>${serie.some((x) => x.jrc_deforestacion_ha != null) ? line(serie, [{ k: 'jrc_degradacion_ha', l: 'Degradado', c: '#649b23' }, { k: 'jrc_regeneracion_ha', l: 'Regeneración', c: '#d2fa3c' }, { k: 'jrc_deforestacion_ha', l: 'Deforestado', c: '#ff870f' }]) : '<p class="fi-pending">Sin serie anual para este territorio.</p>'}
         ${serie.some((x) => x.jrc_deforestacion_ha != null) ? '<p class="fi-note">Superficie en cada estado al cierre de cada año. JRC acumula: un píxel deforestado en 2010 sigue contando como deforestado en 2025, por eso las líneas cambian poco. Lo nuevo de cada año se ve mejor en la pérdida anual de Hansen.</p>' : ''}</div></section>
       <section class="fi-sec fi-two"><div><h2>${icon('layers', 22)} Cartografía oficial SINIA</h2>${bars((t.sinia || []).map((s) => ({ l: `Bosque ${s.year}`, v: s.forest_pct, c: '#237A4B' })), (v) => pct(v))}<p class="fi-note">${t.poligono ? 'En un área dibujada se mide la cartografía 2021, que es la base de la fragmentación. Los demás años están en la ficha de cada subcuenca.' : 'Productos independientes con métodos y escalas distintos: la diferencia entre años no mide pérdida ni ganancia.'}</p></div>
         <div><h2>${icon('forest', 22)} Árboles y altura del dosel</h2><ul class="fi-list"><li><b>ESRI 2017→2024:</b> ${hectares(t.esri?.esri_salida)} pasaron de árboles a otra clase y ${hectares(t.esri?.esri_ganancia)} de otra clase a árboles; ${hectares(t.esri?.esri_estable)} se mantuvieron con árboles.</li><li><b>Altura media del dosel (GEDI):</b> ${t.gedi_altura_m == null ? 'sin muestras suficientes' : `${number(t.gedi_altura_m, 1)} m`}. ${t.gedi_altura_m == null ? '' : t.gedi_altura_m >= 20 ? 'Dosel alto, típico de bosque maduro.' : t.gedi_altura_m >= 10 ? 'Dosel intermedio: bosque secundario o intervenido.' : 'Dosel bajo: vegetación joven, rastrojo o áreas abiertas.'}</li></ul></div></section>
       ${seccionNdvi(t)}
       ${seccionEri(t)}
-      <section class="fi-sec" id="fi-estructura"><h2>${icon('network', 22)} Fragmentación y conectividad · bosque oficial 2021</h2>
+      <section class="fi-sec" id="fi-estructura"><h2>${icon('network', 22)} Fragmentación y conectividad, bosque oficial 2021</h2>
         ${e ? `<div class="fi-kv"><div><span>Parches</span><b>${number(e.metricas_clase.numero_parches, 0)}</b></div><div><span>Bosque</span><b>${hectares(e.metricas_clase.area_total_bosque_ha)}</b></div><div><span>Redes separadas</span><b>${number(e.metricas_red.numero_componentes, 0)}</b></div><div><span>Conexiones</span><b>${number(e.metricas_red.numero_aristas, 0)}</b></div><div><span>Aislados</span><b>${number(e.metricas_red.numero_parches_aislados, 0)}</b></div><div><span>Cohesión</span><b>${mp?.cohesion == null ? '—' : number(mp.cohesion, 1)}</b></div><div><span>IIC</span><b>${mp?.iic == null ? '—' : number(mp.iic, 4)}</b></div><div><span>Distancia entre parches</span><b>${mp?.enn_medio_m == null ? '—' : `${number(mp.enn_medio_m, 0)} m`}</b></div></div>
         ${lecturaFragmentacion(t)}
         <h3>Bosque interior (área núcleo)</h3>${nucleoTabla}
@@ -627,8 +627,8 @@
   // Los corredores del Almanaque Azul tienen su propio mapa en la galería; en los demás mapas no se
   // superponen para no tapar la capa de cada fuente.
   function referencias(map, puntos, conRios = true, conCorredores = false) {
-    if (conCorredores) L.geoJSON(st.territory.corridors, { style: (f) => { const c = COLOR_CORREDOR[f.properties.categoria_etiqueta] || '#7fae00'; return { color: c, weight: 1.5, fillColor: c, fillOpacity: 0.14 }; }, onEachFeature: (f, l) => l.bindTooltip(`${f.properties.nombre} · conectividad ${f.properties.categoria_etiqueta} (Almanaque Azul)`) }).addTo(map);
-    if (conRios && st.rios) L.geoJSON(st.rios, { style: { color: '#1f78b4', weight: 1, opacity: 0.85 }, onEachFeature: (f, l) => l.bindTooltip(esc(((f) => [f.properties.nombre || `${f.properties.tipo || 'Cauce'} sin nombre en la cartografía`, f.properties.nombre_alt && `(${f.properties.nombre_alt})`, f.properties.tributario_de && `· afluente del ${f.properties.tributario_de}`].filter(Boolean).join(' '))(f)), { sticky: true }) }).addTo(map);
+    if (conCorredores) L.geoJSON(st.territory.corridors, { style: (f) => { const c = COLOR_CORREDOR[f.properties.categoria_etiqueta] || '#7fae00'; return { color: c, weight: 1.5, fillColor: c, fillOpacity: 0.14 }; }, onEachFeature: (f, l) => l.bindTooltip(`${f.properties.nombre}, conectividad ${f.properties.categoria_etiqueta} (Almanaque Azul)`) }).addTo(map);
+    if (conRios && st.rios) L.geoJSON(st.rios, { style: { color: '#1f78b4', weight: 1, opacity: 0.85 }, onEachFeature: (f, l) => l.bindTooltip(esc(((f) => [f.properties.nombre || `${f.properties.tipo || 'Cauce'} sin nombre en la cartografía`, f.properties.nombre_alt && `(${f.properties.nombre_alt})`, f.properties.tributario_de && `(afluente del ${f.properties.tributario_de})`].filter(Boolean).join(' '))(f)), { sticky: true }) }).addTo(map);
     if (puntos) L.geoJSON(st.territory.critical_points, { pointToLayer: (_, ll) => L.circleMarker(ll, { radius: 5, color: '#fff', weight: 1.5, fillColor: '#f04438', fillOpacity: 1 }), onEachFeature: (f, l) => l.bindTooltip(esc(f.properties.notas || 'Punto crítico'), { maxWidth: 280 }) }).addTo(map);
   }
   /** Tirador en el borde inferior para agrandar o achicar el mapa (se recuerda). */
@@ -787,7 +787,7 @@
     try {
       const g = t.poligono ? await geometriaPoligono(t) : await api(`/api/v1/panel/geometry/${t.id}`);
       const color = { Alta: '#1b5e20', Media: '#66bb6a', Baja: '#c5e1a5' };
-      L.geoJSON(g.parches, { style: (f) => ({ color: '#0b3d17', weight: 0.6, fillColor: color[f.properties.prioridad_conectividad] || '#9ccc65', fillOpacity: 0.85 }), onEachFeature: (f, l) => l.bindTooltip(`Parche #${f.properties.patch_id} · ${hectares(f.properties.area_ha)} · importancia ${f.properties.prioridad_conectividad || '—'}`) }).addTo(map);
+      L.geoJSON(g.parches, { style: (f) => ({ color: '#0b3d17', weight: 0.6, fillColor: color[f.properties.prioridad_conectividad] || '#9ccc65', fillOpacity: 0.85 }), onEachFeature: (f, l) => l.bindTooltip(`Parche #${f.properties.patch_id}, ${hectares(f.properties.area_ha)}, importancia ${f.properties.prioridad_conectividad || '—'}`) }).addTo(map);
       L.geoJSON(g.brechas, { style: { color: '#ff5252', weight: 3, dashArray: '6 5' } }).addTo(map);
       L.geoJSON(g.ruta_corredor, { style: { color: '#ffd54f', weight: 2.5, dashArray: '2 4' } }).addTo(map);
       if (t.poligono) { velo(map, t, 0.5); area.bringToFront(); }
@@ -902,10 +902,10 @@
         : { color: '#c5e1a5', weight: 0.5, fillColor: '#c5e1a5', fillOpacity: 0.45 }),
       onEachFeature: (f, l) => {
         const id = f.properties.patch_id;
-        if (!rango.has(id)) { l.bindTooltip(`Parche #${id} · ${hectares(f.properties.area_ha)}`); return; }
+        if (!rango.has(id)) { l.bindTooltip(`Parche #${id}, ${hectares(f.properties.area_ha)}`); return; }
         const x = top[rango.get(id)];
         l.bindTooltip(`#${id}`, { permanent: true, direction: 'center', className: 'fi-diic-et' });
-        l.bindPopup(`<b>Parche #${id}</b><br>${hectares(x.area_ha)} · aporte ${pct(x.diic_pct)}<br>${x.es_puente ? 'Puente entre grupos' : 'Gran hábitat'}<br><a href="${destino(id)}">Verlo de cerca en la Plataforma →</a>`);
+        l.bindPopup(`<b>Parche #${id}</b><br>${hectares(x.area_ha)}, aporte ${pct(x.diic_pct)}<br>${x.es_puente ? 'Puente entre grupos' : 'Gran hábitat'}<br><a href="${destino(id)}">Verlo de cerca en la Plataforma →</a>`);
         l.on('dblclick', () => { location.href = destino(id); });
       },
     }).addTo(m);

@@ -35,9 +35,9 @@
 ] -%}
 <header class="nav">
   <div class="nav-in">
-    <div class="util"><a href="{{ url_for('index') }}">Inicio</a><a href="{{ url_for('methodology') }}#sources">Atribución de datos</a><span>WGS 84 · EPSG:4326</span></div>
+    <div class="util"><a href="{{ url_for('index') }}">Inicio</a><a href="{{ url_for('methodology') }}#sources">Atribución de datos</a><span>WGS 84, EPSG:4326</span></div>
     <div class="main-row">
-      <a class="wm" href="{{ url_for('index') }}" aria-label="Inicio · Geoportal de Conectividad Ecológica de la CHCP">{{ logo() }}<span><b>Geoportal CHCP</b><small>Conectividad ecológica</small></span></a>
+      <a class="wm" href="{{ url_for('index') }}" aria-label="Inicio, Geoportal de Conectividad Ecológica de la CHCP">{{ logo() }}<span><b>Geoportal CHCP</b><small>Conectividad ecológica</small></span></a>
       <nav class="links" id="links" aria-label="Secciones principales">
         {%- for clave, texto, href, sub in menu %}
         {%- set actual = active == clave or (sub and active in sub|map(attribute=0)|list) %}
@@ -59,7 +59,7 @@
   </div>
 </header>
 <div id="main-content" tabindex="-1">{% block body %}{% endblock %}</div>
-{% if not app_page %}<footer class="foot"><div class="wrap"><a class="wm" href="{{ url_for('index') }}">{{ logo() }}<span><b>Geoportal CHCP</b><small>Conectividad ecológica</small></span></a><p>Resultados indicativos para orientar una revisión. Las fuentes, períodos y limitaciones están en Metodología.</p>{% if sitio_estatico %}<p class="foot-links"><a href="descargas/Geoportal_CHCP_sin_conexion.zip" download>Descargar versión sin conexión (.zip)</a> · <a href="{{ repo_url or 'https://github.com/julii5sos/Geoportal_CHCP' }}" target="_blank" rel="noopener">Código y metodología en GitHub</a></p>{% endif %}</div></footer>{% endif %}
+{% if not app_page %}<footer class="foot"><div class="wrap"><a class="wm" href="{{ url_for('index') }}">{{ logo() }}<span><b>Geoportal CHCP</b><small>Conectividad ecológica</small></span></a><p>Resultados indicativos para orientar una revisión. Las fuentes, períodos y limitaciones están en Metodología.</p>{% if sitio_estatico %}<p class="foot-links"><a href="descargas/Geoportal_CHCP_sin_conexion.zip" download>Descargar versión sin conexión (.zip)</a>, <a href="{{ repo_url or 'https://github.com/julii5sos/Geoportal_CHCP' }}" target="_blank" rel="noopener">Código y metodología en GitHub</a></p>{% endif %}</div></footer>{% endif %}
 {% if use_map %}<script src="{{ url_for('static', filename='vendor/leaflet.js') }}"></script>{% endif %}
 {% if sitio_estatico %}<script>window.CHCP_STATIC = {{ static_map|tojson }}; window.CHCP_FULL_URL = {{ (full_app_url or "")|tojson }};</script>{% endif %}
 <script src="{{ url_for('static', filename='js/icons.js') }}"></script>

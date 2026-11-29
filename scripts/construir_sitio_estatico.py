@@ -121,7 +121,7 @@ def construir(destino: Path, app_completa: str, repo_url: str) -> list[str]:
                     ignore=shutil.ignore_patterns("__fixture*", "__fx*"))
     (destino / ".nojekyll").write_text("", encoding="utf-8")
     # Enlaces antiguos: monitoreo.html pasó a llamarse panel.html (estructura del portal modelo).
-    (destino / "monitoreo.html").write_text('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=panel.html"><title>Panel · Geoportal CHCP</title><script>location.replace("panel.html"+location.search+location.hash)</script>', encoding="utf-8")
+    (destino / "monitoreo.html").write_text('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=panel.html"><title>Panel, Geoportal CHCP</title><script>location.replace("panel.html"+location.search+location.hash)</script>', encoding="utf-8")
     (destino / "404.html").write_text('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=index.html"><title>Geoportal CHCP</title>', encoding="utf-8")
     return generados
 

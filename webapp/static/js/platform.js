@@ -75,7 +75,7 @@
   let currentBase = 'imagery';
   baseMaps[currentBase].addTo(map);
   map.setView([9.1, -79.7], 9);
-  map.on('mousemove', (event) => { $('#coords').innerHTML = `${icon('target', 16)}<span>Lat ${event.latlng.lat.toFixed(4)} · Lon ${event.latlng.lng.toFixed(4)}</span>`; });
+  map.on('mousemove', (event) => { $('#coords').innerHTML = `${icon('target', 16)}<span>Lat ${event.latlng.lat.toFixed(4)}, Lon ${event.latlng.lng.toFixed(4)}</span>`; });
   const LocateControl = L.Control.extend({
     options: {position: 'topleft'},
     onAdd() {
@@ -267,7 +267,7 @@
       ['2021_detallado','Uso y cobertura detallada 2021'],
       ['2023_general','Diagnóstico general 2023'],
     ].map(([value,label]) => `<option value="${value}" ${value === state.preview.officialSource ? 'selected' : ''}>${label}</option>`).join('');
-    const vegetationRows = `<div class="layer-source-control ${state.preview.loading.has('preview-ndvi') ? 'is-loading' : ''}"><div class="ly-h"><span class="tg"><input type="checkbox" data-preview="ndvi" ${ndviChecked ? 'checked' : ''} ${state.preview.loading.has('preview-ndvi') ? 'disabled' : ''} aria-label="Mostrar Sentinel-2 NDVI"><span></span></span><i class="layer-color ndvi-ramp"></i><label class="nm">Sentinel-2 · NDVI<small>Vigor de la vegetación; vista anual sin estadísticas</small></label></div><label class="layer-source-select">Año<select data-preview-year ${state.preview.loading.has('preview-ndvi') ? 'disabled' : ''}>${ndviYears}</select></label></div>`;
+    const vegetationRows = `<div class="layer-source-control ${state.preview.loading.has('preview-ndvi') ? 'is-loading' : ''}"><div class="ly-h"><span class="tg"><input type="checkbox" data-preview="ndvi" ${ndviChecked ? 'checked' : ''} ${state.preview.loading.has('preview-ndvi') ? 'disabled' : ''} aria-label="Mostrar Sentinel-2 NDVI"><span></span></span><i class="layer-color ndvi-ramp"></i><label class="nm">Sentinel-2 (NDVI)<small>Vigor de la vegetación; vista anual sin estadísticas</small></label></div><label class="layer-source-select">Año<select data-preview-year ${state.preview.loading.has('preview-ndvi') ? 'disabled' : ''}>${ndviYears}</select></label></div>`;
     const satelliteControl = (key, source, name, note, color, yearField = null, initial = null, final = null) => {
       const layerKey = `preview-${key}`;
       const checked = state.activeLayers.has(layerKey);
@@ -280,7 +280,7 @@
       + satelliteControl('hansen', 'hansen_gfc', 'Hansen Global Forest Change', 'Pérdida de cobertura arbórea por año', '#b42318', 'hansenYear', 2001, 2025)
       + satelliteControl('esri', 'esri_lulc', 'ESRI Land Use / Land Cover', 'Cobertura anual de 10 m', '#397d49', 'esriYear', 2017, 2025)
       + vegetationRows
-      + satelliteControl('gedi', 'gedi', 'GEDI · altura del dosel', 'Referencia estructural fija con cobertura parcial', '#225ea8');
+      + satelliteControl('gedi', 'gedi', 'GEDI, altura del dosel', 'Referencia estructural fija con cobertura parcial', '#225ea8');
     const officialRows = `<div class="layer-source-control ${state.preview.loading.has('preview-official') ? 'is-loading' : ''}"><div class="ly-h"><span class="tg"><input type="checkbox" data-preview="official" ${officialChecked ? 'checked' : ''} ${state.preview.loading.has('preview-official') ? 'disabled' : ''} aria-label="Mostrar cobertura oficial"><span></span></span><i class="layer-color official-ramp"></i><label class="nm">Coberturas oficiales de Panamá<small>Productos independientes; no forman una serie comparable por defecto</small></label></div><label class="layer-source-select">Producto<select data-preview-product ${state.preview.loading.has('preview-official') ? 'disabled' : ''}>${officialProducts}</select></label></div><div class="source-note"><small>Activar una capa solo cambia el mapa. Fragmentación y conectividad se ejecutan desde Realizar análisis.</small></div>`;
     const comparisonAction = `<div class="source-note structural-comparison-action"><b>Escenarios estructurales 2021 y 2023</b><small>Dos diagnósticos paralelos; no se interpreta como cambio causal.</small><button class="btn btn-s" id="compare-structural" type="button">Comparar conectividad 2021–2023</button></div>`;
     const productOptions = Object.entries(ANALYSIS_PRODUCTS).map(([value, item]) => `<option value="${value}" ${value === currentProduct() ? 'selected' : ''}>${item.label}</option>`).join('');
@@ -402,7 +402,7 @@
     corridorLayer = L.geoJSON(state.territory.corridors, {
       style: layerStyle('corridors'),
       onEachFeature: (feature, layer) => {
-        layer.bindTooltip(`${feature.properties?.nombre || 'Corredor publicado'} · clic para analizar`);
+        layer.bindTooltip(`${feature.properties?.nombre || 'Corredor publicado'}, clic para analizar`);
         layer.on('click', () => prepareCorridorFromMap(feature, layer));
       },
     }).addTo(map);
@@ -532,7 +532,7 @@
     const payload = {source, area:currentAreaRequest(), initial_year:state.wizard.initialYear, final_year:state.wizard.finalYear, parameters:{tree_cover_threshold:30}, territory_id:state.territoryId};
     if (['gedi','worldcover'].includes(source)) { payload.initial_year = null; payload.final_year = null; }
     const sequence = ++state.requestSequence;
-    writePortalState({analysisStatus:'processing',analysisTerritoryId:state.territoryId,analysisLabel:`${source} · evidencia complementaria`,analysisError:null});
+    writePortalState({analysisStatus:'processing',analysisTerritoryId:state.territoryId,analysisLabel:`${source}, evidencia complementaria`,analysisError:null});
     setBusy(true, 'Calculando evidencia complementaria', ['Validando el área', 'Consultando la fuente seleccionada', 'Calculando estadísticas', 'Preparando resultados']);
     $('#open-analysis').disabled = true;
     try {
@@ -565,7 +565,7 @@
     const cards = statistics.map(([key,value]) => metric(key.replaceAll('_',' '), typeof value === 'number' ? number(value,3) : value ?? 'Sin datos', result.source)).join('');
     const chart = annual?.length ? `<div class="chart-card"><h3>Pérdida anual (ha)</h3>${barChart(annual.map(item => ({label:item.year,value:item.value,formatted:hectares(item.value),color:'#e76f51'})))}</div>` : '';
     $('#results-title').textContent = result.source;
-    $('#results-subtitle').textContent = `${response.area.label} · evidencia independiente`;
+    $('#results-subtitle').textContent = `${response.area.label}, evidencia independiente`;
     $('#results-body').innerHTML = `<div class="metric-grid">${cards || metric('Estado','Sin observaciones válidas',result.source)}</div>${chart}<div class="res-sec"><h3>Metodología y límites</h3>${result.method ? `<p>${esc(result.method)}</p>` : ''}<ul class="warning-list">${(result.limitations || []).map(item => `<li>${esc(item)}</li>`).join('')}</ul></div><a class="btn btn-s download-link" href="/api/v1/results/${response.result_id}/download.zip">Descargar resultado y metadatos</a>`;
     $('#results-panel').classList.remove('closed');
     $('#results-reopen').hidden = true;
@@ -718,7 +718,7 @@
     }
     if (needsStructure) {
       const selectedNames = selected.map((key) => ({ecological:'preevaluación territorial',fragmentation:'fragmentación',connectivity:'conectividad'}[key])).join(', ');
-      body.innerHTML = `<h3>Parámetros estructurales</h3><p class="sub">Componentes seleccionados: ${esc(selectedNames)}.</p><div class="source-note"><b>SINIA–MiAMBIENTE · Bosques y Otras Tierras Boscosas</b><br>Referencia oficial 2021. No se considera equivalente a JRC o ESRI.</div><div class="parameter-grid"><div class="fld"><label for="wizard-distance">Distancia máxima</label><select id="wizard-distance">${[100,250,500,750,1000,1500,2000].map((value) => `<option value="${value}" ${value === state.wizard.maximumDistance ? 'selected' : ''}>${value} m</option>`).join('')}</select></div><div class="fld"><label for="wizard-min-area">Área mínima de parche</label><input id="wizard-min-area" type="number" min="0" max="500" step="0.1" value="${state.wizard.minimumPatchArea}"><span class="hint">Hectáreas. Cero conserva todos los parches identificados.</span></div></div>`;
+      body.innerHTML = `<h3>Parámetros estructurales</h3><p class="sub">Componentes seleccionados: ${esc(selectedNames)}.</p><div class="source-note"><b>SINIA–MiAMBIENTE, Bosques y Otras Tierras Boscosas</b><br>Referencia oficial 2021. No se considera equivalente a JRC o ESRI.</div><div class="parameter-grid"><div class="fld"><label for="wizard-distance">Distancia máxima</label><select id="wizard-distance">${[100,250,500,750,1000,1500,2000].map((value) => `<option value="${value}" ${value === state.wizard.maximumDistance ? 'selected' : ''}>${value} m</option>`).join('')}</select></div><div class="fld"><label for="wizard-min-area">Área mínima de parche</label><input id="wizard-min-area" type="number" min="0" max="500" step="0.1" value="${state.wizard.minimumPatchArea}"><span class="hint">Hectáreas. Cero conserva todos los parches identificados.</span></div></div>`;
       $('#wizard-distance').onchange = (event) => { state.wizard.maximumDistance = Number(event.target.value); };
       $('#wizard-min-area').oninput = (event) => { state.wizard.minimumPatchArea = Math.max(0, Number(event.target.value) || 0); };
       return;
@@ -810,7 +810,7 @@
     const sequence = ++state.requestSequence;
     $('#open-analysis').disabled = true;
     try {
-      setBusy(true, 'Etapa 1 de 2 · Preevaluación territorial', ['Validando el área', 'Consultando las cinco señales', 'Calculando el índice territorial', 'Mostrando el primer resultado']);
+      setBusy(true, 'Etapa 1 de 2, Preevaluación territorial', ['Validando el área', 'Consultando las cinco señales', 'Calculando el índice territorial', 'Mostrando el primer resultado']);
       const ecological = await api('/api/v1/evaluations/ecological', {method:'POST', body:JSON.stringify({area:currentAreaRequest(), territory_id:state.territoryId})});
       if (sequence !== state.requestSequence) return;
       state.result = ecological;
@@ -822,7 +822,7 @@
       writePortalState({resultId:ecological.result_id,resultTerritoryId:state.territoryId,resultCreatedUtc:ecological.created_utc,analysisStatus:'available',analysisTerritoryId:state.territoryId,analysisError:null});
       toast('Preevaluación lista. Continúa la estructura oficial 2021.');
 
-      setBusy(true, 'Etapa 2 de 2 · Estructura oficial 2021', ['Reutilizando la preevaluación', 'Consultando cobertura oficial', 'Preparando parches', 'Construyendo red', 'Integrando resultados']);
+      setBusy(true, 'Etapa 2 de 2, Estructura oficial 2021', ['Reutilizando la preevaluación', 'Consultando cobertura oficial', 'Preparando parches', 'Construyendo red', 'Integrando resultados']);
       const response = await api('/api/v1/evaluations/integrated', {method:'POST', body:JSON.stringify({area:currentAreaRequest(), maximum_distance_m:state.wizard.maximumDistance, minimum_patch_area_ha:state.wizard.minimumPatchArea, selected_components:selectedComponents, territory_id:state.territoryId})});
       if (sequence !== state.requestSequence) return;
       state.result = response;
@@ -923,7 +923,7 @@
   }
   function renderSiniaCoverages(container, response) {
     const products = response.result.products;
-    const forestRows = products.map((p) => ({label: String(p.year), value: p.forest_pct, formatted: `${number(p.forest_pct,1)} % · ${hectares(p.forest_ha)}`, color: '#237A4B'}));
+    const forestRows = products.map((p) => ({label: String(p.year), value: p.forest_pct, formatted: `${number(p.forest_pct,1)} %, ${hectares(p.forest_ha)}`, color: '#237A4B'}));
     container.innerHTML = `<div class="kpi-grid sinia-kpis">${products.map((p) => `<div class="kpi">${icon('forest',24)}<div><span>Bosque SINIA ${p.year}</span><b>${hectares(p.forest_ha)}</b><small>${number(p.forest_pct,1)} % del área clasificada</small></div></div>`).join('')}</div>
       <div class="chart-card"><h3>Bosques y otras tierras boscosas por producto</h3>${barChart(forestRows)}<div class="review-note">${esc(response.result.comparability_warning)}</div></div>
       <div class="sinia-grid">${products.map(siniaProductCard).join('')}</div>`;
@@ -1037,7 +1037,7 @@
       renderAnalysisMap(response);
       const views = resultViews(response);
       $('#results-title').textContent = 'Resultado del análisis';
-      $('#results-subtitle').textContent = `${response.area.label} · ${response.result.anio_inicial}–${response.result.anio_final}`;
+      $('#results-subtitle').textContent = `${response.area.label}, ${response.result.anio_inicial}–${response.result.anio_final}`;
       const tabs = ['summary','charts',...(views.concordance ? ['concordance'] : []),'interpretation','eri'];
       const labels = {summary:'Lectura',charts:'Gráficas',concordance:'Concordancia',interpretation:'Interpretación',eri:'ERI'};
       $('#results-body').innerHTML = `<div class="result-tabs" role="tablist">${tabs.map((key,index) => `<button role="tab" data-result-tab="${key}" aria-selected="${index === 0}">${labels[key]}</button>`).join('')}</div>${tabs.map((key,index) => `<div class="result-view" id="view-${key}" ${index ? 'hidden' : ''}>${views[key]}</div>`).join('')}`;
@@ -1142,12 +1142,12 @@
     prepareResultArea(response);
     const labels = {tmf:'JRC TMF',hansen:'Hansen GFC',esri:'ESRI LULC',gedi:'GEDI',ndvi:'Sentinel-2 NDVI'};
     const colors = {tmf:'#005a32',hansen:'#d62828',esri:'#3a7ca5',gedi:'#7a5195',ndvi:'#e9a23b'};
-    const signalRows = Object.entries(result.signals).map(([key,active]) => ({label:labels[key],value:active ? result.contributions[key] : 0,formatted:active ? `Activa · +${number(result.contributions[key],1)}` : 'Sin señal',color:active ? colors[key] : '#c9d2df'}));
+    const signalRows = Object.entries(result.signals).map(([key,active]) => ({label:labels[key],value:active ? result.contributions[key] : 0,formatted:active ? `Activa, +${number(result.contributions[key],1)}` : 'Sin señal',color:active ? colors[key] : '#c9d2df'}));
     const metrics = result.metrics;
     const signalCards = Object.entries(result.signals).map(([key,active]) => metric(labels[key], active ? 'Señal activa' : 'Sin señal', `${number(result.contributions[key],1)} de ${number(result.weights[key],1)} puntos`)).join('');
     const priorityColor = {Alta:'#b42318',Media:'#e9a23b',Preventiva:'#3a7ca5',Baja:'#1f8a70'}[result.priority] || '#0a4393';
     $('#results-title').textContent = 'Preevaluación territorial';
-    $('#results-subtitle').textContent = `${response.area.label} · diagnóstico multifuente`;
+    $('#results-subtitle').textContent = `${response.area.label}, diagnóstico multifuente`;
     const area = metrics.area_ha || 0;
     const jrcRows = [
       {key:'tmf_estable',label:'Bosque estable',color:'#1d6b35'},
@@ -1212,7 +1212,7 @@
     const landscape = structure.metricas_clase || {};
     const network = structure.metricas_red || {};
     $('#results-title').textContent = selected.length === 3 ? 'Análisis integral' : 'Análisis combinado';
-    $('#results-subtitle').textContent = `${response.area.label} · señales y estructura oficial 2021`;
+    $('#results-subtitle').textContent = `${response.area.label}, señales y estructura oficial 2021`;
     const fragmentationCards = showFragmentation ? `${metric('Bosque oficial 2021',hectares(landscape.area_total_bosque_ha || 0),`${number(landscape.porcentaje_paisaje_bosque || 0,1)} % del área`)}${metric('Parches',number(landscape.numero_parches || 0,0),`${number(landscape.area_media_parche_ha || 0,2)} ha de media`)}${metric('Densidad',number(landscape.densidad_parches_por_100ha || 0,2),'parches / 100 ha')}` : '';
     const connectivityCards = showConnectivity ? `${metric('Componentes',number(network.numero_componentes || 0,0),`${number(network.numero_parches_aislados || 0,0)} aislados`)}${metric('Conexiones',number(network.numero_aristas || 0,0),`umbral ${number(network.umbral_m || 0,0)} m`)}${metric('Brechas',number(network.numero_brechas_potenciales || 0,0),'potenciales')}${metric('Ruta a corredor',structure.conexion_corredor?.conecta ? 'Identificada' : 'No identificada',structure.conexion_corredor?.corredor_nombre || '')}` : '';
     const connectivityView = $('#view-connectivity');
@@ -1224,13 +1224,13 @@
     clearResultLayers();
     const result = response.result;
     const year = result.year;
-    addTileResultLayer(`officialCoverage${year}`, `Cobertura ${year} · categorías`, result.map, true);
+    addTileResultLayer(`officialCoverage${year}`, `Cobertura ${year}, categorías`, result.map, true);
     prepareResultArea(response);
     const rows = result.statistics.classes || [];
     const validArea = result.statistics.valid_area_ha ?? result.statistics.total_classified_ha;
     const validPct = result.statistics.valid_coverage_pct ?? (result.statistics.aoi_area_ha ? validArea / result.statistics.aoi_area_ha * 100 : 0);
     $('#results-title').textContent = year === 2021 ? 'Cobertura institucional 2021' : 'Cobertura diagnóstica 2023';
-    $('#results-subtitle').textContent = `${response.area.label} · categorías amplias de Panamá`;
+    $('#results-subtitle').textContent = `${response.area.label}, categorías amplias de Panamá`;
     const summaryView = `<div class="review-note"><b>${esc(result.source)}.</b> La leyenda conserva exactamente las categorías disponibles; no se desagrega «Otras Tierras» en usos que el producto no identifica.</div><div class="metric-grid">${metric('Área del AOI',hectares(result.statistics.aoi_area_ha),'denominador territorial')}${metric('Área clasificada',hectares(validArea),`${number(validPct,1)} % del AOI`)}${metric('Sin clasificar',hectares(result.statistics.unclassified_or_nodata_ha),'fuera del denominador por categorías')}</div>`;
     const coverageView = `<div class="chart-card"><h3>Superficie por categoría</h3>${barChart(rows.map((row,index) => ({label:row.label,value:row.area_ha,formatted:hectares(row.area_ha),color:result.map.classes[index]?.color || '#3a7ca5'})))}</div><div class="metric-grid">${rows.map(row => metric(row.label,hectares(row.area_ha),`${number(row.percentage,1)} % del área clasificada`)).join('')}</div>`;
     const reportView = `<div class="res-sec"><h3>Uso permitido y límites</h3><ul class="warning-list">${result.prohibited_interpretations.map(item => `<li>${esc(item)}</li>`).join('')}</ul></div>`;
@@ -1250,7 +1250,7 @@
     const landscape = result.metricas_clase || {};
     const network = result.metricas_red || {};
     $('#results-title').textContent = scope === 'fragmentation' ? 'Fragmentación oficial 2021' : result.scenario === 'official_2021' ? 'Conectividad oficial 2021' : 'Conectividad diagnóstica 2023';
-    $('#results-subtitle').textContent = `${response.area.label} · ${result.authority}`;
+    $('#results-subtitle').textContent = `${response.area.label}, ${result.authority}`;
     const fragmentationCards = `${metric('Bosque/tierras boscosas',hectares(landscape.area_total_bosque_ha || 0),`${number(landscape.porcentaje_paisaje_bosque || 0,1)} % del AOI`)}${metric('Parches',number(landscape.numero_parches || 0,0),`${number(landscape.area_media_parche_ha || 0,2)} ha de media`)}${metric('Densidad',number(landscape.densidad_parches_por_100ha || 0,2),'parches / 100 ha')}${metric('Densidad de borde',number(landscape.densidad_borde_m_ha || 0,2),'m / ha')}`;
     const connectivityCards = `${metric('Componentes',number(network.numero_componentes || 0,0),`${number(network.numero_parches_aislados || 0,0)} parches aislados`)}${metric('Conexiones',number(network.numero_aristas || 0,0),`umbral ${number(network.umbral_m || 0,0)} m`)}${metric('Brechas potenciales',number(network.numero_brechas_potenciales || 0,0),'separaciones para revisar')}${metric('Contexto exterior',`${number(result.context_radius_m || 0,0)} m`,'no suma superficie al AOI')}`;
     const summaryView = `<div class="metric-grid">${fragmentationCards}${scope === 'connectivity' ? connectivityCards : ''}</div><div class="interpretation"><b>Qué significa.</b> ${esc(structuralInterpretation(landscape, network))}</div>`;
@@ -1278,7 +1278,7 @@
     const network21 = reference.metricas_red || {};
     const network23 = diagnostic.metricas_red || {};
     $('#results-title').textContent = 'Escenarios estructurales 2021 y 2023';
-    $('#results-subtitle').textContent = `${response.area.label} · diagnósticos paralelos con parámetros equivalentes`;
+    $('#results-subtitle').textContent = `${response.area.label}, diagnósticos paralelos con parámetros equivalentes`;
     const summaryView = `<div class="review-note"><b>Comparación exploratoria.</b> ${esc(response.result.interpretation)}</div><div class="metric-grid">${metric('Bosque 2021',hectares(landscape21.area_total_bosque_ha || 0),`${number(landscape21.porcentaje_paisaje_bosque || 0,1)} % del AOI`)}${metric('Bosque 2023',hectares(landscape23.area_total_bosque_ha || 0),`${number(landscape23.porcentaje_paisaje_bosque || 0,1)} % del AOI`)}${metric('Parches 2021',number(landscape21.numero_parches || 0,0),`${number(landscape21.area_media_parche_ha || 0,2)} ha de media`)}${metric('Parches 2023',number(landscape23.numero_parches || 0,0),`${number(landscape23.area_media_parche_ha || 0,2)} ha de media`)}</div><div class="interpretation"><b>Lectura permitida.</b> Los valores describen la estructura que produce cada cartografía con el mismo umbral. No se publica diferencia de pérdida o ganancia porque la equivalencia temática y geométrica no ha sido demostrada.</div>`;
     const comparisonCharts = `<div class="chart-card"><h3>Superficie forestal por escenario</h3>${barChart([{label:'Referencia 2021',value:landscape21.area_total_bosque_ha,formatted:hectares(landscape21.area_total_bosque_ha || 0),color:'#237A4B'},{label:'Diagnóstico 2023',value:landscape23.area_total_bosque_ha,formatted:hectares(landscape23.area_total_bosque_ha || 0),color:'#7a5195'}])}<p class="chart-note">Barras paralelas; no representan pérdida o ganancia.</p></div><div class="chart-card"><h3>Número de parches</h3>${barChart([{label:'2021',value:landscape21.numero_parches,formatted:`${number(landscape21.numero_parches || 0,0)} parches`,color:'#237A4B'},{label:'2023',value:landscape23.numero_parches,formatted:`${number(landscape23.numero_parches || 0,0)} parches`,color:'#7a5195'}])}</div><div class="chart-card"><h3>Componentes de red</h3>${barChart([{label:'2021',value:network21.numero_componentes,formatted:number(network21.numero_componentes || 0,0),color:'#225ea8'},{label:'2023',value:network23.numero_componentes,formatted:number(network23.numero_componentes || 0,0),color:'#f28e2b'}])}</div><div class="chart-card"><h3>Conexiones modeladas</h3>${barChart([{label:'2021',value:network21.numero_aristas,formatted:number(network21.numero_aristas || 0,0),color:'#225ea8'},{label:'2023',value:network23.numero_aristas,formatted:number(network23.numero_aristas || 0,0),color:'#f28e2b'}])}<p class="chart-note">Umbral común: ${number(response.result.parameters?.maximum_distance_m || 0,0)} m.</p></div>`;
     const connectivityView = `<div class="metric-grid">${metric('Componentes 2021',number(network21.numero_componentes || 0,0),`${number(network21.numero_parches_aislados || 0,0)} aislados`)}${metric('Componentes 2023',number(network23.numero_componentes || 0,0),`${number(network23.numero_parches_aislados || 0,0)} aislados`)}${metric('Conexiones 2021',number(network21.numero_aristas || 0,0),'relaciones estructurales')}${metric('Conexiones 2023',number(network23.numero_aristas || 0,0),'relaciones estructurales')}</div>${comparisonCharts}<div class="interpretation technical"><b>Fuentes.</b> 2021 usa el vector institucional filtrado por categoría; 2023 usa la clase 1 del ráster diagnóstico a 10 m con vecindad de ocho píxeles.</div>`;
@@ -1355,7 +1355,7 @@
     navigation.hidden = true;
     navigation.innerHTML = '';
     $('#results-title').textContent = territory.nombre || 'Territorio preparado';
-    $('#results-subtitle').textContent = `${territory.tipo === 'subcuenca' ? 'Subcuenca de la CHCP' : territory.grupo || 'Contexto territorial'} · listo para explorar`;
+    $('#results-subtitle').textContent = `${territory.tipo === 'subcuenca' ? 'Subcuenca de la CHCP' : territory.grupo || 'Contexto territorial'}, listo para explorar`;
     $('#results-body').innerHTML = `<section class="result-view scientific-result-view prepared-territory">
       <div class="prepared-status"><span>Territorio seleccionado</span><b>${esc(territory.nombre || 'Área preparada')}</b><small>El mapa y las capas exploratorias están disponibles sin ejecutar Earth Engine.</small></div>
       <div class="metric-grid">${metric('Superficie territorial',hectares(summary.area_ha || 0),'calculada localmente')}${metric('Corredores intersectados',number(corridors.count || 0,0),(corridors.names || []).join(', ') || 'contexto publicado')}${metric('Puntos críticos',number(summary.critical_points || 0,0),'publicados dentro del territorio')}${metric('Indicadores científicos','No calculados','requieren una ruta de análisis')}</div>

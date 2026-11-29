@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros.html" import hero %}
-{% block title %}Acerca · Geoportal de Conectividad Ecológica de la CHCP{% endblock %}
+{% block title %}Acerca, Geoportal de Conectividad Ecológica de la CHCP{% endblock %}
 {% block body %}<main>{% call hero('Acerca del geoportal', 'De dónde viene, qué puede hacer, qué no puede hacer y cómo leer sus resultados.', small=True) %}<a class="btn btn-w" href="{{ url_for('platform') }}">Explorar datos</a>{% endcall %}
 <section class="sec"><div class="wrap about-lead"><div><span class="eyebrow">De dónde sale</span><h2>Una pregunta sobre el bosque de la Cuenca del Canal</h2>
   <p>La Cuenca Hidrográfica del Canal de Panamá abastece de agua al Canal y a buena parte de la población del país, y su bosque ayuda a proteger esa agua y los suelos. Además, la cuenca está en el paso del Corredor Biológico Mesoamericano por el istmo. La pregunta de partida fue sencilla: <b>¿qué le está pasando a ese bosque, dónde se está perdiendo y cómo se podría volver a conectar?</b></p>

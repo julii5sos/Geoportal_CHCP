@@ -1,4 +1,4 @@
-/* Coberturas oficiales de Panamá · SINIA/MiAMBIENTE.
+/* Coberturas oficiales de Panamá, SINIA/MiAMBIENTE.
    Leyendas desde /api/v1/sinia/catalog (data/leyendas_sinia.json): mapa, leyenda,
    gráficos y CSV usan exactamente los mismos códigos, nombres y colores. */
 (async function () {
@@ -33,7 +33,7 @@
 
   const legendOf = (key) => st.catalog.legends[key];
   const product = (key) => st.catalog.catalog[key];
-  const productLabel = (key) => `${product(key).anio} · ${product(key).nombre}`;
+  const productLabel = (key) => `${product(key).anio}, ${product(key).nombre}`;
   const areaRequest = () => ($('#cob-area').value ? { mode: 'subbasin', subbasin: $('#cob-area').value } : { mode: 'basin' });
 
   // ------------------------------------------------------------- leyenda
@@ -49,7 +49,7 @@
     $('#cob-legend').innerHTML = rows.map((r) => {
       const color = st.view === 'derivado' ? groups[r.grupo_derivado].color : r.color;
       return `<li><label class="cob-cat"><input type="checkbox" data-code="${r.codigo}" ${st.active[key].has(r.codigo) ? 'checked' : ''}><i style="background:${color}"></i><span class="cob-code">${r.codigo}</span><span class="cob-name">${esc(r.categoria)}</span>${statusBadge(r)}</label>
-        <details><summary>Detalle</summary><p>${esc(r.descripcion || 'Sin descripción documentada.')}</p><p><b>Grupo derivado:</b> ${esc(groups[r.grupo_derivado].nombre)}</p><p><b>Color:</b> ${esc(r.color)} · ${r.fuente_color === 'propuesta_geoportal' ? 'paleta propia del Geoportal (no oficial)' : esc(r.fuente_color)}</p><p><b>Correspondencia:</b> ${esc(r.fuente_correspondencia || '—')}</p>${r.candidato_leyenda_oficial && r.estado !== 'verificada_espacialmente' ? `<p><b>Candidato en la leyenda oficial (sin verificar):</b> ${esc(r.candidato_leyenda_oficial)}</p>` : ''}</details></li>`;
+        <details><summary>Detalle</summary><p>${esc(r.descripcion || 'Sin descripción documentada.')}</p><p><b>Grupo derivado:</b> ${esc(groups[r.grupo_derivado].nombre)}</p><p><b>Color:</b> ${esc(r.color)}, ${r.fuente_color === 'propuesta_geoportal' ? 'paleta propia del Geoportal (no oficial)' : esc(r.fuente_color)}</p><p><b>Correspondencia:</b> ${esc(r.fuente_correspondencia || '—')}</p>${r.candidato_leyenda_oficial && r.estado !== 'verificada_espacialmente' ? `<p><b>Candidato en la leyenda oficial (sin verificar):</b> ${esc(r.candidato_leyenda_oficial)}</p>` : ''}</details></li>`;
     }).join('');
     const pending = rows.filter((r) => ['leyenda_oficial_sin_correspondencia', 'no_identificado', 'grupo_documentado_catalogo_previo', 'discrepante_con_servicio', 'documentada_informe_oficial'].includes(r.estado)).length;
     const own = rows.some((r) => r.fuente_color === 'propuesta_geoportal');
@@ -161,7 +161,7 @@
       img.data[i * 4] = col[0]; img.data[i * 4 + 1] = col[1]; img.data[i * 4 + 2] = col[2]; img.data[i * 4 + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
-    return { capa: L.imageOverlay(c.toDataURL(), fuente.meta.limites, { pane: slot === 'a' ? 'paneA' : 'paneB', opacity: 0.85, className: 'cob-raster', attribution: 'SINIA–MiAMBIENTE · precalculado con Google Earth Engine' }), fuente };
+    return { capa: L.imageOverlay(c.toDataURL(), fuente.meta.limites, { pane: slot === 'a' ? 'paneA' : 'paneB', opacity: 0.85, className: 'cob-raster', attribution: 'SINIA–MiAMBIENTE, precalculado con Google Earth Engine' }), fuente };
   }
 
   // ------------------------------------------------------------- teselas
@@ -175,15 +175,15 @@
     try {
       if (window.CHCP_STATIC) {
         const r = await capaEstatica(slot, key, codes);
-        if (!r) { if (tag) tag.textContent += ' · mapa pendiente de precálculo'; return; }
+        if (!r) { if (tag) tag.textContent += ', mapa pendiente de precálculo'; return; }
         if (st.layers[slot]) map.removeLayer(st.layers[slot]);
         st.layers[slot] = r.capa.addTo(map);
-        if (tag && !tag.dataset.res) { tag.dataset.res = '1'; tag.insertAdjacentHTML('beforeend', ` <small>· celdas de ${number(r.fuente.meta.tamano_pixel_m, 0)} m${r.fuente.id === 'chcp' && territorioId() !== 'chcp' ? ' (mapa de la cuenca)' : ''}</small>`); }
+        if (tag && !tag.dataset.res) { tag.dataset.res = '1'; tag.insertAdjacentHTML('beforeend', ` <small>(celdas de ${number(r.fuente.meta.tamano_pixel_m, 0)} m${r.fuente.id === 'chcp' && territorioId() !== 'chcp' ? ', mapa de la cuenca' : ''})</small>`); }
         updateSwipe();
         return;
       }
       const response = await api('/api/v1/sinia/tiles', { method: 'POST', body: JSON.stringify({ product: key, codes, view: st.view }) });
-      st.layers[slot] = L.tileLayer(response.tile_url, { pane: slot === 'a' ? 'paneA' : 'paneB', opacity: 0.85, attribution: 'SINIA–MiAMBIENTE · Google Earth Engine' }).addTo(map);
+      st.layers[slot] = L.tileLayer(response.tile_url, { pane: slot === 'a' ? 'paneA' : 'paneB', opacity: 0.85, attribution: 'SINIA–MiAMBIENTE, Google Earth Engine' }).addTo(map);
       updateSwipe();
     } catch (error) {
       toast(`No se pudo cargar ${productLabel(key)}: ${error.message}`, 'error');
@@ -193,7 +193,7 @@
   }
   function loadTiles() {
     if (window.CHCP_STATIC && !st.cobIndice) {
-      $('#cob-tags').innerHTML = `<span class="cob-tag">${esc(productLabel(st.a))} · los mapas de este producto aún no se han precalculado</span>`;
+      $('#cob-tags').innerHTML = `<span class="cob-tag">${esc(productLabel(st.a))}, los mapas de este producto aún no se han precalculado</span>`;
       $('#cob-swipe').hidden = true;
       return;
     }
@@ -230,10 +230,10 @@
   function productStats(p) {
     const useGroups = st.view === 'derivado';
     const rows = useGroups ? p.derived_groups.map((g) => ({ label: g.label, color: g.color, area_ha: g.area_ha, percentage: g.percentage }))
-      : p.classes.map((c) => ({ label: `${c.code} · ${c.label}`, color: c.color, area_ha: c.area_ha, percentage: c.percentage, status: c.status }));
-    const table = `<table class="cob-table"><thead><tr><th>${useGroups ? 'Grupo derivado' : 'Código · categoría'}</th><th>ha</th><th>%</th></tr></thead><tbody>${rows.filter((r) => r.area_ha > 0).map((r) => `<tr><td><i style="background:${r.color}"></i>${esc(r.label)}${r.status && !['verificada_espacialmente', 'verificada_valor_atributo', 'documentada_catalogo_previo'].includes(r.status) ? ' <small class="cob-unv">sin verificar</small>' : ''}</td><td>${number(r.area_ha, 1)}</td><td>${number(r.percentage, 1)}</td></tr>`).join('')}</tbody></table>`;
-    const extra = p.codes_without_legend.length ? `<p class="cob-note">Valores sin leyenda en el área: ${p.codes_without_legend.map((c) => `${c.code}${c.is_documented_nodata ? ' (NoData documentado)' : ''} · ${hectares(c.area_ha)}`).join('; ')}.</p>` : '';
-    return `<section class="cob-card"><h3>${esc(p.year)} · ${esc(p.name)}</h3><p class="cob-meta">Clasificado: <b>${hectares(p.classified_ha)}</b> de ${hectares(p.aoi_area_ha)} · sin dato ${hectares(p.unclassified_or_nodata_ha)} · escala de cálculo ${number(p.scale_m, 1)} m</p>${bars(rows)}${table}${extra}<ul class="cob-limits">${p.limitations.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></section>`;
+      : p.classes.map((c) => ({ label: `${c.code}, ${c.label}`, color: c.color, area_ha: c.area_ha, percentage: c.percentage, status: c.status }));
+    const table = `<table class="cob-table"><thead><tr><th>${useGroups ? 'Grupo derivado' : 'Código, categoría'}</th><th>ha</th><th>%</th></tr></thead><tbody>${rows.filter((r) => r.area_ha > 0).map((r) => `<tr><td><i style="background:${r.color}"></i>${esc(r.label)}${r.status && !['verificada_espacialmente', 'verificada_valor_atributo', 'documentada_catalogo_previo'].includes(r.status) ? ' <small class="cob-unv">sin verificar</small>' : ''}</td><td>${number(r.area_ha, 1)}</td><td>${number(r.percentage, 1)}</td></tr>`).join('')}</tbody></table>`;
+    const extra = p.codes_without_legend.length ? `<p class="cob-note">Valores sin leyenda en el área: ${p.codes_without_legend.map((c) => `${c.code}${c.is_documented_nodata ? ' (NoData documentado)' : ''}, ${hectares(c.area_ha)}`).join('; ')}.</p>` : '';
+    return `<section class="cob-card"><h3>${esc(p.year)}, ${esc(p.name)}</h3><p class="cob-meta">Clasificado: <b>${hectares(p.classified_ha)}</b> de ${hectares(p.aoi_area_ha)}, sin dato ${hectares(p.unclassified_or_nodata_ha)}, escala de cálculo ${number(p.scale_m, 1)} m</p>${bars(rows)}${table}${extra}<ul class="cob-limits">${p.limitations.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></section>`;
   }
   function differences(pa, pb) {
     const ga = Object.fromEntries(pa.derived_groups.map((g) => [g.group, g]));
@@ -245,7 +245,7 @@
     st.stats = response;
     const { products, comparability } = response.result;
     $('#cob-results-title').textContent = products.length === 2 ? 'Comparación entre productos' : 'Superficie por categoría';
-    $('#cob-results-sub').textContent = `${response.area.label} · ${st.view === 'derivado' ? 'grupos ecológicos derivados' : 'categorías originales'}`;
+    $('#cob-results-sub').textContent = `${response.area.label}, ${st.view === 'derivado' ? 'grupos ecológicos derivados' : 'categorías originales'}`;
     let html = '';
     if (comparability) {
       html += `<section class="cob-card cob-verdict"><h3>Comparabilidad: solo visual y estadísticas independientes</h3><ul>${comparability.motivos.map((m) => `<li>${esc(m)}</li>`).join('')}</ul><p class="cob-note">Para calcular transiciones se exige correspondencia temática verificable, escalas compatibles, alineación, área válida común, fechas comparables e incertidumbre. Ver docs/COMPARABILIDAD_COBERTURAS.md.</p></section>`;

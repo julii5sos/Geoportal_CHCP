@@ -1,7 +1,8 @@
 (function () {
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  // Los textos que vienen de los datos (leyendas, catálogos) usan « · » como separador; en pantalla se muestra como coma.
+  const escapeHtml = (value) => String(value ?? '').replace(/(\S)· /g, '$1 ').replace(/ · /g, ', ').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const number = (value, digits = 1) => new Intl.NumberFormat('es-PA', {maximumFractionDigits: digits, minimumFractionDigits: digits}).format(Number(value || 0));
   const hectares = (value, digits = 1) => `${number(value, digits)} ha`;
 
@@ -196,7 +197,7 @@
     h.setAttribute('role', 'separator');
     h.setAttribute('aria-orientation', vertical ? 'horizontal' : 'vertical');
     h.setAttribute('aria-label', vertical ? 'Cambiar el alto del mapa' : 'Cambiar el ancho del panel');
-    h.title = 'Arrastre para cambiar el tamaño · doble clic: tamaño original';
+    h.title = 'Arrastre para cambiar el tamaño, doble clic: tamaño original';
     h.tabIndex = 0;
     // Con «ancla» (p. ej., el contenedor de la página) el tirador no se desplaza al hacer
     // scroll dentro de un panel con barra propia: se ubica sobre el borde del panel.
