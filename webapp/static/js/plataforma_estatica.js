@@ -409,7 +409,7 @@
       const por = datos.perdida_por_anio || {};
       const reciente = info.anios.filter((a) => a >= 2021).reduce((s2, a) => s2 + (por[a] || 0), 0);
       const maxA = info.anios.reduce((m, a) => ((por[a] || 0) > (por[m] || 0) ? a : m), info.anios[0]);
-      return respuesta(`Entre 2021 y 2025 se perdieron <b>${G.ha(reciente)}</b> de cobertura arbórea. Desde 2001, el año con más pérdida fue <b>${maxA}</b> (${G.ha(por[maxA] || 0)}). Hansen no distingue tala de cosecha de plantaciones.`) + cabecera + panelHansen(info, datos);
+      return respuesta(`Entre 2021 y 2025, Hansen GFC registra <b>${G.ha(reciente)}</b> de pérdida de cobertura arbórea (superficie de mapa). Desde 2001, el año con más pérdida fue <b>${maxA}</b> (${G.ha(por[maxA] || 0)}). Hansen no distingue tala de cosecha de plantaciones.`) + cabecera + panelHansen(info, datos);
     }
     const por = datos.por_anio || {};
     const clases = info.clases.filter((c) => anios.some((a) => (por[a]?.[c.valor] || 0) > 0));
