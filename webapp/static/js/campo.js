@@ -35,7 +35,7 @@
     return todos;
   }
   function enlaceFormulario(s) {
-    const q = new URLSearchParams({ template: 'verificacion_campo.yml', title: s ? `[Campo] ${s.id} · ${s.subcuenca}` : '[Campo] Sitio nuevo', labels: 'verificacion-campo' });
+    const q = new URLSearchParams({ template: 'verificacion_campo.yml', title: s ? `[Campo] ${s.id}, ${s.subcuenca}` : '[Campo] Sitio nuevo', labels: 'verificacion-campo' });
     if (s) { q.set('sitio', s.id); q.set('subcuenca', s.subcuenca); q.set('coordenadas', `${s.lat}, ${s.lon}`); }
     q.set('fecha', new Date().toISOString().slice(0, 10));
     return `${repoUrl}/issues/new?${q}`;
@@ -55,7 +55,7 @@
     st.capa = L.layerGroup(lista.map((s) => {
       const e = s.nuevo ? s.nuevo.estado : estado(s);
       const m = L.circleMarker([s.lat, s.lon], { radius: s.fuentes ? 5 + s.fuentes * 2 : 6, color: '#fff', weight: 1.5, fillColor: COLOR[e], fillOpacity: 0.95 });
-      m.bindTooltip(`${esc(s.id)} · ${e}${s.area_ha ? ` · ${hectares(s.area_ha)}` : ''}`);
+      m.bindTooltip(`${esc(s.id)}, ${e}${s.area_ha ? `, ${hectares(s.area_ha)}` : ''}`);
       m.on('click', () => { const el = document.getElementById(`cp-${CSS.escape(s.id)}`); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1200); } });
       return m;
     })).addTo(st.map);
@@ -64,7 +64,7 @@
       const h = s.nuevo ? [s.nuevo] : historial(s), e = h.length ? h[0].estado : 'Pendiente';
       return `<article class="cp-item" id="cp-${esc(s.id)}"><header><span class="cp-badge" style="background:${COLOR[e]}">${e}</span><b>${esc(s.id)}</b><small>${esc(s.subcuenca)}</small></header>
         ${s.fuentes ? `<p>${hectares(s.area_ha)} con señal de pérdida en <b>${s.fuentes} fuente${s.fuentes > 1 ? 's' : ''}</b>${s.fuentes >= 2 ? ' (alta confianza satelital)' : ''}.</p>` : '<p>Sitio registrado en campo.</p>'}
-        ${h.length ? `<ul class="cp-hist">${h.map((r) => `<li><a href="${r.url}" target="_blank" rel="noopener">${esc(r.fecha)} · ${esc(r.estado)}</a>${r.causa ? ` · ${esc(r.causa)}` : ''}${r.fotos ? ` · ${r.fotos} foto(s)` : ''} <small>por ${esc(r.autor || '—')}</small></li>`).join('')}</ul>` : ''}
+        ${h.length ? `<ul class="cp-hist">${h.map((r) => `<li><a href="${r.url}" target="_blank" rel="noopener">${esc(r.fecha)}, ${esc(r.estado)}</a>${r.causa ? `, ${esc(r.causa)}` : ''}${r.fotos ? `, ${r.fotos} foto(s)` : ''} <small>por ${esc(r.autor || '—')}</small></li>`).join('')}</ul>` : ''}
         <div class="cp-acc">${s.nuevo ? '' : `<a class="btn btn-p" href="${enlaceFormulario(s)}" target="_blank" rel="noopener">Registrar visita</a>`}<a class="btn btn-s" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}" target="_blank" rel="noopener">Cómo llegar</a>${s.territorio ? `<a class="btn btn-s" href="${window.CHCP_STATIC ? 'ficha.html' : '/ficha'}?id=${encodeURIComponent(s.territorio)}">Ficha</a>` : ''}</div></article>`;
     }).join('') : `<p class="fi-pending">${st.sitios.length ? 'No hay sitios con ese filtro.' : 'Los sitios priorizados se generan en la próxima actualización de datos con Earth Engine.'}</p>`;
   }
@@ -86,7 +86,7 @@
   $('#cp-select').innerHTML += terr.map((t) => `<option value="${t.id}">${esc(t.nombre)}${t.sitios?.length ? ` (${t.sitios.length})` : ''}</option>`).join('');
   st.sitios = terr.flatMap((t) => (t.sitios || []).map((s) => ({ ...s, territorio: t.id, subcuenca: t.nombre })));
   $('#cp-nuevo').href = enlaceFormulario(null);
-  try { st.registros = await leerRegistros(); $('#cp-aviso').textContent = `${st.registros.length} registro(s) de campo leídos de GitHub · ${st.sitios.length} sitios priorizados.`; } catch (error) { $('#cp-aviso').textContent = `No se pudieron leer los registros de campo (${error.message}). Se muestran los sitios como pendientes.`; }
+  try { st.registros = await leerRegistros(); $('#cp-aviso').textContent = `${st.registros.length} registro(s) de campo leídos de GitHub, ${st.sitios.length} sitios priorizados.`; } catch (error) { $('#cp-aviso').textContent = `No se pudieron leer los registros de campo (${error.message}). Se muestran los sitios como pendientes.`; }
   const q = new URLSearchParams(location.search).get('id');
   if (q && st.data.territorios[q]) $('#cp-select').value = q;
   $('#cp-select').addEventListener('change', render);

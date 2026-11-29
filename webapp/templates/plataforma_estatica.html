@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Plataforma SIG · Geoportal de Conectividad Ecológica de la CHCP{% endblock %}
+{% block title %}Plataforma SIG, Geoportal de Conectividad Ecológica de la CHCP{% endblock %}
 {% block body %}
 <main id="v-plataforma" class="pe">
   <aside class="side" id="left-panel">
@@ -37,7 +37,7 @@
     <div class="maplegend" id="pe-legend"></div>
     <div class="pe-aviso" id="pe-aviso" hidden></div>
     <div class="pe-anios" id="pe-anios" hidden></div>
-    <div class="coords" id="coords"><span>Lat — · Lon —</span></div>
+    <div class="coords" id="coords"><span>Lat —, Lon —</span></div>
     <div class="drawbar" id="pg-drawbar" hidden><b>Dibujando polígono</b><span id="pg-n">0 vértices</span><button class="btn btn-s" id="pg-undo" type="button">Deshacer</button><button class="btn btn-p" id="pg-end" type="button">Terminar</button><button class="btn btn-s" id="pg-cancel" type="button">Cancelar</button></div>
     <div class="busy" id="pg-busy" hidden><div class="busy-c"><b>Analizando el polígono</b><div class="bar"><i id="pg-bar"></i></div><p id="pg-paso">Leyendo los mapas de valores…</p></div></div>
     <button class="btn btn-s res-tab" id="pe-reopen" type="button" hidden aria-label="Mostrar resultados">‹ Resultados</button>

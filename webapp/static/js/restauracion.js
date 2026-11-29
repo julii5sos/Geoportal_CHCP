@@ -74,7 +74,7 @@
       st.capas.contexto = L.geoJSON(st.geo.contexto, {
         style: (f) => { const red = r.red.get(f.properties.patch_id); return { color: '#455a64', weight: st.unir === f.properties.patch_id ? 3 : 0.8, dashArray: '3 3', fillColor: PALETA[(red ?? 0) % PALETA.length], fillOpacity: 0.3 }; },
         onEachFeature: (f, l) => {
-          l.bindTooltip(`Parche del margen exterior #${f.properties.patch_id} · ${hectares(f.properties.area_ha)} · fuera de la subcuenca, se usa como contexto de la red`);
+          l.bindTooltip(`Parche del margen exterior #${f.properties.patch_id}, ${hectares(f.properties.area_ha)}, fuera de la subcuenca, se usa como contexto de la red`);
           l.on('click', () => clicParche(f.properties.patch_id));
         },
       }).addTo(map);
@@ -83,7 +83,7 @@
       style: (f) => { const red = r.red.get(f.properties.patch_id); return { color: '#0b3d17', weight: st.unir === f.properties.patch_id ? 3 : 0.6, fillColor: PALETA[red % PALETA.length], fillOpacity: red === 0 ? 0.85 : 0.7 }; },
       onEachFeature: (f, l) => {
         const total = st.areas.get(f.properties.patch_id);
-        l.bindTooltip(`Parche #${f.properties.patch_id} · ${hectares(f.properties.area_ha)} en la subcuenca${total > f.properties.area_ha + 0.01 ? ` (${hectares(total)} en total: continúa fuera)` : ''} · red ${r.red.get(f.properties.patch_id) + 1}`);
+        l.bindTooltip(`Parche #${f.properties.patch_id}, ${hectares(f.properties.area_ha)} en la subcuenca${total > f.properties.area_ha + 0.01 ? ` (${hectares(total)} en total: continúa fuera)` : ''}, red ${r.red.get(f.properties.patch_id) + 1}`);
         l.on('click', () => clicParche(f.properties.patch_id));
       },
     }).addTo(map);
@@ -200,7 +200,7 @@
   }
   function lista() {
     const s = st.escenarios[st.esc];
-    $('#rs-list').innerHTML = s.length ? s.map((x, i) => { const cr = st.cruces.get(clave(x.a, x.b)); const ef = efectividad(x.ancho); return `<li><span>#${x.a} ↔ #${x.b}</span><small>${number(x.d, 0)} m × ${x.ancho} m · ${hectares(x.d * x.ancho / 10_000, 2)}${ef < 0.999 ? ` · efectividad ${number(ef * 100, 0)} %` : ''}${cr?.problema ? ` · <b class="rs-down">cruza ${esc(textoCruce(cr))}</b>` : ''}${cr?.fuera_m > 0 ? `<br>Corta: ${textoComposicion(cr.composicion, 0, '%', 2)}` : ''}</small><button type="button" data-i="${i}" aria-label="Quitar">×</button></li>`; }).join('') + `<li class="rs-total"><span>Total</span><small>${hectares(haRestaurada(st.esc), 2)}</small></li>` : '<li class="rs-empty">Sin franjas en este escenario.</li>';
+    $('#rs-list').innerHTML = s.length ? s.map((x, i) => { const cr = st.cruces.get(clave(x.a, x.b)); const ef = efectividad(x.ancho); return `<li><span>#${x.a} ↔ #${x.b}</span><small>${number(x.d, 0)} m × ${x.ancho} m, ${hectares(x.d * x.ancho / 10_000, 2)}${ef < 0.999 ? `, efectividad ${number(ef * 100, 0)} %` : ''}${cr?.problema ? `, <b class="rs-down">cruza ${esc(textoCruce(cr))}</b>` : ''}${cr?.fuera_m > 0 ? `<br>Corta: ${textoComposicion(cr.composicion, 0, '%', 2)}` : ''}</small><button type="button" data-i="${i}" aria-label="Quitar">×</button></li>`; }).join('') + `<li class="rs-total"><span>Total</span><small>${hectares(haRestaurada(st.esc), 2)}</small></li>` : '<li class="rs-empty">Sin franjas en este escenario.</li>';
     $$('#rs-list [data-i]').forEach((b) => b.addEventListener('click', () => { st.escenarios[st.esc].splice(Number(b.dataset.i), 1); actualizar(); }));
   }
   function textoCruce(cr) {
@@ -255,7 +255,7 @@
       if (!st.objetivo.has(c.a) || !st.objetivo.has(c.b)) etiquetas.push('enlaza con el margen exterior');
       if (c.cruce?.ribera_m >= (c.cruce?.minimo_m || 30)) etiquetas.push(`${number(c.cruce.ribera_m, 0)} m de orilla sin bosque`);
       const rangos = ts.map((t) => `<span title="Puesto con umbral ${t} m">${t >= 1000 ? '1 km' : `${t} m`}: ${c.rango?.[t] ? `${c.rango[t]}º` : '—'}</span>`).join('');
-      return `<li><button type="button" data-a="${c.a}" data-b="${c.b}"><b>#${c.a} ↔ #${c.b} <small>${number(c.d, 0)} m · ${hectares(c.ha, 2)}</small></b><span>IIC +${gpct(c.ganancia[st.umbral])} · ${number(c.por_ha, c.por_ha >= 0.1 ? 2 : 3)} %/ha ajustado <i class="rs-rob rs-rob-${c.robustez === 'robusta' ? 'ok' : c.robustez === 'baja' ? 'no' : 'mid'}">${c.robustez}</i></span><span class="rs-rangos">${rangos}</span>${etiquetas.length ? `<em>${etiquetas.map(esc).join(' · ')}</em>` : ''}${c.cruce?.fuera_m > 0 ? `<small class="rs-corta">Corta: ${textoComposicion(c.cruce.composicion)}</small>` : ''}</button></li>`;
+      return `<li><button type="button" data-a="${c.a}" data-b="${c.b}"><b>#${c.a} ↔ #${c.b} <small>${number(c.d, 0)} m, ${hectares(c.ha, 2)}</small></b><span>IIC +${gpct(c.ganancia[st.umbral])}, ${number(c.por_ha, c.por_ha >= 0.1 ? 2 : 3)} %/ha ajustado <i class="rs-rob rs-rob-${c.robustez === 'robusta' ? 'ok' : c.robustez === 'baja' ? 'no' : 'mid'}">${c.robustez}</i></span><span class="rs-rangos">${rangos}</span>${etiquetas.length ? `<em>${etiquetas.map(esc).join(', ')}</em>` : ''}${c.cruce?.fuera_m > 0 ? `<small class="rs-corta">Corta: ${textoComposicion(c.cruce.composicion)}</small>` : ''}</button></li>`;
     }).join('') : '<li class="rs-empty">No hay brechas candidatas válidas: el bosque ya forma una sola red, los parches están demasiado lejos o las brechas cruzan agua o zonas construidas.</li>';
     $$('#rs-prior [data-a]').forEach((b) => b.addEventListener('click', () => {
       const c = st.candidatos.find((x) => x.a === Number(b.dataset.a) && x.b === Number(b.dataset.b));
@@ -269,7 +269,7 @@
     const cand = (st.evaluados.length ? st.evaluados : evaluar()).map((c) => ({ ...c, efectividad: efectividad(ancho) }));
     const pasos = R.planVoraz(st.areas, st.aristas, cand, { pasos: 8 });
     if (!pasos.length) { $('#rs-plan').innerHTML = '<p class="rs-note">No hay enlaces que mejoren la red.</p>'; return; }
-    $('#rs-plan').innerHTML = `<ol class="rs-plan-l">${pasos.map((x) => `<li><b>#${x.a} ↔ #${x.b}</b><small>${number(x.d, 0)} m · +${gpct(x.ganancia_pct)} IIC · acumulado +${gpct(x.acumulado_pct)} con ${hectares(x.ha_acumuladas, 2)}</small></li>`).join('')}</ol>
+    $('#rs-plan').innerHTML = `<ol class="rs-plan-l">${pasos.map((x) => `<li><b>#${x.a} ↔ #${x.b}</b><small>${number(x.d, 0)} m, +${gpct(x.ganancia_pct)} IIC, acumulado +${gpct(x.acumulado_pct)} con ${hectares(x.ha_acumuladas, 2)}</small></li>`).join('')}</ol>
       <p class="rs-note">Cada paso elige el mejor enlace dado lo ya restaurado, así que tiene en cuenta que dos enlaces pueden reforzarse o volverse redundantes. Es una heurística voraz: no garantiza la combinación óptima.</p>
       <button class="btn btn-s" type="button" id="rs-plan-usar">Usar este plan en el escenario ${st.esc}</button>`;
     $('#rs-plan-usar').addEventListener('click', () => {
@@ -372,7 +372,7 @@
     return filas.slice(0, max).map(([k, v]) => {
       const nombre = etiquetaCodigo(k) || NOMBRE_CLASE[k] || k;
       return unidad === 'km' ? `${esc(nombre)} ${number(v, v >= 1 ? 1 : 2)} km` : `${esc(nombre)} ${number(v / suma * 100, 0)} %`;
-    }).join(' · ') + (filas.length > max ? ' · …' : '');
+    }).join(', ') + (filas.length > max ? ', …' : '');
   }
 
   /** Agua, zona construida, ribera y composición de lo que no es bosque a lo largo de cada brecha. */
@@ -511,7 +511,7 @@
       const linea = L.polyline(ll, { color: '#7b1fa2', weight: principal ? 4 : 3, dashArray: principal ? null : '8 6' });
       linea.bindTooltip(`Ruta ${principal ? 'de menor costo' : 'alternativa'} al tramo ${esc(r.tramo.nombre)}: ${number(r.resumen.longitud_km, 1)} km, ${number(r.resumen.fuera_bosque_km, 1)} km fuera del bosque`);
       capas.push(linea);
-      capas.push(L.circleMarker(ll[ll.length - 1], { radius: 6, color: '#fff', weight: 2, fillColor: '#7b1fa2', fillOpacity: 1 }).bindTooltip(`Llega al Corredor Mesoamericano · tramo ${esc(r.tramo.nombre)}`));
+      capas.push(L.circleMarker(ll[ll.length - 1], { radius: 6, color: '#fff', weight: 2, fillColor: '#7b1fa2', fillOpacity: 1 }).bindTooltip(`Llega al Corredor Mesoamericano, tramo ${esc(r.tramo.nombre)}`));
     });
     st.rutas.capa = L.layerGroup(capas).addTo(st.map);
     aplicarVisibilidad();
@@ -525,7 +525,7 @@
       const comp = r.composicion;
       const fila2 = [
         x.fuera_bosque_km > 0 ? `<b>Qué corta la ruta:</b> ${textoComposicion(comp, 0, 'km', 4)}` : '',
-        b.ribera ? `<b>Por ribera:</b> ${km(x.km.bosque_ribera)} con bosque · ${km(x.km.ribera_sin_bosque)} sin bosque` : '',
+        b.ribera ? `<b>Por ribera:</b> ${km(x.km.bosque_ribera)} con bosque, ${km(x.km.ribera_sin_bosque)} sin bosque` : '',
         x.km.plantacion > 0 ? `<b>Por plantación:</b> ${km(x.km.plantacion)}` : '',
       ].filter(Boolean).join('<br>');
       return `<tr${k === 0 ? ' class="on"' : ''}><td>${esc(r.tramo.nombre)}${k === 0 ? '<small>menor costo</small>' : ''}</td><td>${number(x.longitud_km, 1)} km</td><td>${km(x.por_bosque_km)}</td><td><b>${km(x.fuera_bosque_km)}</b>${x.tramos_fuera_bosque ? `<small>en ${x.tramos_fuera_bosque} tramo${x.tramos_fuera_bosque > 1 ? 's' : ''}</small>` : ''}</td><td>${km(x.km.agua)}</td><td>${b.construido ? km(x.km.construido) : '<small>sin capa</small>'}</td></tr>${fila2 ? `<tr class="rs-sub${k === 0 ? ' on' : ''}"><td colspan="6">${fila2}</td></tr>` : ''}`;
@@ -682,7 +682,7 @@
     $('#rs-unir').disabled = false; $('#rs-rutas-btn').disabled = false;
     try { st.rios = await (await fetch(mapFile(id, 'rios.json'))).json(); } catch (_) { st.rios = null; }
     if (st.capaRios) st.map.removeLayer(st.capaRios);
-    st.capaRios = st.rios ? L.geoJSON(st.rios, { style: { color: '#1f78b4', weight: 2, opacity: 0.9 }, onEachFeature: (f, l) => l.bindTooltip(esc(((f) => [f.properties.nombre || `${f.properties.tipo || 'Cauce'} sin nombre en la cartografía`, f.properties.nombre_alt && `(${f.properties.nombre_alt})`, f.properties.tributario_de && `· afluente del ${f.properties.tributario_de}`].filter(Boolean).join(' '))(f)), { sticky: true }) }).addTo(st.map) : null;
+    st.capaRios = st.rios ? L.geoJSON(st.rios, { style: { color: '#1f78b4', weight: 2, opacity: 0.9 }, onEachFeature: (f, l) => l.bindTooltip(esc(((f) => [f.properties.nombre || `${f.properties.tipo || 'Cauce'} sin nombre en la cartografía`, f.properties.nombre_alt && `(${f.properties.nombre_alt})`, f.properties.tributario_de && `(afluente del ${f.properties.tributario_de})`].filter(Boolean).join(' '))(f)), { sticky: true }) }).addTo(st.map) : null;
     aplicarVisibilidad();
     const red = st.geo.red;
     st.umbral = st.umbral || red.umbral_m || st.data.umbral_conectividad_m || 500;
@@ -826,7 +826,7 @@
       aplicar: (h) => { mapa.style.height = h ? `${h}px` : ''; }, alCambiar: () => st.map.invalidateSize() }); }
   window.CHCP.mapaBase(st.map, { defecto: 'satelite' });
   const colorCorr = { Alta: '#1b5e20', Mediana: '#9ccc65', 'Media-baja': '#ffb74d' };
-  st.capaCorr = L.geoJSON(st.territory.corridors, { style: (f) => ({ color: colorCorr[f.properties.categoria_etiqueta] || '#7fae00', weight: 1.2, fillColor: colorCorr[f.properties.categoria_etiqueta] || '#a1d303', fillOpacity: 0.12 }), onEachFeature: (f, l) => l.bindTooltip(`${f.properties.nombre} · conectividad ${f.properties.categoria_etiqueta} (Almanaque Azul)`) }).addTo(st.map);
+  st.capaCorr = L.geoJSON(st.territory.corridors, { style: (f) => ({ color: colorCorr[f.properties.categoria_etiqueta] || '#7fae00', weight: 1.2, fillColor: colorCorr[f.properties.categoria_etiqueta] || '#a1d303', fillOpacity: 0.12 }), onEachFeature: (f, l) => l.bindTooltip(`${f.properties.nombre}, conectividad ${f.properties.categoria_etiqueta} (Almanaque Azul)`) }).addTo(st.map);
   st.capaCbm = L.geoJSON({ type: 'FeatureCollection', features: tramosMeso() }, { style: { color: '#4a148c', weight: 1.6, fillColor: '#ce93d8', fillOpacity: 0.22 }, interactive: false }).addTo(st.map);
   // Leyenda: cada símbolo se dibuja con el mismo estilo que usa el mapa.
   const sim = (contenido, fondo) => `<svg class="rs-sym" viewBox="0 0 34 16" aria-hidden="true">${fondo ? `<rect width="34" height="16" rx="3" fill="${fondo}"/>` : ''}${contenido}</svg>`;
@@ -868,7 +868,7 @@
   const pendiente = (t) => (t.red_disponible === undefined ? (t.version_datos ?? 0) < 0 : !t.red_disponible);
   function disponibles() { return subs.filter((t) => !pendiente(t)); }
   function elegir(id) { st.escenarios = { A: [], B: [] }; history.replaceState(null, '', `${location.pathname}?id=${id}${PREGUNTA ? `&pregunta=${PREGUNTA}` : ''}`); cargar(id); }
-  const opcion = (t) => `<option value="${t.id}">${esc(t.nombre)}${pendiente(t) ? ' · pendiente' : ''}</option>`;
+  const opcion = (t) => `<option value="${t.id}">${esc(t.nombre)}${pendiente(t) ? ', pendiente' : ''}</option>`;
   const listas = disponibles(), faltan = subs.filter(pendiente);
   $('#rs-select').innerHTML = listas.length && faltan.length
     ? `<optgroup label="Con red de parches">${listas.map(opcion).join('')}</optgroup><optgroup label="Pendientes de cálculo">${faltan.map(opcion).join('')}</optgroup>`

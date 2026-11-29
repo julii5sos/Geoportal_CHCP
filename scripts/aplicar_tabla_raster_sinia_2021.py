@@ -23,7 +23,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 LEYENDAS = RAIZ / "data" / "leyendas_sinia.json"
 TABLA = RAIZ / "docs" / "auditoria" / "datos" / "B_2021_tabla_raster_oficial.csv"
-FUENTE = "MiAMBIENTE · tabla de atributos del ráster oficial CoberturaBocosaUsoSuelo_2021_25k.tif"
+FUENTE = "MiAMBIENTE, tabla de atributos del ráster oficial CoberturaBocosaUsoSuelo_2021_25k.tif"
 PRESENCIA = ("Ausente en la cuenca: 0 píxeles en la comparación píxel a píxel del asset con el ráster "
              "oficial (2026-11-29, coincidencia 100 %).")
 CUENCA = {1, 2, 3, 7, 8, 9, 10, 11, 12, 14, 23, 24, 25, 26, 27, 28, 29, 30}

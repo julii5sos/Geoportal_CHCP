@@ -65,7 +65,7 @@
       if (requestId !== panelPreviewRequest) return;
       clearPanelPreview();
       panelPreviewRequest = requestId;
-      panelPreviewLayer = L.tileLayer(response.layer.tile_url, {opacity:Number(document.getElementById('panel-map-opacity').value)/100,attribution:'SINIA–MiAMBIENTE · Google Earth Engine',maxZoom:18,updateWhenIdle:true,keepBuffer:1}).addTo(map);
+      panelPreviewLayer = L.tileLayer(response.layer.tile_url, {opacity:Number(document.getElementById('panel-map-opacity').value)/100,attribution:'SINIA–MiAMBIENTE, Google Earth Engine',maxZoom:18,updateWhenIdle:true,keepBuffer:1}).addTo(map);
       const legend = document.getElementById('panel-map-legend');
       legend.innerHTML = `<b>${esc(response.layer.legend)}</b>${(response.layer.classes || []).map(item => `<span><i style="background:${esc(item.color)}"></i>${esc(item.etiqueta)}</span>`).join('')}<small>${esc(response.layer.limitation || '')}</small>`;
       toast(`${response.layer.legend} está visible.`, 'success');
@@ -199,7 +199,7 @@
     const open = `<a class="btn btn-s showcase-action" href="/platform?territory=${encodeURIComponent(territoryId)}">Crear análisis científico</a>`;
     if (key === 'evaluation') return `<div class="showcase-head"><span>Preevaluación territorial</span><h2>Cinco señales que orientan una revisión</h2><p>Combina indicios sin afirmar que fueron confirmados en campo. ${window.CHCP?.ALCANCE_PREEV || ''}</p></div><div class="showcase-source-grid">${metric('JRC TMF','Estado 2025','Deforestación, degradación y regeneración')}${metric('Hansen','2001 → 2025','Pérdida arbórea; la preevaluación usa la señal posterior a 2020')}${metric('ESRI LULC',period('esri_lulc'),'Salida de la clase Trees')}${metric('Sentinel-2 NDVI','2017 → 2025','Disminución del vigor vegetal')}${metric('GEDI','Referencia fija','Altura del dosel')}</div>${panelBarChart('Peso máximo por señal',[{label:'JRC TMF',value:2,formatted:'2.0 pts',color:'#166b51'},{label:'Hansen',value:1.5,formatted:'1.5 pts',color:'#c43d2b'},{label:'ESRI',value:1.5,formatted:'1.5 pts',color:'#276c98'},{label:'GEDI',value:1,formatted:'1.0 pt',color:'#68439a'},{label:'NDVI',value:.5,formatted:'0.5 pts',color:'#6f8f14'}],'Pesos metodológicos originales; esta gráfica no representa un resultado calculado para el territorio.')} ${open}`;
     if (key === 'coverage') return `<div class="showcase-head"><span>Cobertura y uso del suelo</span><h2>Ocho productos oficiales en su contexto espacial</h2><p>Seleccione una cobertura en el control del mapa. La capa y su leyenda se muestran sin ejecutar fragmentación ni conectividad.</p></div><div class="coverage-category-grid"><article style="--cat:#237A4B"><i></i><b>Referencias generales</b><small>2019, 2021 y diagnóstico 2023; cada producto conserva su definición.</small></article><article style="--cat:#4D9221"><i></i><b>Uso y cobertura detallada</b><small>2012 y 2021; la leyenda 2021 sigue parcialmente documentada.</small></article><article style="--cat:#388FC4"><i></i><b>Historia territorial</b><small>1992, 2000 y bosque/no bosque 2012. No forman una serie homogénea.</small></article></div><div class="panel-empty-guidance"><b>Estadísticas territoriales no disponibles en la sesión</b><span>El mapa puede consultarse ahora. Las cifras solo aparecen si existe un resultado almacenado y compatible; no se sustituyen por valores nacionales de ejemplo.</span></div>${open}`;
-    if (key === 'fragmentation') return `<div class="showcase-head"><span>Fragmentación</span><h2>Cómo se describe la estructura del bosque</h2><p>Usa la cobertura institucional 2021 para delimitar parches dentro del área seleccionada.</p></div><div class="showcase-source-grid">${metric('Superficie forestal','ha','dentro del área')}${metric('Número de parches','conteo','con área mínima configurable')}${metric('Tamaño medio','ha por parche','sin mezclar contexto exterior')}${metric('Densidad y borde','parches/100 ha · m/ha','métricas estructurales')}</div>${open}`;
+    if (key === 'fragmentation') return `<div class="showcase-head"><span>Fragmentación</span><h2>Cómo se describe la estructura del bosque</h2><p>Usa la cobertura institucional 2021 para delimitar parches dentro del área seleccionada.</p></div><div class="showcase-source-grid">${metric('Superficie forestal','ha','dentro del área')}${metric('Número de parches','conteo','con área mínima configurable')}${metric('Tamaño medio','ha por parche','sin mezclar contexto exterior')}${metric('Densidad y borde','parches/100 ha, m/ha','métricas estructurales')}</div>${open}`;
     if (key === 'connectivity') return `<div class="showcase-head"><span>Conectividad estructural</span><h2>Relaciones potenciales entre parches</h2><p>No demuestra movimiento de fauna; muestra proximidad geométrica bajo un umbral común.</p></div><div class="showcase-source-grid">${metric('Componentes','red','grupos conectados')}${metric('Parches aislados','conteo y %','según distancia máxima')}${metric('Conexiones','aristas','distancia entre bordes')}${metric('Brechas y rutas','potenciales','contexto de corredores')}</div>${open}`;
     if (key === 'corridors') return `<div class="showcase-head"><span>Corredores publicados</span><h2>Contexto estratégico disponible desde el Panel</h2><p>La intersección y la distancia a los corredores se muestran con la información territorial cargada. La red modelada es un resultado diferente y no se confunde con los corredores oficiales.</p></div><div class="showcase-source-grid">${metric('Intersección','área y %','superposición territorial')}${metric('Proximidad','metros','distancia geométrica')}${metric('Puntos críticos','referencias','información publicada')}${metric('Ruta potencial','resultado modelado','solo cuando se solicita conectividad')}</div>${open}`;
     if (key === 'evidence') return `<div class="showcase-head"><span>Fuentes complementarias</span><h2>Capas para interpretar, no para mezclar</h2><p>Cada producto conserva su definición, resolución y período.</p></div><div class="source-period-list"><article><b>Hansen Global Forest Change</b><strong>2001 → 2025</strong><small>Pérdida de cobertura arbórea</small></article><article><b>Sentinel-2 NDVI</b><strong>2017 → 2025</strong><small>Composición anual de vigor vegetal</small></article><article><b>GEDI</b><strong>Referencia fija</strong><small>Altura del dosel, no serie anual</small></article><article><b>ESA WorldCover</b><strong>2021</strong><small>Cobertura global de referencia</small></article></div>${open}`;
@@ -234,7 +234,7 @@
     }
     if (currentResult?.kind === 'official_coverage_2021' || currentResult?.kind === 'official_coverage_2023') {
       const result = currentResult.result || {};
-      if (key === 'official' || key === 'coverage') { const rows=(result.statistics?.classes || []); return `<div class="review-note"><b>${esc(result.source)} · ${esc(result.year)}.</b> Se conservan las categorías amplias de la fuente; no se inventan usos más detallados.</div><div class="metric-grid">${rows.map(row => metric(row.label,hectares(row.area_ha),`${number(row.percentage,1)} %`)).join('')}</div>${panelBarChart('Superficie por categoría',rows.map((row,index)=>({label:row.label,value:row.area_ha,formatted:hectares(row.area_ha),color:['#176b45','#9a7a3e','#1976a8'][index]})),'Porcentajes calculados sobre el área clasificada válida.')}`; }
+      if (key === 'official' || key === 'coverage') { const rows=(result.statistics?.classes || []); return `<div class="review-note"><b>${esc(result.source)}, ${esc(result.year)}.</b> Se conservan las categorías amplias de la fuente; no se inventan usos más detallados.</div><div class="metric-grid">${rows.map(row => metric(row.label,hectares(row.area_ha),`${number(row.percentage,1)} %`)).join('')}</div>${panelBarChart('Superficie por categoría',rows.map((row,index)=>({label:row.label,value:row.area_ha,formatted:hectares(row.area_ha),color:['#176b45','#9a7a3e','#1976a8'][index]})),'Porcentajes calculados sobre el área clasificada válida.')}`; }
       return moduleShowcase(key);
     }
     if (currentResult?.kind === 'structural_connectivity') {
@@ -290,11 +290,11 @@
   }
   function renderSummary() {
     document.getElementById('panel-territory-name').textContent = summary.territory.nombre;
-    document.getElementById('panel-territory-group').textContent = `${summary.territory.tipo === 'cuenca' ? 'Cuenca principal' : summary.territory.grupo || 'CHCP · subcuenca'} · preevaluación territorial de referencia 2025`;
+    document.getElementById('panel-territory-group').textContent = `${summary.territory.tipo === 'cuenca' ? 'Cuenca principal' : summary.territory.grupo || 'CHCP, subcuenca'}, preevaluación territorial de referencia 2025`;
     document.getElementById('panel-custom-analysis').href = `/platform?territory=${encodeURIComponent(territoryId)}`;
     document.getElementById('territory-kpis').innerHTML = [
       ['Superficie', hectares(summary.area_ha), `${number(summary.area_km2,2)} km²`],
-      ['Resultado activo', currentResult ? 'Disponible' : 'Exploración territorial', currentResult ? resultPeriodLabel(currentResult) : `${number(summary.corridors.count,0)} corredor(es) · ${number(summary.critical_points,0)} punto(s) crítico(s)`],
+      ['Resultado activo', currentResult ? 'Disponible' : 'Exploración territorial', currentResult ? resultPeriodLabel(currentResult) : `${number(summary.corridors.count,0)} corredor(es), ${number(summary.critical_points,0)} punto(s) crítico(s)`],
     ].map(([label,value,note]) => `<article><span>${esc(label)}</span><b>${esc(value)}</b><small>${esc(note)}</small></article>`).join('');
     document.getElementById('territory-facts').innerHTML = `<b>${esc(summary.territory.nombre)}</b><span>${hectares(summary.area_ha)}</span><small>${esc(summary.scientific_indicators.message)}</small>`;
     if (territoryLayer) map.removeLayer(territoryLayer);
@@ -304,11 +304,11 @@
     renderTab();
   }
   function resultPeriodLabel(result) {
-    if (result.kind === 'ecological_evaluation') return 'Preevaluación territorial · períodos fijos';
+    if (result.kind === 'ecological_evaluation') return 'Preevaluación territorial, períodos fijos';
     if (result.kind === 'integrated_ecological_analysis') return 'Preevaluación + estructura oficial 2021';
-    if (result.kind === 'official_coverage_2021') return 'Cartografía institucional · 2021';
-    if (result.kind === 'official_coverage_2023') return 'Cartografía oficial · 2023';
-    if (result.kind === 'structural_connectivity') return `${result.result.authority} · ${result.result.reference_year}`;
+    if (result.kind === 'official_coverage_2021') return 'Cartografía institucional, 2021';
+    if (result.kind === 'official_coverage_2023') return 'Cartografía oficial, 2023';
+    if (result.kind === 'structural_connectivity') return `${result.result.authority}, ${result.result.reference_year}`;
     if (result.kind === 'complementary_evidence') return String(result.result.period?.year || [result.result.period?.initial,result.result.period?.final].filter(Boolean).join('–') || 'Referencia fija');
     return `${result.result.anio_inicial}–${result.result.anio_final}`;
   }
@@ -350,7 +350,7 @@
     if (currentResult) {
       const period = resultPeriodLabel(currentResult);
       const resultId = encodeURIComponent(currentResult.result_id);
-      provenance.innerHTML = `<b>Resultado disponible</b><span>${esc(currentResult.area.label)} · ${esc(period)}</span><small>Procesado ${esc(new Date(currentResult.created_utc).toLocaleString('es-PA'))} · ID ${esc(currentResult.result_id.slice(0,8))}</small><span class="result-provenance-actions"><a href="/api/v1/results/${resultId}/report.pdf">Informe PDF</a><a href="/api/v1/results/${resultId}/download.zip">Datos</a></span>`;
+      provenance.innerHTML = `<b>Resultado disponible</b><span>${esc(currentResult.area.label)}, ${esc(period)}</span><small>Procesado ${esc(new Date(currentResult.created_utc).toLocaleString('es-PA'))}, ID ${esc(currentResult.result_id.slice(0,8))}</small><span class="result-provenance-actions"><a href="/api/v1/results/${resultId}/report.pdf">Informe PDF</a><a href="/api/v1/results/${resultId}/download.zip">Datos</a></span>`;
     }
   }
   async function loadSummary() {

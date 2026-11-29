@@ -91,6 +91,8 @@ def create_app(*, testing: bool = False) -> Flask:
         template_folder=str(ROOT / "templates"),
         static_folder=str(ROOT / "static"),
     )
+    # Los datos (leyendas, catálogos) usan « · » como separador; en pantalla se muestra como coma.
+    app.jinja_env.finalize = lambda v: type(v)(re.sub(r"(\S)· ", r"\1 ", v).replace(" · ", ", ")) if isinstance(v, str) else v
     app.config.update(
         TESTING=testing,
         MAX_CONTENT_LENGTH=_env_int(
