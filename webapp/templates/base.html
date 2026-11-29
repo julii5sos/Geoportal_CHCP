@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/portal.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/webapp.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/chcp-ui.css') }}">
+  {% block head %}{% endblock %}
 </head>
 <body>
 <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
