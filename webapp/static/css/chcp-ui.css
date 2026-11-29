@@ -1383,3 +1383,20 @@ html.fi-pdf .fi-visita-nota[hidden] { display:block; }
 .met-definiciones dt { font-weight:700; color:var(--azul-tinta); } .met-definiciones dd { margin:0; color:#3d4a44; }
 .met-definiciones p { margin:10px 0 0; font-size:14px; color:var(--muted); }
 @media (max-width:640px) { .met-definiciones dl { grid-template-columns:1fr; } }
+/* Animación por años (GIF) */
+.pe-gif { display:inline-flex; align-items:center; gap:4px; border:1px solid #c9d3df; background:#fff; border-radius:999px; padding:5px 10px; font:700 12px inherit; color:var(--azul-tinta); cursor:pointer; white-space:nowrap; }
+.pe-gif:hover, .pe-gif:focus-visible { background:#eef3f8; }
+.an-fondo { position:fixed; inset:0; z-index:5000; background:rgba(10,25,20,.55); display:flex; align-items:center; justify-content:center; padding:16px; }
+.an-caja { background:#fff; border-radius:14px; width:min(980px, 100%); max-height:calc(100vh - 32px); overflow:auto; padding:20px 22px; box-shadow:0 20px 50px rgba(0,0,0,.3); }
+.an-cab { display:flex; justify-content:space-between; align-items:center; }
+.an-cab h2 { margin:0; font-size:22px; }
+.an-x { border:0; background:none; font-size:28px; line-height:1; cursor:pointer; color:#444; padding:4px 8px; }
+.an-nota { color:#4a5668; margin:6px 0 14px; font-size:14px; }
+.an-form { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:10px; }
+.an-form label { display:flex; flex-direction:column; gap:4px; font-size:13px; font-weight:700; color:#2b3440; }
+.an-form select { font-size:15px; padding:8px; border:1px solid #c9d3df; border-radius:8px; background:#fff; }
+.an-vista { margin-top:14px; background:#f4f6f8; border-radius:10px; padding:10px; text-align:center; }
+.an-vista canvas { max-width:100%; height:auto; background:#fff; }
+.an-estado { margin:8px 0 0; font-size:13px; color:#4a5668; min-height:1.2em; }
+.an-acciones { display:flex; gap:10px; justify-content:flex-end; margin-top:12px; }
+@media (max-width:640px) { .an-form { grid-template-columns:1fr 1fr; } }
