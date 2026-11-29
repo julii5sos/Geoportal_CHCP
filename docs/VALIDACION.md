@@ -1,5 +1,7 @@
 # Validación científica e incertidumbre
 
+> **Alcance de la preevaluación.** La preevaluación es una herramienta de priorización por convergencia de evidencia satelital que orienta la verificación de campo. No estima la superficie de pérdida de bosque ni tiene una exactitud validada.
+
 El geoportal muestra superficies de mapa (píxeles clasificados por JRC, Hansen, ESRI o SINIA). Toda clasificación tiene errores de omisión y de comisión, por lo que **la superficie de mapa no es la superficie real**. Este módulo aplica las buenas prácticas de Olofsson et al. (2014), adoptadas por FAO y GFOI, para estimar:
 
 - la **matriz de confusión** en proporciones de área;

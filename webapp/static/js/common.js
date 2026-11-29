@@ -244,6 +244,8 @@
     h.addEventListener('dblclick', () => { aplicar(null); avisar(); if (llave) { try { localStorage.removeItem(llave); } catch (_) { /* sin almacenamiento */ } } });
   }
 
-  window.CHCP = {$, $$, escapeHtml, number, hectares, api, mapFile, valFile, hidroFile, serieFile, cobFile, consultarActualizacion, pendiente, procedencia, toast, readPortalState, writePortalState, normalizeSearch, mapaBase, BASES_MAPA, divisor};
+  // Alcance de la preevaluación: la misma frase en todo el geoportal.
+  const ALCANCE_PREEV = 'La preevaluación es una herramienta de priorización por convergencia de evidencia satelital que orienta la verificación de campo. No estima la superficie de pérdida de bosque ni tiene una exactitud validada.';
+  window.CHCP = {ALCANCE_PREEV, $, $$, escapeHtml, number, hectares, api, mapFile, valFile, hidroFile, serieFile, cobFile, consultarActualizacion, pendiente, procedencia, toast, readPortalState, writePortalState, normalizeSearch, mapaBase, BASES_MAPA, divisor};
 })();
 

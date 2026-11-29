@@ -1,5 +1,7 @@
 # Guía para colaborar en el Geoportal CHCP
 
+> **Alcance de la preevaluación.** La preevaluación es una herramienta de priorización por convergencia de evidencia satelital que orienta la verificación de campo. No estima la superficie de pérdida de bosque ni tiene una exactitud validada.
+
 Esta guía resume cómo trabajar en el repositorio sin romper el sitio publicado, los datos
 ni el método científico. Léala antes del primer cambio.
 
