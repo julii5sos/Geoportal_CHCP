@@ -1017,7 +1017,7 @@
   const PASOS_PE = [
     { titulo: 'La Plataforma SIG', texto: '<p>Aquí se responde, con mapas y gráficas, <b>qué le está pasando al bosque</b> de la cuenca, de una subcuenca o de su propia finca.</p><p>Todo sale de datos satelitales precalculados: es una evaluación preliminar.</p>' },
     { sel: '#pe-terr', titulo: '1. ¿Dónde?', texto: 'Elija toda la cuenca o una subcuenca. También puede hacer clic en una subcuenca del mapa.', prueba: 'elija una subcuenca en la lista; el recorrido sigue solo.', accion: { sel: '#pe-terr', evento: 'change' } },
-    { sel: '#pe-temas', titulo: '2. ¿Qué quiere saber?', texto: 'Cada tema responde una pregunta: si ha perdido bosque, cómo cambió desde 1990, qué reemplazó a los árboles, si la vegetación pierde vigor, qué tan fragmentado está… La «i» explica la fuente.', prueba: 'pulse «Cobertura y uso · ESRI» u otro tema.', accion: { sel: '#pe-temas', evento: 'click' } },
+    { sel: '#pe-temas', titulo: '2. ¿Qué quiere saber?', texto: 'Cada tema responde una pregunta: si hay señales de pérdida de bosque, cómo cambió desde 1990, qué reemplazó a los árboles, si la vegetación pierde vigor, qué tan fragmentado está… La «i» explica la fuente.', prueba: 'pulse «Cobertura y uso · ESRI» u otro tema.', accion: { sel: '#pe-temas', evento: 'click' } },
     { sel: '#pe-legend', titulo: '3. La leyenda', texto: 'Muestra los colores del tema. Desmarque una clase para ocultarla; en «Capas auxiliares» puede añadir ríos, corredores o límites.', prueba: 'desmarque una clase y vea cómo desaparece del mapa.', accion: { sel: '#pe-legend', evento: 'change' } },
     { sel: '#pe-anios', titulo: '4. La barra de años', texto: 'Mueva la barra o pulse reproducir para ver el mapa año por año. Las gráficas marcan el año elegido.', prueba: 'mueva la barra a otro año.', accion: { sel: '#pe-anios', evento: 'change' } },
     { sel: '#pe-res', titulo: '5. Las respuestas', texto: 'Arriba, la respuesta corta; debajo, las gráficas: superficie por clase, evolución, comparación de dos años y las subcuencas más afectadas. Cada gráfica tiene «Ver tabla».' },
@@ -1035,7 +1035,7 @@
       const icono = window.CHCP_ICON ? window.CHCP_ICON('warning', 18) : '';
       $('#s-poligono').insertAdjacentHTML('afterbegin', `<section class="fi-resp rs-resp pe-resp"><div class="fi-resp-txt"><span class="fi-resp-q">Su pregunta</span><h2>¿Y si quiero analizar mi propia área?</h2>
         <p class="fi-resp-corta">Sí: dibuje su área o suba un archivo, y el geoportal calcula dentro de ella el mismo análisis que para una subcuenca.</p>
-        <p>1. Pulse <b>«Dibujar en el mapa»</b> o <b>«Subir archivo»</b> (KML o GeoJSON). 2. Pulse <b>«Analizar este polígono»</b> y elija qué ver: pérdida de bosque, señales coincidentes, vigor, fragmentación y corredores. 3. Con <b>«Ficha técnica del área»</b> obtiene la ficha completa, que se descarga en PDF.</p>
+        <p>1. Pulse <b>«Dibujar en el mapa»</b> o <b>«Subir archivo»</b> (KML o GeoJSON). 2. Pulse <b>«Analizar este polígono»</b> y elija qué ver: señales de pérdida, señales coincidentes, vigor, fragmentación y corredores. 3. Con <b>«Ficha técnica del área»</b> obtiene la ficha completa, que se descarga en PDF.</p>
         <div class="fi-resp-aviso">${icono}<p>En áreas pequeñas o muy irregulares el resultado es aproximado: los mapas tienen píxeles de 10 a 30 m, y la ficha avisa cuando el error de borde pasa del 10 %.</p></div>
         <p class="fi-resp-param">Polígono, KML o GeoJSON | solo la parte dentro de la CHCP | el cálculo se hace en su navegador</p></div></section>`);
     }
