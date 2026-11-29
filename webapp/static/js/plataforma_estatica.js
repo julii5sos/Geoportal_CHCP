@@ -314,8 +314,17 @@
       const f = id === 'chcp' ? st.territory.basin : st.territory.subbasins.features.find((x) => x.properties.id === id);
       return P.poligonos(f).flat();
     };
-    window.CHCP_ANIMACION.abrir({ series: st.series, territorios: nombres, idInicial: st.vistaPol ? 'chcp' : st.id, prodInicial: T.prod,
-      bytes: bytesCache, serieFile, contornoDe, esc });
+    // Con un polígono dibujado se ofrece «Mi polígono», armado con las subcuencas que toca.
+    let poligono = null;
+    if (pg.geo) {
+      const [o, s, e, n] = P.caja(pg.geo);
+      const ids = st.vistaPol?.ids || st.territory.subbasins.features
+        .filter((f) => { const [fo, fs, fe, fn] = P.caja(f); return fo <= e && fe >= o && fs <= n && fn >= s; })
+        .map((f) => f.properties.id);
+      poligono = { geo: pg.geo, ids };
+    }
+    window.CHCP_ANIMACION.abrir({ series: st.series, territorios: nombres, idInicial: poligono ? '__poligono__' : st.id, prodInicial: T.prod,
+      bytes: bytesCache, serieFile, contornoDe, esc, poligono });
   }
   async function ponerAnio(prod, anio, conPanel = true) {
     st.anio[prod] = anio;
