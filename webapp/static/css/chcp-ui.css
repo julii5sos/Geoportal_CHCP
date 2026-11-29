@@ -1077,6 +1077,37 @@ html.fi-pdf .fi-ind, html.fi-pdf .fi-action, html.fi-pdf .fi-table tr, html.fi-p
 /* Ficha resumen: dos hojas A4 con el diseño de la página (banda verde de la portada con la red de
    ríos de la cuenca, tarjeta de preevaluación, hallazgos y mapas con escala, norte y localización). */
 html.fi-pdf-resumen .fi-doc { display:none; }
+/* Ficha completa en las mismas hojas: el contenido de la página fluye por hojas A4 con la banda
+   y el pie del resumen, y los títulos y tamaños de letra del resumen. */
+html.fi-pdf-hojas .fi-doc { display:none; }
+.fi-rp-flujo .fi-rp-cuerpo { overflow:hidden; gap:0; padding-bottom:2mm; }
+.fi-rp-flujo .fi-sec { padding:0 0 3.5mm; margin-bottom:3.5mm; border-bottom:1px solid var(--line); }
+.fi-rp-flujo .fi-sec:last-child { border-bottom:0; margin-bottom:0; }
+html.fi-pdf .fi-rp-flujo .fi-sec h2 { gap:2mm; margin:0 0 2mm; font-size:14px; line-height:1.25; }
+.fi-rp-flujo .fi-sec h2 svg { width:16px; height:16px; color:var(--verde-osc); }
+.fi-rp-flujo .fi-sec h2.fi-rp-cont { font-size:11px; color:var(--muted); }
+html.fi-pdf .fi-rp-flujo .fi-sec h3 { margin:2.5mm 0 1.2mm; font-size:11px; }
+html.fi-pdf .fi-rp-flujo .fi-sec p, html.fi-pdf .fi-rp-flujo .fi-list { font-size:10.5px; line-height:1.45; margin:0 0 1.5mm; }
+html.fi-pdf .fi-rp-flujo .fi-note { font-size:9.5px; line-height:1.4; }
+html.fi-pdf .fi-rp-flujo .fi-table { font-size:9.5px; }
+html.fi-pdf .fi-rp-flujo .fi-table th, html.fi-pdf .fi-rp-flujo .fi-table td { padding:.9mm 1.6mm; line-height:1.3; }
+html.fi-pdf .fi-rp-flujo .fi-gal { gap:3mm 4mm; }
+html.fi-pdf .fi-rp-flujo .fi-fig { padding:0; border:0; background:none; }
+html.fi-pdf .fi-rp-flujo .fi-gal .fi-mini { height:46mm; border-radius:8px; border:1px solid var(--azul-linea); }
+html.fi-pdf .fi-rp-flujo .fi-inds { gap:3mm; }
+html.fi-pdf .fi-rp-flujo .fi-ind { padding:2mm 3mm; }
+html.fi-pdf .fi-rp-flujo .fi-ind b { font-size:16px; }
+html.fi-pdf .fi-rp-flujo .fi-ind span, html.fi-pdf .fi-rp-flujo .fi-ind small, html.fi-pdf .fi-rp-flujo .fi-ind p { font-size:9px; line-height:1.35; }
+html.fi-pdf .fi-rp-flujo .fi-two { gap:7mm; }
+html.fi-pdf .fi-rp-flujo .fi-kv { gap:2mm; } .fi-rp-flujo .fi-kv div { padding:1.5mm 2.5mm; } .fi-rp-flujo .fi-kv b { font-size:14px; } .fi-rp-flujo .fi-kv span { font-size:9px; }
+.fi-rp-flujo .fi-action { padding:2.5mm 3mm; border-left:3px solid var(--verde); } .fi-rp-flujo .fi-action p { font-size:9.5px; }
+.fi-rp-flujo .fi-gloss dl { grid-template-columns:42mm 1fr; gap:1.2mm 4mm; font-size:9.5px; }
+.fi-rp-flujo .fi-donut svg { width:40mm; } .fi-rp-flujo .fi-donut ul, .fi-rp-flujo .fi-bars > div { font-size:9.5px; }
+.fi-rp-flujo .fi-bars > div { grid-template-columns:30mm 1fr 20mm; padding:.6mm 0; }
+html.fi-pdf .fi-rp-flujo .fi-diic-map { height:72mm; border-radius:8px; }
+.fi-rp-flujo .fi-foot { margin:0; padding-top:2mm; font-size:9px; }
+.fi-rp-flujo .fi-legend { font-size:9px; }
+html.fi-pdf .fi-rp.fi-rp-flujo .leaflet-control-container { display:none !important; }
 .fi-res[hidden] { display:none; }
 .fi-rp { width:210mm; height:297mm; box-sizing:border-box; margin:0 auto 12px; background:#fff; display:flex; flex-direction:column; overflow:hidden; color:var(--ink); font-size:11px; line-height:1.45; box-shadow:0 2px 10px rgba(10,40,90,.08); }
 .fi-rp h2 { margin:0 0 2mm; font-size:14px; line-height:1.25; color:var(--azul-tinta); }
