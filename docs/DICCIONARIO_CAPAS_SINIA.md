@@ -133,8 +133,8 @@ Auditoría aplicada: **2026-11-21T18:40:08** · proyecto `geoportal-513817` · 1
 
 | Código | Categoría | Grupo derivado | Color | Fuente del color | Estado | Evidencia | En CHCP |
 |---:|---|---|---|---|---|---|---|
-| 1 | Bosque | Bosques y otras tierras boscosas (categoría amplia) | `#2E7D32` | propuesta Geoportal | 📘 Documentada | catalogo_previo; 100.0 % en bosque 2021 | sí (194,249 ha) |
-| 2 | No bosque | Otras tierras (categoría amplia) | `#E0D3B8` | propuesta Geoportal | 📘 Documentada | catalogo_previo; 20.0 % en bosque 2021 | sí (146,796 ha) |
+| 1 | Bosque | Bosques y otras tierras boscosas (categoría amplia) | `#00A600` | oficial MiAMBIENTE | 📘 Documentada | catalogo_previo; 100.0 % en bosque 2021 | sí (194,249 ha) |
+| 2 | No bosque | Otras tierras (categoría amplia) | `#FFFFBE` | oficial MiAMBIENTE | 📘 Documentada | catalogo_previo; 20.0 % en bosque 2021 | sí (146,796 ha) |
 
 ## 2012 · Cobertura boscosa y uso del suelo 2012 (detallada)
 
@@ -175,7 +175,7 @@ Auditoría aplicada: **2026-11-21T18:40:08** · proyecto `geoportal-513817` · 1
 | 8 | Bosque plantado de latifoliadas | Bosque plantado | `#546B2E` | oficial MiAMBIENTE | ✅ Verificada (espacial) | REST: «Bosque plantado de latifoliadas» 90.0 % de 10 pts; 90.0 % en bosque 2021 | sí (7,576 ha) |
 | 9 | Rastrojo y vegetación arbustiva | Rastrojo y vegetación arbustiva | `#94D900` | oficial MiAMBIENTE | ✅ Verificada (espacial) | REST: «Rastrojo y vegetación arbustiva» 100.0 % de 10 pts; 40.0 % en bosque 2021 | sí (3,085 ha) |
 | 10 | Vegetación herbácea | Otras coberturas vegetales | `#DAF57C` | oficial MiAMBIENTE | ✅ Verificada (espacial) | REST: «Vegetación herbácea» 100.0 % de 10 pts; 20.0 % en bosque 2021 | sí (6,067 ha) |
-| 11 | Vegetación baja inundable | Otras coberturas vegetales | `#80DEEA` | propuesta Geoportal | 📘 Documentada | REST: «Vegetación baja inundable» 70.0 % de 10 pts; 20.0 % en bosque 2021 | sí (643 ha) |
+| 11 | Vegetación baja inundable | Otras coberturas vegetales | `#00FFA6` | oficial MiAMBIENTE | 📘 Documentada | REST: «Vegetación baja inundable» 70.0 % de 10 pts; 20.0 % en bosque 2021 | sí (643 ha) |
 | 12 | Afloramiento rocoso y tierra desnuda | Áreas abiertas naturales | `#8D8D8D` | oficial MiAMBIENTE | ✅ Verificada (espacial) | REST: «Afloramiento rocoso y tierra desnuda» 90.0 % de 10 pts; 20.0 % en bosque 2021 | sí (753 ha) |
 | 13 | Código 13 · discrepancia con el servicio oficial | Código no identificado | `#FFF59D` | propuesta Geoportal | ⛔ Discrepancia | REST: «Rastrojo y vegetación arbustiva» 70.0 % de 10 pts; 50.0 % en bosque 2021 | sí (172 ha) |
 | 14 | Código 14 · discrepancia con el servicio oficial | Código no identificado | `#6D4C41` | propuesta Geoportal | ⛔ Discrepancia | REST: «Pasto» 40.0 % de 10 pts; 70.0 % en bosque 2021 | sí (2,885 ha) |
@@ -195,8 +195,8 @@ Auditoría aplicada: **2026-11-21T18:40:08** · proyecto `geoportal-513817` · 1
 | 28 | Área poblada | Áreas intervenidas (pobladas, infraestructura, minería) | `#FF0000` | oficial MiAMBIENTE | ✅ Verificada (espacial) | REST: «Área poblada» 100.0 % de 10 pts; 0.0 % en bosque 2021 | sí (9,287 ha) |
 | 29 | Infraestructura | Áreas intervenidas (pobladas, infraestructura, minería) | `#990000` | oficial MiAMBIENTE | ✅ Verificada (espacial) | REST: «Infraestructura» 100.0 % de 10 pts; 20.0 % en bosque 2021 | sí (1,087 ha) |
 | 30 | Explotación minera | Áreas intervenidas (pobladas, infraestructura, minería) | `#A600CC` | oficial MiAMBIENTE | ✅ Verificada (espacial) | REST: «Explotación minera» 100.0 % de 10 pts; 10.0 % en bosque 2021 | sí (20 ha) |
-| 31 | Estanque para acuicultura | Áreas intervenidas (pobladas, infraestructura, minería) | `#4DD0E1` | propuesta Geoportal | 📘 Documentada | catalogo_previo | no |
-| 32 | Salinera | Áreas intervenidas (pobladas, infraestructura, minería) | `#E0E0E0` | propuesta Geoportal | 📘 Documentada | catalogo_previo | no |
+| 31 | Estanque para acuicultura | Áreas intervenidas (pobladas, infraestructura, minería) | `#FF73FF` | oficial MiAMBIENTE | 📘 Documentada | catalogo_previo | no |
+| 32 | Salinera | Áreas intervenidas (pobladas, infraestructura, minería) | `#D2D2FF` | oficial MiAMBIENTE | 📘 Documentada | catalogo_previo | no |
 
 ## 2019 · Cobertura general 2019
 

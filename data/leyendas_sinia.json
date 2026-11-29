@@ -381,22 +381,24 @@
    {
     "codigo": 1,
     "categoria": "Bosque",
-    "color": "#2E7D32",
-    "fuente_color": "propuesta_geoportal",
+    "color": "#00A600",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_2012_50k.tif",
     "estado": "documentada_catalogo_previo",
     "fuente_correspondencia": "catalogo_previo",
     "grupo_derivado": "bosque_amplio",
-    "descripcion": "Bosque según la cartografía 2012; no distingue natural de plantado."
+    "descripcion": "Bosque según la cartografía 2012; no distingue natural de plantado.",
+    "nombre_tabla_raster_oficial": "Bosque"
    },
    {
     "codigo": 2,
     "categoria": "No bosque",
-    "color": "#E0D3B8",
-    "fuente_color": "propuesta_geoportal",
+    "color": "#FFFFBE",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_2012_50k.tif",
     "estado": "documentada_catalogo_previo",
     "fuente_correspondencia": "catalogo_previo",
     "grupo_derivado": "otras_tierras_amplia",
-    "descripcion": "Todo lo que no es bosque; no equivale solo a agricultura."
+    "descripcion": "Todo lo que no es bosque; no equivale solo a agricultura.",
+    "nombre_tabla_raster_oficial": "No Bosque"
    }
   ],
   "2012_detallado": [
@@ -419,7 +421,8 @@
      "valor_pixel_servicio": {
       "1": 10
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Bosque latifoliado mixto maduro"
    },
    {
     "codigo": 2,
@@ -440,7 +443,8 @@
      "valor_pixel_servicio": {
       "2": 10
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Bosque latifoliado mixto secundario"
    },
    {
     "codigo": 3,
@@ -463,7 +467,9 @@
       "1": 6,
       "10": 4
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Bosque de mangle",
+    "color_tabla_raster_oficial": "#6800B5"
    },
    {
     "codigo": 4,
@@ -490,7 +496,9 @@
       "8": 1,
       "12": 1
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Bosque de orey",
+    "color_tabla_raster_oficial": "#007544"
    },
    {
     "codigo": 5,
@@ -515,7 +523,9 @@
       "2": 4,
       "1": 3
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Bosque de cativo",
+    "color_tabla_raster_oficial": "#00A884"
    },
    {
     "codigo": 6,
@@ -540,7 +550,9 @@
       "10": 1,
       "1": 2
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Bosque de rafia",
+    "color_tabla_raster_oficial": "#808000"
    },
    {
     "codigo": 7,
@@ -569,7 +581,9 @@
       "9": 3,
       "8": 2
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Bosque plantado de coníferas",
+    "color_tabla_raster_oficial": "#133C2A"
    },
    {
     "codigo": 8,
@@ -592,7 +606,8 @@
       "8": 9,
       "2": 1
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Bosque plantado de latifoliadas"
    },
    {
     "codigo": 9,
@@ -613,7 +628,8 @@
      "valor_pixel_servicio": {
       "9": 10
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Rastrojo y vegetación arbustiva"
    },
    {
     "codigo": 10,
@@ -634,18 +650,20 @@
      "valor_pixel_servicio": {
       "10": 10
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Vegetación herbácea"
    },
    {
     "codigo": 11,
     "categoria": "Vegetación baja inundable",
-    "color": "#80DEEA",
-    "fuente_color": "propuesta_geoportal",
+    "color": "#00FFA6",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
     "estado": "documentada_catalogo_previo",
     "fuente_correspondencia": "catalogo_previo",
     "grupo_derivado": "otra_vegetacion",
     "descripcion": "",
-    "candidato_leyenda_oficial": "Vegetación baja inundable"
+    "candidato_leyenda_oficial": "Vegetación baja inundable",
+    "nombre_tabla_raster_oficial": "Vegetación baja inundable"
    },
    {
     "codigo": 12,
@@ -668,7 +686,8 @@
       "12": 9,
       "8": 1
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Afloramiento rocoso y tierra desnuda"
    },
    {
     "codigo": 13,
@@ -693,7 +712,9 @@
       "2": 1,
       "26": 2
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Playa y arenal natural",
+    "color_tabla_raster_oficial": "#E6E6E6"
    },
    {
     "codigo": 14,
@@ -720,7 +741,9 @@
       "1": 1,
       "2": 3
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Café",
+    "color_tabla_raster_oficial": "#422F00"
    },
    {
     "codigo": 15,
@@ -747,7 +770,9 @@
       "2": 2,
       "11": 1
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Cítrico",
+    "color_tabla_raster_oficial": "#FFAA00"
    },
    {
     "codigo": 16,
@@ -776,7 +801,9 @@
       "27": 1,
       "26": 1
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Palma aceitera",
+    "color_tabla_raster_oficial": "#FF7734"
    },
    {
     "codigo": 17,
@@ -799,7 +826,9 @@
       "26": 9,
       "8": 1
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Plátano/banano",
+    "color_tabla_raster_oficial": "#CD764D"
    },
    {
     "codigo": 18,
@@ -824,7 +853,9 @@
       "9": 4,
       "10": 1
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Otro cultivo permanente",
+    "color_tabla_raster_oficial": "#FFDCB8"
    },
    {
     "codigo": 19,
@@ -849,7 +880,9 @@
       "26": 2,
       "9": 1
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Arroz",
+    "color_tabla_raster_oficial": "#CDCD00"
    },
    {
     "codigo": 20,
@@ -872,7 +905,9 @@
       "26": 7,
       "2": 3
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Caña de azúcar",
+    "color_tabla_raster_oficial": "#FFA77E"
    },
    {
     "codigo": 21,
@@ -895,7 +930,9 @@
       "27": 9,
       "2": 1
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Horticultura mixta",
+    "color_tabla_raster_oficial": "#CD5C5C"
    },
    {
     "codigo": 22,
@@ -924,7 +961,9 @@
       "28": 3,
       "9": 1
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Maíz",
+    "color_tabla_raster_oficial": "#BB8F8F"
    },
    {
     "codigo": 23,
@@ -945,7 +984,8 @@
      "valor_pixel_servicio": {
       "23": 10
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Piña"
    },
    {
     "codigo": 24,
@@ -970,7 +1010,9 @@
       "28": 2,
       "29": 1
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Otro cultivo anual",
+    "color_tabla_raster_oficial": "#FFDB00"
    },
    {
     "codigo": 25,
@@ -995,7 +1037,9 @@
       "27": 1,
       "23": 4
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Área heterogénea de producción agropecuaria",
+    "color_tabla_raster_oficial": "#A87900"
    },
    {
     "codigo": 26,
@@ -1016,7 +1060,8 @@
      "valor_pixel_servicio": {
       "26": 10
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Pasto"
    },
    {
     "codigo": 27,
@@ -1037,7 +1082,8 @@
      "valor_pixel_servicio": {
       "27": 10
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Superficie de agua"
    },
    {
     "codigo": 28,
@@ -1058,7 +1104,8 @@
      "valor_pixel_servicio": {
       "28": 10
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Área poblada"
    },
    {
     "codigo": 29,
@@ -1079,7 +1126,8 @@
      "valor_pixel_servicio": {
       "29": 10
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Infraestructura"
    },
    {
     "codigo": 30,
@@ -1100,29 +1148,32 @@
      "valor_pixel_servicio": {
       "30": 10
      }
-    }
+    },
+    "nombre_tabla_raster_oficial": "Explotación minera"
    },
    {
     "codigo": 31,
     "categoria": "Estanque para acuicultura",
-    "color": "#4DD0E1",
-    "fuente_color": "propuesta_geoportal",
+    "color": "#FF73FF",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
     "estado": "documentada_catalogo_previo",
     "fuente_correspondencia": "catalogo_previo",
     "grupo_derivado": "areas_intervenidas",
     "descripcion": "",
-    "candidato_leyenda_oficial": "Estanque para acuicultura"
+    "candidato_leyenda_oficial": "Estanque para acuicultura",
+    "nombre_tabla_raster_oficial": "Estanque para acuicultura"
    },
    {
     "codigo": 32,
     "categoria": "Salinera",
-    "color": "#E0E0E0",
-    "fuente_color": "propuesta_geoportal",
+    "color": "#D2D2FF",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
     "estado": "documentada_catalogo_previo",
     "fuente_correspondencia": "catalogo_previo",
     "grupo_derivado": "areas_intervenidas",
     "descripcion": "",
-    "candidato_leyenda_oficial": "Salinera"
+    "candidato_leyenda_oficial": "Salinera",
+    "nombre_tabla_raster_oficial": "Salinera"
    }
   ],
   "2021_detallado": [
