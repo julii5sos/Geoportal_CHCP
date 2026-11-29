@@ -4,7 +4,7 @@
    siempre que haya ≥ 2 series, tooltip por marca y tabla equivalente en cada tarjeta. */
 (function (raiz) {
   'use strict';
-  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const esc = (v) => String(v ?? '').replace(/(\S)· /g, '$1 ').replace(/ · /g, ', ').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nf = (v, d = 0) => new Intl.NumberFormat('es-PA', { maximumFractionDigits: d, minimumFractionDigits: d }).format(Number(v || 0));
   const ha = (v) => `${nf(v, v !== 0 && Math.abs(v) < 10 ? 1 : 0)} ha`;
   const compacto = (v) => (Math.abs(v) >= 1e6 ? `${nf(v / 1e6, 1)} M` : Math.abs(v) >= 1e4 ? `${nf(v / 1e3, 0)} mil` : nf(v, 0));
@@ -33,7 +33,7 @@
     const orden = [...filas].sort((a, b) => (b.valor || 0) - (a.valor || 0));
     return `<div class="g-barras">${orden.map((f) => {
       const pct = suma ? (f.valor || 0) / suma * 100 : 0;
-      return `<div class="g-fila" ${tip(`<b>${ha(f.valor)}</b> · ${nf(pct, 1)} %<br>${esc(f.etiqueta)}`)} tabindex="0">
+      return `<div class="g-fila" ${tip(`<b>${ha(f.valor)}</b>, ${nf(pct, 1)} %<br>${esc(f.etiqueta)}`)} tabindex="0">
         <span class="g-nombre"><i style="background:${f.color}"></i>${esc(f.etiqueta)}</span>
         <span class="g-pista"><b style="width:${Math.max((f.valor || 0) / max * 100, f.valor ? 0.8 : 0)}%;background:${f.color}"></b></span>
         <span class="g-valor">${nf(pct, 1)} %<small>${ha(f.valor)}</small></span></div>`;
@@ -43,7 +43,7 @@
   /** Barra segmentada delgada (un todo dividido), sin texto: la lista al lado da las cifras. */
   function segmentada(filas) {
     const suma = filas.reduce((s, f) => s + (f.valor || 0), 0) || 1;
-    return `<div class="g-seg">${filas.filter((f) => f.valor > 0).map((f) => `<i style="width:${f.valor / suma * 100}%;background:${f.color}" ${tip(`<b>${nf(f.valor / suma * 100, 1)} %</b> · ${ha(f.valor)}<br>${esc(f.etiqueta)}`)}></i>`).join('')}</div>`;
+    return `<div class="g-seg">${filas.filter((f) => f.valor > 0).map((f) => `<i style="width:${f.valor / suma * 100}%;background:${f.color}" ${tip(`<b>${nf(f.valor / suma * 100, 1)} %</b>, ${ha(f.valor)}<br>${esc(f.etiqueta)}`)}></i>`).join('')}</div>`;
   }
 
   /** Columnas apiladas por año (serie temporal por clase). `marcado` resalta un año. */
@@ -135,7 +135,7 @@
     return `<div class="g-manc"><div class="g-manc-ley"><span><i class="g-pa"></i>${anioA}</span><span><i class="g-pb"></i>${anioB}</span></div>${orden.map((f) => {
       const pa = (f.a || 0) / max * 100, pb = (f.b || 0) / max * 100, d = (f.b || 0) - (f.a || 0);
       const signo = d > 0 ? '+' : d < 0 ? '−' : '';
-      return `<div class="g-fila" tabindex="0" ${tip(`<b>${signo}${ha(Math.abs(d))}</b><br>${esc(f.etiqueta)}<br>${anioA}: ${ha(f.a)} · ${anioB}: ${ha(f.b)}`)}>
+      return `<div class="g-fila" tabindex="0" ${tip(`<b>${signo}${ha(Math.abs(d))}</b><br>${esc(f.etiqueta)}<br>${anioA}: ${ha(f.a)}, ${anioB}: ${ha(f.b)}`)}>
         <span class="g-nombre"><i style="background:${f.color}"></i>${esc(f.etiqueta)}</span>
         <span class="g-pista g-pista-manc"><em style="left:${Math.min(pa, pb)}%;width:${Math.abs(pb - pa)}%"></em><b class="g-pa" style="left:${pa}%"></b><b class="g-pb" style="left:${pb}%;background:${f.color}"></b></span>
         <span class="g-valor g-delta">${signo}${ha(Math.abs(d))}</span></div>`;
