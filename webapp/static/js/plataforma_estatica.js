@@ -746,7 +746,7 @@
   };
   const SECCIONES_P = {
     preevaluacion: (R0) => { const m = R0.metricas, v = R0.visita;
-      return `${R0.error_borde > 0.10 ? `<p class="rs-warn"><b>Resultado aproximado:</b> error de borde estimado ${number(R0.error_borde * 100, 0)} % (&gt; 10 %); la categoría no es concluyente.</p>` : ''}
+      return `${R0.error_borde > 0.10 ? `<p class="rs-warn"><b>Resultado aproximado:</b> el error de borde es de ${number(R0.error_borde * 100, 1)} %, por encima del 10 % que se acepta; la categoría no es concluyente.</p>` : ''}
       <div class="pe-prio" style="border-color:${PRIO[R0.prioridad] || '#90a4ae'}"><span>Puntaje MT-2026.7${R0.error_borde > 0.10 ? ', no concluyente' : ''}</span><b>${number(R0.puntaje, 1)} <small>/ 6.5</small></b><em style="color:${PRIO[R0.prioridad]}">${esc(R0.prioridad)}</em><small>Prioridad de visita: ${esc(v.prioridad_visita)} (${number(v.puntaje_integrado, 2)} pts; corredor +${number(v.aporte_corredor, 2)}), ${esc(R0.consistencia.nivel)}</small></div>
       ${senalesHtml(R0.senales, R0.aportes, { tmf: `Deforestado ${hectares(m.tmf_deforestacion_ha, 2)}, degradado ${hectares(m.tmf_degradacion_ha, 2)}`, hansen: `Pérdida 2021–2025: ${hectares(m.hansen_post_2020_ha, 2)}`, esri: `Árboles → otra clase: ${hectares(m.esri_salida_arboles_ha, 2)} (${pct(m.esri_salida_arboles_pct, 1)})`, gedi: R0.disponibilidad.gedi ? `Altura media ${number(m.gedi_altura_media_m, 1)} m` : 'Sin cobertura GEDI suficiente', ndvi: R0.disponibilidad.ndvi ? `Descenso fuerte ${hectares(m.ndvi_disminucion_ha, 2)}` : 'Cobertura NDVI insuficiente' })}`; },
     cambio: (R0) => { const a = R0.acc, area = R0.metricas.area_ha || 1;
