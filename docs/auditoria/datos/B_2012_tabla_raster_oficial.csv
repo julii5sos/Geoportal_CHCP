@@ -1,0 +1,35 @@
+producto,codigo,nombre,color
+2012_detallado,1,Bosque latifoliado mixto maduro,#005800
+2012_detallado,2,Bosque latifoliado mixto secundario,#00A600
+2012_detallado,3,Bosque de mangle,#6800B5
+2012_detallado,4,Bosque de orey,#007544
+2012_detallado,5,Bosque de cativo,#00A884
+2012_detallado,6,Bosque de rafia,#808000
+2012_detallado,7,Bosque plantado de coníferas,#133C2A
+2012_detallado,8,Bosque plantado de latifoliadas,#546B2E
+2012_detallado,9,Rastrojo y vegetación arbustiva,#94D900
+2012_detallado,10,Vegetación herbácea,#DAF57C
+2012_detallado,11,Vegetación baja inundable,#00FFA6
+2012_detallado,12,Afloramiento rocoso y tierra desnuda,#8D8D8D
+2012_detallado,13,Playa y arenal natural,#E6E6E6
+2012_detallado,14,Café,#422F00
+2012_detallado,15,Cítrico,#FFAA00
+2012_detallado,16,Palma aceitera,#FF7734
+2012_detallado,17,Plátano/banano,#CD764D
+2012_detallado,18,Otro cultivo permanente,#FFDCB8
+2012_detallado,19,Arroz,#CDCD00
+2012_detallado,20,Caña de azúcar,#FFA77E
+2012_detallado,21,Horticultura mixta,#CD5C5C
+2012_detallado,22,Maíz,#BB8F8F
+2012_detallado,23,Piña,#FFFFA8
+2012_detallado,24,Otro cultivo anual,#FFDB00
+2012_detallado,25,Área heterogénea de producción agropecuaria,#A87900
+2012_detallado,26,Pasto,#FFFF00
+2012_detallado,27,Superficie de agua,#80F1E6
+2012_detallado,28,Área poblada,#FF0000
+2012_detallado,29,Infraestructura,#990000
+2012_detallado,30,Explotación minera,#A600CC
+2012_detallado,31,Estanque para acuicultura,#FF73FF
+2012_detallado,32,Salinera,#D2D2FF
+2012_binario,1,Bosque,#00A600
+2012_binario,2,No Bosque,#FFFFBE
