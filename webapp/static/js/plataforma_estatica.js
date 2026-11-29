@@ -339,14 +339,14 @@
   const ttl = (n, sub = '') => `<div class="pc-h"><h3>${n}</h3>${sub ? `<p>${sub}</p>` : ''}</div>`;
   const card = (html, cls = '') => `<section class="pc ${cls}">${html}</section>`;
   /** Respuesta directa a la pregunta del tema, antes de las gráficas. */
-  const respuesta = (texto) => card(`<span class="pc-resp-q">${esc(TEMA[st.tema].q)}</span><p>${texto}</p>`, 'pc-resp');
+  const respuesta = (texto, pregunta = TEMA[st.tema].q) => card(`<span class="pc-resp-q">${esc(pregunta)}</span><p>${texto}</p>`, 'pc-resp');
   const listaY = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : xs.join(''));
   const nombreVista = () => (st.vistaPol ? `Polígono de ${hectares(pg.resultado?.area_dibujada_ha ?? P.areaHa(pg.geo), 1)}` : t().nombre);
   let turnoPanel = 0;
   async function renderPanel() {
     const turno = ++turnoPanel;
     const T = TEMA[st.tema], poli = !!st.vistaPol, x = t(), R0 = pg.resultado;
-    $('#pe-res-eyebrow').textContent = st.modo ? `Análisis · ${TIPOS[st.modo.actual].t}` : poli ? 'Mi geometría · estimación local' : 'Explorar';
+    $('#pe-res-eyebrow').textContent = st.modo ? `Análisis · ${nombreTipo(st.modo.actual)}` : poli ? 'Mi geometría · estimación local' : 'Explorar';
     $('#pe-res-title').textContent = nombreVista();
     $('#pe-res-sub').textContent = poli ? `En ${R0?.subcuencas?.join(', ') || '—'}` : `${hectares(x.area_ha)} · ${x.grupo}`;
     $('#pe-res-b').innerHTML = '<p class="pc-cargando">Preparando las gráficas…</p>';
@@ -363,9 +363,9 @@
       : `<a class="btn btn-s" href="${enlace('ficha')}?id=${encodeURIComponent(x.id)}">${icon('doc', 16)} Ficha técnica</a>${x.id !== 'chcp' ? `<a class="btn btn-s" href="${enlace('restauracion')}?id=${encodeURIComponent(x.id)}">${icon('route', 16)} Simular restauración</a>` : ''}`;
     // Varias preguntas: pestañas numeradas con «resultado n de N» y, al final, el paso al siguiente,
     // para que se vea que el análisis trae una respuesta por pregunta.
-    const nombreParte = (tp) => esc(tp === 'comparar' ? `Comparar ${prodInfo(st.modo.prod)?.corto || ''}` : TIPOS[tp].t);
+    const nombreParte = (tp) => esc(nombreTipo(tp));
     const tps = st.modo?.tipos || [], iAct = tps.indexOf(st.modo?.actual), sig = tps[iAct + 1];
-    const partes = tps.length > 1 ? `<div class="pe-partes-caja"><p class="pe-partes-t">Su análisis tiene <b>${tps.length} resultados</b>, uno por pregunta. Está viendo el ${iAct + 1} de ${tps.length}.</p><nav class="pe-nav pe-partes" aria-label="Resultados de este análisis">${tps.map((tp, i) => `<button type="button" data-parte="${tp}" aria-current="${tp === st.modo.actual}"><span class="pe-num">${i + 1}</span>${nombreParte(tp)}</button>`).join('')}</nav></div>` : '';
+    const partes = tps.length > 1 ? `<div class="pe-partes-caja"><p class="pe-partes-t">Su análisis tiene <b>${tps.length} resultados</b>, uno por ${tps.some((tp) => tipoBase(tp) === 'comparar') ? 'pregunta y por fuente' : 'pregunta'}. Está viendo el ${iAct + 1} de ${tps.length}.</p><nav class="pe-nav pe-partes" aria-label="Resultados de este análisis">${tps.map((tp, i) => `<button type="button" data-parte="${tp}" aria-current="${tp === st.modo.actual}"><span class="pe-num">${i + 1}</span>${nombreParte(tp)}</button>`).join('')}</nav></div>` : '';
     const siguiente = tps.length > 1 ? `<div class="pe-sig">${sig ? `<button type="button" class="btn btn-p btn-s" data-parte="${sig}">Siguiente resultado: ${nombreParte(sig)}</button>` : `<button type="button" class="btn btn-s" data-parte="${tps[0]}">Volver al primer resultado</button>`}</div>` : '';
     $('#pe-res-b').innerHTML = `${partes}${proc}${html}${siguiente}<div class="pe-acc pe-acc-fila">${acciones}</div><p class="hint-p small">Evaluación preliminar con datos satelitales: orienta una revisión y no sustituye la verificación de campo.</p>`;
     G.activarTooltips($('#pe-res-b'));
@@ -421,7 +421,9 @@
       html += respuesta(`Entre ${cmp.a} y ${cmp.b}, <b>${esc(fa.etiqueta.toLowerCase())}</b> pasó de ${G.ha(fa.a)} a ${G.ha(fa.b)} (<b>${d >= 0 ? '+' : '−'}${G.ha(Math.abs(d))}</b>${rel == null ? '' : `, ${d >= 0 ? '+' : '−'}${number(Math.abs(rel), 1)} %`}).${crece && crece.b - crece.a > 0 ? ` La clase que más creció fue <b>${esc(crece.etiqueta.toLowerCase())}</b> (+${G.ha(crece.b - crece.a)}).` : ''}`);
     }
     html += cabecera;
-    const primero = st.modo?.actual === 'comparar';
+    const primero = tipoBase(st.modo?.actual || '') === 'comparar' && temaDe(st.modo.actual) === prod;
+    // Varias fuentes: la primera comparación abre con el resumen entre fuentes.
+    if (primero && (st.modo.prods || []).length > 1 && st.modo.prods[0] === prod) html = (await resumenFuentes(st.modo.prods, cmp)) + html;
     if (primero) html += comparar;
     html += card(`${ttl(`Superficie por clase · ${anio}`, `${G.ha(totalAnio)} con dato. Cambie el año con la barra del mapa o pulsando una columna.`)}${G.barrasClases(filasAnio)}`);
     html += card(`${ttl(`Evolución ${anios[0]}–${anios[anios.length - 1]}`, 'Superficie de cada clase por año.')}
@@ -434,6 +436,31 @@
     if (!primero) html += comparar;
     html += await panelRanking(prod, info, anio);
     return html;
+  }
+  // Qué mide cada fuente y qué clase se compara entre fuentes (la más cercana a «bosque o árboles»).
+  const QUE_MIDE = { jrc: 'Bosque húmedo y sus perturbaciones.', esri: 'Tipo de cobertura; «Árboles» no es la definición oficial de bosque.', ndvi: 'Vigor de la vegetación, no tipo de cobertura.' };
+  const CLASE_REF = { jrc: 1, esri: 2, ndvi: 5 };
+  async function resumenFuentes(prods, cmp) {
+    const filas = [];
+    for (const pr of prods) {
+      const d = await datosSerie(pr), info = prodInfo(pr), c = info?.clases.find((x) => x.valor === CLASE_REF[pr]);
+      if (!d?.por_anio || !c) continue;
+      const a = d.por_anio[cmp.a]?.[c.valor] || 0, b = d.por_anio[cmp.b]?.[c.valor] || 0;
+      filas.push({ pr, fuente: info.corto, etiqueta: `${info.corto}: ${c.etiqueta.toLowerCase()}`, clase: c.etiqueta, color: c.color, a, b, d: b - a, rel: a ? (b - a) / a * 100 : null });
+    }
+    if (!filas.length) return '';
+    const baja = filas.filter((f) => f.rel != null && f.rel <= -1), sube = filas.filter((f) => f.rel != null && f.rel >= 1);
+    const cuenta = (n) => (n === filas.length ? (n === 2 ? 'las dos fuentes' : `las ${n} fuentes`) : `${n} de ${filas.length} fuentes`);
+    const estables = filas.filter((f) => !baja.includes(f) && !sube.includes(f));
+    const lectura = baja.length === filas.length ? `Coinciden: ${cuenta(baja.length)} muestran menos superficie en su clase de bosque o vegetación densa. Es una señal más sólida que la de una sola fuente.`
+      : sube.length === filas.length ? `Coinciden: ${cuenta(sube.length)} muestran más superficie en su clase de bosque o vegetación densa.`
+      : `Las fuentes no coinciden (${baja.length ? `bajan ${baja.map((f) => f.fuente).join(' y ')}` : ''}${baja.length && sube.length ? '; ' : ''}${sube.length ? `suben ${sube.map((f) => f.fuente).join(' y ')}` : ''}${estables.length ? `${baja.length || sube.length ? '; ' : ''}casi sin cambio ${estables.map((f) => f.fuente).join(' y ')}` : ''}). Conviene mirar en el mapa de cada una dónde está la diferencia antes de concluir.`;
+    const linea = (f) => `${esc(f.fuente)}, ${esc(f.clase.toLowerCase())}: ${G.ha(f.a)} a ${G.ha(f.b)} (<b>${f.d >= 0 ? '+' : '−'}${G.ha(Math.abs(f.d))}</b>${f.rel == null ? '' : `, ${f.d >= 0 ? '+' : '−'}${number(Math.abs(f.rel), 1)} %`})`;
+    return respuesta(`Entre ${cmp.a} y ${cmp.b}: ${filas.map(linea).join('; ')}. ${lectura}`, `¿Coinciden las fuentes en cómo cambió entre ${cmp.a} y ${cmp.b}?`)
+      + card(`${ttl(`Las fuentes lado a lado, ${cmp.a} y ${cmp.b}`, 'Cada fuente con su clase más cercana a bosque o árboles. No se suman ni se promedian: miden cosas distintas.')}
+        ${G.mancuernas({ filas: filas.map((f) => ({ etiqueta: f.etiqueta, color: f.color, a: f.a, b: f.b })), anioA: cmp.a, anioB: cmp.b })}
+        ${G.tablaDatos(['Fuente', 'Qué mide', 'Clase comparada', String(cmp.a), String(cmp.b), 'Cambio'], filas.map((f) => [esc(f.fuente), esc(QUE_MIDE[f.pr]), esc(f.clase), G.ha(f.a), G.ha(f.b), `${f.d >= 0 ? '+' : '−'}${G.ha(Math.abs(f.d))}${f.rel == null ? '' : ` (${f.d >= 0 ? '+' : '−'}${number(Math.abs(f.rel), 1)} %)`}`]))}
+        <p class="pc-nota">Después de este resumen, cada fuente tiene su propio resultado con todas sus clases.</p>`);
   }
   function panelHansen(info, datos) {
     const anios = info.anios, por = datos.perdida_por_anio || {};
@@ -557,8 +584,11 @@
     frag: { q: '¿Qué tan fragmentado y conectado está el bosque?', t: 'Fragmentación y conectividad', i: 'network', d: 'Parches del bosque oficial, borde, bosque interior y red de conectividad.' },
     corr: { q: '¿Se conecta con los corredores y los ríos?', t: 'Corredores y ríos', i: 'route', d: 'Corredores biológicos, Corredor Mesoamericano, puntos críticos y franjas riparias.' },
   };
-  const temaDe = (tipo, prod = st.modo?.prod) => (tipo === 'comparar' ? prod : tipo);
-  const wiz = { paso: 0, tipos: new Set(['preev']), prod: 'jrc', a: 2020, b: 2025, area: 'territorio' };
+  // «Comparar dos años» puede llevar varias fuentes: cada una es un resultado propio, «comparar:jrc».
+  const tipoBase = (tp) => String(tp).split(':')[0];
+  const temaDe = (tipo, prod = st.modo?.prod) => (tipoBase(tipo) === 'comparar' ? (String(tipo).split(':')[1] || prod) : tipo);
+  const nombreTipo = (tp) => (tipoBase(tp) === 'comparar' ? `Comparar ${prodInfo(temaDe(tp))?.corto || ''}` : TIPOS[tp].t);
+  const wiz = { paso: 0, tipos: new Set(['preev']), prods: new Set(['jrc']), a: 2020, b: 2025, area: 'territorio' };
   const pasosWiz = () => (wiz.tipos.has('comparar') ? ['Preguntas', 'Fuente y años', 'Territorio', 'Revisión'] : ['Preguntas', 'Territorio', 'Revisión']);
   function abrirAsistente(area) {
     wiz.paso = 0;
@@ -574,11 +604,14 @@
       html = `<h3>¿Qué quiere saber?</h3><p class="wz-ayuda">El análisis reúne en un solo panel la respuesta a cada pregunta que marque, con su mapa y sus gráficas. Si marca varias, verá un resultado numerado por pregunta y podrá pasar de uno a otro. Con su propio polígono, los resultados se calculan dentro de él.</p><div class="wz-tipos">${Object.entries(TIPOS).map(([k, x]) => `<label class="opt wz-t"><input type="checkbox" name="wz-tipo" value="${k}" ${wiz.tipos.has(k) ? 'checked' : ''}>${icon(x.i, 22)}<div><b>${x.q}</b><span><em>${x.t}.</em> ${x.d}</span></div></label>`).join('')}</div>`;
     } else if (paso === 'Fuente y años') {
       const disp = ['jrc', 'esri', 'ndvi'].filter((k) => st.series?.productos?.[k]);
-      if (!disp.includes(wiz.prod)) wiz.prod = disp[0] || 'jrc';
-      const anios = prodInfo(wiz.prod)?.anios || [];
-      if (!anios.includes(wiz.a)) wiz.a = PERIODO_COMPARAR[wiz.prod]?.[0] ?? anios[0];
-      if (!anios.includes(wiz.b)) wiz.b = PERIODO_COMPARAR[wiz.prod]?.[1] ?? anios[anios.length - 1];
-      html = disp.length ? `<h3>¿Qué fuente y qué años compara?</h3><p class="wz-ayuda">Este paso aparece porque marcó «¿Cómo cambió entre dos años?». Es una pregunta aparte de la preevaluación: muestra cuánto cambió cada clase entre los dos años que elija. Si no la necesita, vuelva atrás y desmárquela.</p><div class="wz-tipos">${disp.map((k) => `<label class="opt"><input type="radio" name="wz-prod" value="${k}" ${wiz.prod === k ? 'checked' : ''}>${icon(TEMA[k].i, 20)}<div><b>${esc(prodInfo(k).nombre)}</b><span>${prodInfo(k).anios[0]}–${prodInfo(k).anios.slice(-1)[0]} · ${prodInfo(k).resolucion_m} m</span></div></label>`).join('')}</div>
+      [...wiz.prods].forEach((k) => { if (!disp.includes(k)) wiz.prods.delete(k); });
+      const elegidas = disp.filter((k) => wiz.prods.has(k));
+      // Con varias fuentes solo se ofrecen los años que tienen todas.
+      const anios = elegidas.length ? prodInfo(elegidas[0]).anios.filter((a) => elegidas.every((k) => prodInfo(k).anios.includes(a))) : [];
+      if (!anios.includes(wiz.a)) wiz.a = anios.includes(2020) ? 2020 : anios[0];
+      if (!anios.includes(wiz.b)) wiz.b = anios.includes(2025) ? 2025 : anios[anios.length - 1];
+      html = disp.length ? `<h3>¿Qué fuentes y qué años compara?</h3><p class="wz-ayuda">Este paso aparece porque marcó «¿Cómo cambió entre dos años?». Puede marcar una fuente o varias: con varias, verá primero un resumen que pone lado a lado lo que dice cada una y luego un resultado por fuente. Las fuentes miden cosas distintas, así que se comparan, no se suman.</p><div class="wz-tipos">${disp.map((k) => `<label class="opt"><input type="checkbox" name="wz-prod" value="${k}" ${wiz.prods.has(k) ? 'checked' : ''}>${icon(TEMA[k].i, 20)}<div><b>${esc(prodInfo(k).nombre)}</b><span>${prodInfo(k).anios[0]}–${prodInfo(k).anios.slice(-1)[0]}, ${prodInfo(k).resolucion_m} m. ${esc(QUE_MIDE[k] || '')}</span></div></label>`).join('')}</div>
+        ${!elegidas.length ? '<p class="wz-nota">Marque al menos una fuente.</p>' : ''}${elegidas.length > 1 ? `<p class="wz-nota">Con ${elegidas.length} fuentes se ofrecen solo los años que tienen todas: ${anios[0]} a ${anios[anios.length - 1]}.</p>` : ''}
         <div class="pc-sel wz-anios"><label>Desde<select id="wz-a">${anios.map((a) => `<option ${a === wiz.a ? 'selected' : ''}>${a}</option>`).join('')}</select></label><label>Hasta<select id="wz-b">${anios.map((a) => `<option ${a === wiz.b ? 'selected' : ''}>${a}</option>`).join('')}</select></label></div>`
         : '<p class="pc-aviso">Las series por año aún no se han generado (flujo «Series anuales» de GitHub Actions). Vuelva atrás y desmarque «¿Cómo cambió entre dos años?» por ahora.</p>';
     } else if (paso === 'Territorio') {
@@ -588,14 +621,14 @@
         <label class="opt ${pg.geo ? '' : 'layer-disabled'}"><input type="radio" name="pe-area" value="poligono" ${poli ? 'checked' : ''} ${pg.geo ? '' : 'disabled'}>${icon('target', 20)}<div><b>Mi geometría</b><span>${pg.geo ? `Polígono de ${hectares(P.areaHa(pg.geo), 1)}. Estimación local en su navegador.` : 'Dibuje o suba un polígono en la pestaña «Mi geometría».'}</span></div></label>`;
     } else {
       const poli = wiz.area === 'poligono';
-      html = `<h3>Revisión</h3><dl class="rev"><dt>Preguntas</dt><dd>${[...wiz.tipos].map((k) => TIPOS[k].q).join('<br>')}</dd>${wiz.tipos.has('comparar') ? `<dt>Comparación</dt><dd>${esc(prodInfo(wiz.prod)?.nombre || '')}, ${Math.min(wiz.a, wiz.b)} y ${Math.max(wiz.a, wiz.b)}</dd>` : ''}<dt>Territorio</dt><dd>${poli ? `Mi geometría (${hectares(P.areaHa(pg.geo), 1)})` : esc(t().nombre)}</dd><dt>Procesamiento</dt><dd>${poli ? 'Estimación local sobre los mapas precalculados' : `Precalculado con Earth Engine (${esc(String(st.data.generado || '').slice(0, 10))})`}</dd></dl>`;
+      html = `<h3>Revisión</h3><dl class="rev"><dt>Preguntas</dt><dd>${[...wiz.tipos].map((k) => TIPOS[k].q).join('<br>')}</dd>${wiz.tipos.has('comparar') ? `<dt>Comparación</dt><dd>${esc([...wiz.prods].map((k) => prodInfo(k)?.corto).join(', '))}, ${Math.min(wiz.a, wiz.b)} y ${Math.max(wiz.a, wiz.b)}</dd>` : ''}<dt>Territorio</dt><dd>${poli ? `Mi geometría (${hectares(P.areaHa(pg.geo), 1)})` : esc(t().nombre)}</dd><dt>Procesamiento</dt><dd>${poli ? 'Estimación local sobre los mapas precalculados' : `Precalculado con Earth Engine (${esc(String(st.data.generado || '').slice(0, 10))})`}</dd></dl>`;
     }
     $('#pe-wiz').innerHTML = html;
     $('#pe-back').hidden = wiz.paso === 0;
     $('#pe-next').textContent = wiz.paso === pasos.length - 1 ? 'Ver resultados' : 'Siguiente';
-    $('#pe-next').disabled = (paso === 'Preguntas' && !wiz.tipos.size) || (paso === 'Fuente y años' && !st.series?.productos);
+    $('#pe-next').disabled = (paso === 'Preguntas' && !wiz.tipos.size) || (paso === 'Fuente y años' && (!st.series?.productos || !wiz.prods.size));
     $$('#pe-wiz [name=wz-tipo]').forEach((r) => r.addEventListener('change', () => { r.checked ? wiz.tipos.add(r.value) : wiz.tipos.delete(r.value); pintarAsistente(); }));
-    $$('#pe-wiz [name=wz-prod]').forEach((r) => r.addEventListener('change', () => { wiz.prod = r.value; wiz.a = null; wiz.b = null; pintarAsistente(); }));
+    $$('#pe-wiz [name=wz-prod]').forEach((r) => r.addEventListener('change', () => { r.checked ? wiz.prods.add(r.value) : wiz.prods.delete(r.value); pintarAsistente(); }));
     $('#wz-a')?.addEventListener('change', (e) => { wiz.a = Number(e.target.value); });
     $('#wz-b')?.addEventListener('change', (e) => { wiz.b = Number(e.target.value); });
     $$('#pe-wiz [name=pe-area]').forEach((r) => r.addEventListener('change', () => { wiz.area = r.value; }));
@@ -604,8 +637,10 @@
   async function ejecutarAsistente() {
     $('#pe-modal').hidden = true;
     const poli = wiz.area === 'poligono';
-    const tipos = Object.keys(TIPOS).filter((k) => wiz.tipos.has(k));
-    if (wiz.tipos.has('comparar')) st.comparar[wiz.prod] = { a: Math.min(wiz.a, wiz.b), b: Math.max(wiz.a, wiz.b) };
+    const prods = ['jrc', 'esri', 'ndvi'].filter((k) => wiz.prods.has(k));
+    const tipos = Object.keys(TIPOS).filter((k) => wiz.tipos.has(k)).flatMap((k) => (k === 'comparar' ? prods.map((pr) => `comparar:${pr}`) : [k]));
+    const cmpAB = { a: Math.min(wiz.a, wiz.b), b: Math.max(wiz.a, wiz.b) };
+    if (wiz.tipos.has('comparar')) prods.forEach((pr) => { st.comparar[pr] = { ...cmpAB }; });
     if (poli) {
       if (!pg.resultado) {
         try { await analizarPoligono(); } catch (err) { $('#pg-busy').hidden = true; mostrarError(`Error al analizar: ${err.message}`); return; }
@@ -616,27 +651,27 @@
       st.vistaPol = null;
       await seleccionar(st.id, false);
     }
-    st.modo = { tipos, actual: tipos[0], prod: wiz.prod, cmp: st.comparar[wiz.prod] };
+    st.modo = { tipos, actual: tipos[0], prod: prods[0], prods, cmp: wiz.tipos.has('comparar') ? cmpAB : null };
     st.tema = temaDe(tipos[0]);
     renderTemas();
     await dibujar();
     await renderPanel();
     const nombre = poli ? `Mi geometría (${hectares(P.areaHa(pg.geo), 1)})` : t().nombre;
     const entrada = { modo: { ...st.modo }, poli, id: st.id, nombre };
-    const clave = (e) => `${e.poli}|${e.id}|${e.modo.tipos.join()}|${e.modo.prod}`;
+    const clave = (e) => `${e.poli}|${e.id}|${e.modo.tipos.join()}|${e.modo.cmp?.a}-${e.modo.cmp?.b}`;
     st.analisis = [entrada, ...st.analisis.filter((e) => clave(e) !== clave(entrada))].slice(0, 8);
     renderMisAnalisis();
   }
   function renderMisAnalisis() {
     const caja = $('#pe-mis');
     caja.hidden = !st.analisis.length;
-    caja.innerHTML = `<h3>Sus análisis</h3>${st.analisis.map((e, i) => `<div class="mis"><button type="button" data-mis="${i}"><b>${esc(e.nombre)}</b><span>${e.modo.tipos.map((k) => (k === 'comparar' ? `Comparar ${prodInfo(e.modo.prod)?.corto || ''} ${e.modo.cmp?.a}–${e.modo.cmp?.b}` : TIPOS[k].t)).join(' · ')}</span></button><button type="button" class="mis-x" data-mis-x="${i}" aria-label="Quitar">×</button></div>`).join('')}`;
+    caja.innerHTML = `<h3>Sus análisis</h3>${st.analisis.map((e, i) => `<div class="mis"><button type="button" data-mis="${i}"><b>${esc(e.nombre)}</b><span>${e.modo.tipos.map((k) => (tipoBase(k) === 'comparar' ? `${nombreTipo(k)} ${e.modo.cmp?.a}–${e.modo.cmp?.b}` : TIPOS[k].t)).join(', ')}</span></button><button type="button" class="mis-x" data-mis-x="${i}" aria-label="Quitar">×</button></div>`).join('')}`;
     $$('#pe-mis [data-mis]').forEach((b) => b.addEventListener('click', async () => {
       const e = st.analisis[Number(b.dataset.mis)];
       if (e.poli && !pg.resultado) return;
       if (e.poli) st.vistaPol = pg.vista; else { st.vistaPol = null; await seleccionar(e.id, false); }
       st.modo = { ...e.modo, actual: e.modo.tipos[0] };
-      if (e.modo.cmp) st.comparar[e.modo.prod] = { ...e.modo.cmp };
+      if (e.modo.cmp) (e.modo.prods || [e.modo.prod]).forEach((pr) => { st.comparar[pr] = { ...e.modo.cmp }; });
       st.tema = temaDe(st.modo.actual);
       renderTemas(); await dibujar(); renderPanel();
     }));
