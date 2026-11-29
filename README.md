@@ -2,9 +2,9 @@
 
 **[Abrir el geoportal en línea](https://julii5sos.github.io/Geoportal_CHCP/)** · [Descargar la versión sin conexión (.zip)](https://julii5sos.github.io/Geoportal_CHCP/descargas/Geoportal_CHCP_sin_conexion.zip) · [Metodología](METODOLOGIA.md) · [Auditoría científica](docs/auditoria/MATRIZ_HALLAZGOS.md)
 
-Herramienta de **preevaluación ambiental y análisis geoespacial** para identificar y
-justificar áreas prioritarias para la conservación, la restauración y la reforestación en
-la **Cuenca Hidrográfica del Canal de Panamá (CHCP)**. Considera la cobertura boscosa, la
+Herramienta de **preevaluación ambiental y análisis geoespacial** que orienta, con evidencia
+satelital, la identificación de áreas prioritarias para la conservación, la restauración y la
+reforestación en la **Cuenca Hidrográfica del Canal de Panamá (CHCP)**, y su verificación en campo. Considera la cobertura boscosa, la
 fragmentación del paisaje y la conectividad ecológica.
 
 > **Alcance de la preevaluación.** La preevaluación es una herramienta de priorización por convergencia de evidencia satelital que orienta la verificación de campo. No estima la superficie de pérdida de bosque ni tiene una exactitud validada.
