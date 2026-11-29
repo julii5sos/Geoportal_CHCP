@@ -56,7 +56,7 @@
 
   const ANALYSIS_PRODUCTS = {
     integral: {label: 'Diagnóstico general', components: ['ecological','fragmentation','connectivity'], hint: 'Preevaluación multifuente, fragmentación y conectividad estructural sobre el mismo territorio. Cada componente conserva su fórmula.'},
-    ecological: {label: 'Preevaluación territorial', components: ['ecological'], hint: 'Señales JRC, Hansen, ESRI, GEDI y NDVI con el índice MT-2026.7 (máximo 6.5 puntos).'},
+    ecological: {label: 'Preevaluación territorial', components: ['ecological'], hint: 'Señales JRC, Hansen, ESRI, GEDI y NDVI con el índice MT-2026.7 (máximo 6.5 puntos). Prioriza por convergencia de evidencia; no estima la superficie de pérdida ni tiene exactitud validada.'},
     fragmentation: {label: 'Fragmentación', components: ['fragmentation'], hint: 'Parches de la cobertura oficial 2021: número, densidad, borde, forma y parche mayor.'},
     connectivity: {label: 'Conectividad estructural', components: ['connectivity'], hint: 'Red de parches por distancia mínima entre bordes. Es conectividad estructural potencial, no movimiento de fauna.'},
   };

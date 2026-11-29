@@ -7,6 +7,8 @@ justificar áreas prioritarias para la conservación, la restauración y la refo
 la **Cuenca Hidrográfica del Canal de Panamá (CHCP)**. Considera la cobertura boscosa, la
 fragmentación del paisaje y la conectividad ecológica.
 
+> **Alcance de la preevaluación.** La preevaluación es una herramienta de priorización por convergencia de evidencia satelital que orienta la verificación de campo. No estima la superficie de pérdida de bosque ni tiene una exactitud validada.
+
 > **Evaluación preliminar.** Todos los resultados se calculan con imágenes satelitales y
 > cartografía oficial. Indican dónde mirar primero y por qué. No sustituyen la verificación
 > de campo, no predicen deforestación y no demuestran movimiento de fauna.
@@ -73,7 +75,8 @@ Las atribuciones y licencias están en [THIRD_PARTY_DATA.md](THIRD_PARTY_DATA.md
 - **Preevaluación territorial `MT-2026.7`.** Suma señales de cinco fuentes: JRC 2,0;
   Hansen 2,0; ESRI 1,5; GEDI 0,5; NDVI 0,5. El máximo es 6,5 puntos, con niveles Alta, Media,
   Preventiva y Baja. La prioridad de visita añade hasta 1,5 puntos por el valor del corredor.
-  Detalle en [METODOLOGIA.md](METODOLOGIA.md).
+  Prioriza por convergencia de evidencia satelital: no estima la superficie de pérdida ni
+  tiene una exactitud validada. Detalle en [METODOLOGIA.md](METODOLOGIA.md).
 - **Fragmentación** del bosque oficial SINIA 2021:
   - número y tamaño de parches;
   - densidad de borde;

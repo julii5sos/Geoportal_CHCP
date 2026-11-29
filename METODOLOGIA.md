@@ -1,5 +1,7 @@
 # Metodología del índice operativo de prioridad
 
+> **Alcance de la preevaluación.** La preevaluación es una herramienta de priorización por convergencia de evidencia satelital que orienta la verificación de campo. No estima la superficie de pérdida de bosque ni tiene una exactitud validada.
+
 **Versión del método:** MT-2026.7-DIAGNOSTICO-INTEGRADO
 
 **Versión de implementación auditada:** UX-0.5.0-DIAGNOSTICO-INTEGRADO
