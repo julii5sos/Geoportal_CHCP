@@ -1217,7 +1217,8 @@
     }
     return B.sort((x, y) => (x.orden ?? 9) - (y.orden ?? 9));
   }
-  async function construirResumen(t) {
+  async function construirResumen(t, tipo = 'resumen') {
+    const completa = tipo === 'completa';
     const caja = document.getElementById('fi-resumen');
     const p = t.preevaluacion;
     const toneP = { Alta: 'bad', Media: 'mid', Preventiva: 'mid', Baja: 'good' }[p.prioridad] || 'na';
@@ -1232,7 +1233,7 @@
     let filasHansen = porAnio ? Object.entries(porAnio).map(([a, v]) => ({ anio: Number(a), v: Number(v) || 0 })).filter((f) => f.anio >= 2001).sort((x, y) => x.anio - y.anio) : [];
     if (!filasHansen.length) filasHansen = (t.serie_anual || []).filter((x) => x.hansen_perdida_ha != null).map((x) => ({ anio: x.anio, v: x.hansen_perdida_ha }));
     const totalHansen = filasHansen.reduce((s2, f) => s2 + f.v, 0);
-    const bloques = await bloquesRespuesta(t);
+    const bloques = completa ? [] : await bloquesRespuesta(t);
     // Hasta tres respuestas por hoja, repartidas parejo (4 respuestas = 2 + 2, no 3 + 1).
     // Dos respuestas por hoja, con mapas grandes; la última hoja es la conclusión con qué hacer.
     const POR_HOJA = 2, hojasResp = Math.ceil(bloques.length / POR_HOJA), hojas = 3 + hojasResp;
@@ -1244,8 +1245,8 @@
       ['Superficie', hectares(t.area_ha)], ['Datos del', esc(fechaLarga(st.data.generado))], ['Método', esc(metodo)],
       t.poligono ? ['Cálculo', `malla de ${number(t.poligono.pixel_m, 0)} m`] : null,
     ].filter(Boolean).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
-    const marca = (pag) => `<div class="fi-rp-marca"><img src="${img}/emblema_blanco.svg" alt="" width="34" height="34"><div><b>Geoportal CHCP</b><span>Conectividad ecológica de la Cuenca del Canal de Panamá</span></div><p><b>${t.poligono ? 'Ficha resumen de un área dibujada' : 'Ficha resumen'}</b>${pag > 1 ? `<span>${esc(t.nombre)}</span>` : ''}</p></div>`;
-    const pie = (n) => `<footer class="fi-rp-pie"><span>Resultados indicativos calculados con imágenes satelitales y cartografía oficial: orientan la revisión técnica y la visita de campo, no la reemplazan.</span><span>Hoja ${n} de ${hojas}</span></footer>`;
+    const marca = (pag) => `<div class="fi-rp-marca"><img src="${img}/emblema_blanco.svg" alt="" width="34" height="34"><div><b>Geoportal CHCP</b><span>Conectividad ecológica de la Cuenca del Canal de Panamá</span></div><p><b>${completa ? (t.poligono ? 'Ficha técnica de un área dibujada' : 'Ficha técnica') : t.poligono ? 'Ficha resumen de un área dibujada' : 'Ficha resumen'}</b>${pag > 1 ? `<span>${esc(t.nombre)}</span>` : ''}</p></div>`;
+    const pie = (n) => `<footer class="fi-rp-pie"><span>Resultados indicativos calculados con imágenes satelitales y cartografía oficial: orientan la revisión técnica y la visita de campo, no la reemplazan.</span><span class="fi-rp-n">Hoja ${n} de ${hojas}</span></footer>`;
     const leyendaPrincipal = t.id === 'chcp'
       ? '<span><i style="background:#237A4B"></i>Bosque oficial 2021</span><span><i style="background:#D8C49C"></i>Otras tierras</span><span><i style="background:#388FC4"></i>Agua</span><span><i class="borde"></i>Límite de la cuenca</span><span><i class="sub"></i>Subcuencas</span>'
       : `<span><i style="background:#1b5e20"></i>Parche clave</span><span><i style="background:#66bb6a"></i>Importancia media</span><span><i style="background:#c5e1a5"></i>Importancia baja</span><span><i class="dash"></i>Brecha candidata</span>${st.rios ? '<span><i class="rio"></i>Ríos</span>' : ''}<span><i class="borde"></i>${t.poligono ? 'Área dibujada' : 'Límite de la subcuenca'}</span>`;
@@ -1270,7 +1271,7 @@
           </figure>
         </div>
         ${pie(1)}
-      </section>
+      </section>${completa ? '' : `
       <section class="fi-rp">
         <header class="fi-rp-banda fi-rp-banda-s">${marca(2)}</header>
         <div class="fi-rp-cuerpo">
@@ -1301,7 +1302,7 @@
             <p><b>Cómo citarla.</b> Geoportal CHCP (${esc(String(st.data.generado || '').slice(0, 4))}). Ficha resumen: ${esc(t.nombre)}. Datos del ${esc(fechaLarga(st.data.generado))}, método ${esc(metodo)}.${enLinea ? ` <span class="fi-rp-url">${esc(enLinea)}</span>` : ''}</p></div>
         </div>
         ${pie(hojas)}
-      </section>`;
+      </section>`}`;
     caja.hidden = false;
     // Mapas de la hoja 2
     (st.resumen || []).forEach((x) => x.remove());
@@ -1337,6 +1338,111 @@
     };
     if (t.id !== 'chcp') { if (st.geoFicha?.id === t.id) pintar(st.geoFicha.g); else st.esperaGeo = (st.esperaGeo || []).concat([pintar]); }
     st.resumen.push(map);
+    if (completa) paginarCompleta(t, caja, marca, pie);
+  }
+  // ------------------------------------------------------------ ficha completa en hojas A4
+  // La ficha completa usa las mismas hojas que el resumen: portada, banda superior y pie con
+  // «Hoja n de N». El contenido es el de la página web: cada sección se copia a la hoja y, si no
+  // cabe, pasa entera a la siguiente o se divide por sus partes (tarjetas, filas, figuras), sin
+  // dejar títulos sueltos al final de una hoja. Los mapas no se copian: se mueven a la hoja y
+  // vuelven a su lugar al terminar la impresión.
+  const SALTAR_COMPLETA = '.fi-head, .fi-esencial, .fi-map-sec, .fi-resp[hidden], [hidden]';
+  const ATOMO = 'figure, .fi-fig, .fi-ind, .fi-action, .fi-donut, .fi-kv > div, .fi-two > *, tr, svg, img, canvas, .leaflet-container, .fi-legend, .fi-hall article, dt, dd, li, p, h2, h3, h4, .fi-cmp-maps > *';
+  const tieneTexto = (n) => [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+  function paginarCompleta(t, caja, marca, pie) {
+    const doc = document.getElementById('fi-doc');
+    // Los mapas originales se marcan para cambiarlos después por sus copias.
+    st.mapasMovidos = [];
+    doc.querySelectorAll('.leaflet-container').forEach((m, i) => { m.dataset.mapaK = String(i); });
+    let n = 1, cuerpo = null, fresca = true;
+    const nueva = () => {
+      n += 1;
+      caja.insertAdjacentHTML('beforeend', `<section class="fi-rp fi-rp-flujo"><header class="fi-rp-banda fi-rp-banda-s">${marca(n)}</header><div class="fi-rp-cuerpo"></div>${pie(n)}</section>`);
+      cuerpo = caja.lastElementChild.querySelector('.fi-rp-cuerpo');
+      fresca = true;
+      return cuerpo;
+    };
+    // Busca, antes del punto de corte, un título seguido como mucho de dos notas.
+    const arrastre = (padre) => {
+      let c = padre, antes = null, nivel = 0;
+      for (;;) {
+        const hijos = [...c.children], fin = antes ? hijos.indexOf(antes) : hijos.length;
+        const previos = hijos.slice(0, fin).filter((x) => !x.classList.contains('fi-rp-cont'));
+        if (!previos.length && c !== cuerpo) { antes = c; c = c.parentNode; nivel += 1; continue; }
+        let k = -1;
+        previos.forEach((x, i) => { if (x.matches('h2, h3, h4')) k = i; });
+        if (k < 0) return null;
+        const run = previos.slice(k);
+        return run.length <= 3 && run.slice(1).every((x) => x.matches('p, .fi-note')) ? { nivel, nodos: run } : null;
+      }
+    };
+    const desborda = () => cuerpo.scrollHeight > cuerpo.clientHeight + 1;
+    const clonar = (o) => { const c = o.cloneNode(true); if (c.querySelectorAll) c.querySelectorAll('.no-print').forEach((x) => x.remove()); return c; };
+    // Vuelve a abrir en la hoja nueva la cadena de contenedores (sección, cuadrícula, tabla con su encabezado).
+    const reabrir = (ruta) => {
+      let p = nueva();
+      ruta.forEach((a, i) => {
+        const s = a.cloneNode(false); s.removeAttribute('id');
+        if (a.tagName === 'TABLE') { const th = a.querySelector(':scope > thead'); if (th) s.appendChild(th.cloneNode(true)); }
+        if (i === 0 && a.matches('.fi-sec')) { const h = a.querySelector(':scope > h2'); if (h) { const hc = h.cloneNode(true); hc.classList.add('fi-rp-cont'); hc.append(' (continuación)'); s.appendChild(hc); } }
+        p.appendChild(s); p = s;
+      });
+      return p;
+    };
+    // Coloca `o` dentro de `padre`; devuelve el contenedor equivalente a `padre` donde sigue el flujo.
+    const poner = (o, padre, ruta) => {
+      if (o.nodeType === 3) { if (o.textContent.trim()) padre.appendChild(o.cloneNode()); return padre; }
+      if (o.nodeType !== 1 || o.matches('.no-print, script, style') || o.hidden) return padre;
+      const c = clonar(o);
+      padre.appendChild(c);
+      if (!desborda()) { fresca = false; return padre; }
+      const alto = c.offsetHeight;
+      c.remove();
+      const divisible = o.children.length > 1 && !o.matches(ATOMO) && !tieneTexto(o) && alto > cuerpo.clientHeight * 0.4;
+      if (!divisible) {
+        if (fresca) { padre.appendChild(c); fresca = false; return padre; }
+        // Un título (y su nota) al final de la hoja pasa con lo que sigue.
+        const lleva = arrastre(padre);
+        const p = reabrir(ruta);
+        if (lleva) {
+          let destino = p, antes = null;
+          for (let i = 0; i < lleva.nivel; i += 1) { antes = destino; destino = destino.parentNode; }
+          if (lleva.nodos[0].matches('h2')) destino.querySelector(':scope > .fi-rp-cont')?.remove();
+          lleva.nodos.forEach((x) => destino.insertBefore(x, antes));
+        }
+        p.appendChild(c); fresca = false;
+        return p;
+      }
+      const shell = o.cloneNode(false);
+      if (o.tagName === 'TABLE') { const th = o.querySelector(':scope > thead'); if (th) shell.appendChild(th.cloneNode(true)); }
+      padre.appendChild(shell);
+      let p = shell;
+      [...o.childNodes].forEach((h) => { if (o.tagName === 'TABLE' && h.tagName === 'THEAD') return; p = poner(h, p, [...ruta, o]); });
+      return p.parentNode;
+    };
+    let p = nueva();
+    [...doc.children].forEach((sec) => {
+      if (sec.matches(SALTAR_COMPLETA)) return;
+      p = poner(sec, p, []);
+      if (sec.querySelector(':scope > .fi-alcance')) { const h = caja.lastElementChild.querySelector('.fi-sec:last-child > h2'); if (h?.lastChild?.nodeType === 3) h.lastChild.textContent = ' Diagnóstico detallado'; }
+    });
+    // Contenedores que quedaron vacíos al pasar su contenido a otra hoja.
+    caja.querySelectorAll('.fi-rp-flujo .fi-rp-cuerpo *').forEach((x) => { if (!x.closest('.leaflet-container, [data-mapa-k]') && x.matches('.fi-sec, .fi-gal, .fi-inds, .fi-two, table, tbody, div') && !x.textContent.trim() && !x.querySelector('svg, img, canvas, .leaflet-container')) x.remove(); });
+    // Cambia las copias de los mapas por los mapas reales.
+    caja.querySelectorAll('[data-mapa-k]').forEach((copia) => {
+      const orig = doc.querySelector(`[data-mapa-k="${copia.dataset.mapaK}"]`);
+      if (!orig) return;
+      const marcaLugar = document.createComment('mapa');
+      orig.before(marcaLugar);
+      copia.replaceWith(orig);
+      st.mapasMovidos.push([orig, marcaLugar]);
+    });
+    const total = n;
+    caja.querySelectorAll('.fi-rp-n').forEach((x, i) => { x.textContent = `Hoja ${i + 1} de ${total}`; });
+  }
+  function devolverMapas() {
+    (st.mapasMovidos || []).forEach(([m, lugar]) => { lugar.replaceWith(m); });
+    st.mapasMovidos = [];
   }
   /** Espera a que los mapas terminen de cargar teselas e imágenes (como máximo `ms`). */
   function esperarMapas(mapas, ms = 8000) {
@@ -1357,7 +1463,8 @@
     if (st.actual) document.title = nombreArchivo(st.actual, tipo);
   }
   function salirImpresion() {
-    document.documentElement.classList.remove('fi-pdf', 'fi-pdf-resumen', 'fi-pdf-completa');
+    document.documentElement.classList.remove('fi-pdf', 'fi-pdf-resumen', 'fi-pdf-completa', 'fi-pdf-hojas');
+    devolverMapas();
     if (tituloPantalla !== null) { document.title = tituloPantalla; tituloPantalla = null; }
     const caja = document.getElementById('fi-resumen');
     if (caja) caja.hidden = true;
@@ -1366,7 +1473,8 @@
   async function descargar(tipo) {
     if (!st.actual) return;
     modoImpresion(tipo);
-    if (tipo === 'resumen') await construirResumen(st.actual);
+    if (tipo === 'completa') document.documentElement.classList.add('fi-pdf-hojas');
+    await construirResumen(st.actual, tipo);
     await cuadro();
     const mapas = tipo === 'resumen' ? st.resumen : todosLosMapas();
     reencuadrar(mapas);
