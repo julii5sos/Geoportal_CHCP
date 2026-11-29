@@ -135,9 +135,21 @@ def imagen_producto(clave: str, ee_module):
         for fila in filas:
             imagen = imagen.paint(coleccion.filter(ee_module.Filter.eq(ficha["campo_tematico"], fila["categoria"])), fila["codigo"])
         return imagen.selfMask().rename("codigo")
-    imagen = ee_module.Image(id_asset(clave)).select([0], ["codigo"])
+    imagen = por_moda(ee_module.Image(id_asset(clave)).select([0], ["codigo"]), ee_module)
     codigos = [f["codigo"] for f in filas]
     return imagen.updateMask(imagen.remap(codigos, [1] * len(codigos), 0).eq(1))
+
+
+def por_moda(imagen, ee_module):
+    """Códigos de un ráster categórico leídos a menor resolución con la moda de los píxeles nativos.
+
+    Sin esto, Earth Engine lee los assets a escala gruesa desde sus pirámides, que promedian los
+    códigos: entre bosque (1, 2) y pasto (26) aparecen 13, 14 o 20, que son otras categorías. El
+    cruce del mapa SINIA 2012 de 34 m con el ráster oficial (2026-11-29) mostró que 17 códigos
+    eran solo eso: 0 % de sus píxeles tenían ese código en el ráster oficial. Las superficies no
+    se ven afectadas porque se calculan a la escala nativa.
+    """
+    return imagen.reduceResolution(reducer=ee_module.Reducer.mode(), bestEffort=False, maxPixels=4096)
 
 
 def escala_producto(clave: str) -> float:

@@ -171,8 +171,11 @@ def _imagen_capa(clave: str, geometria, ee):
         from chcp.catalogos.catalogo_assets_sinia import ASSETS_SINIA
 
         ficha = ASSETS_SINIA["2021_detallado"]
+        from chcp.gee.coberturas_sinia import por_moda
+
         codigo = ee.Image(ficha["asset_id"]).select([0])
-        return codigo.updateMask(codigo.neq(int(ficha.get("nodata") or 255)))
+        codigo = codigo.updateMask(codigo.neq(int(ficha.get("nodata") or 255)))
+        return por_moda(codigo, ee)
     if clave == "esri_2024":
         fin, valida = _estado_y_mascara_valida_ee("esri_lulc", PERIODOS_ANALISIS["esri_final"], geometria, ee_module=ee)
         return fin.updateMask(valida)
