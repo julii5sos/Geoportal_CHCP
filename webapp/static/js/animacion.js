@@ -105,6 +105,13 @@
     if (v) for (let i = 0; i < v.length; i += 1) { const k = t[v[i]]; if (k) { const j = i * 4; d[j] = k[0]; d[j + 1] = k[1]; d[j + 2] = k[2]; d[j + 3] = 255; } }
     rc.putImageData(img, 0, 0);
     x.imageSmoothingEnabled = false;
+    // Fuera del área, gris claro; dentro, blanco: así la clase blanca («Otra cobertura») no se confunde con el fondo.
+    x.fillStyle = '#eef1f4'; x.fillRect(20, CAB, mw, mh);
+    if (contorno) {
+      x.fillStyle = '#ffffff'; x.beginPath();
+      contorno.forEach((anillo) => anillo.forEach(([px, py], k) => { const X = 20 + px * esc, Y = CAB + py * esc; k ? x.lineTo(X, Y) : x.moveTo(X, Y); }));
+      x.fill('evenodd');
+    }
     x.drawImage(raster, 20, CAB, mw, mh);
     if (contorno) {
       x.strokeStyle = '#222222'; x.lineWidth = 1.5; x.beginPath();
@@ -141,11 +148,59 @@
     return x.getImageData(0, 0, ANCHO, alto);
   }
   function paletaDe(info) {
-    const base = ['#ffffff', '#1a1a1a', '#222222', '#555555', '#999999', '#cccccc', '#e6e6e6', '#888888', '#333333', '#444444', '#bbbbbb', '#777777', '#666666', '#f2f2f2', '#dddddd', '#aaaaaa'];
+    const base = ['#ffffff', '#eef1f4', '#1a1a1a', '#222222', '#555555', '#999999', '#cccccc', '#e6e6e6', '#888888', '#333333', '#444444', '#bbbbbb', '#777777', '#666666', '#f2f2f2', '#dddddd', '#aaaaaa'];
     const extra = info.clases.map((c) => c.color);
     // degradado de Hansen y mezclas de borde de texto
     for (let i = 0; i <= 24; i += 1) extra.push(`#ff${Math.round(255 - i * 255 / 24).toString(16).padStart(2, '0')}00`);
     return [...new Set([...base, ...extra].map((c) => c.toLowerCase()))].slice(0, 256).map(hex);
+  }
+
+  // ---------------------------------------------------------------- polígono dibujado
+  // Los mapas por año están en mallas Web Mercator, una por subcuenca. Para un polígono se arma
+  // una malla nueva sobre su rectángulo, se toma el valor del mapa de la subcuenca que cubre cada
+  // celda (vecino más cercano) y se deja fuera todo lo que no está dentro del polígono.
+  const POLI = '__poligono__';
+  const R = 6378137;
+  const merc = (lon, lat) => [R * lon * Math.PI / 180, R * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360))];
+  const lonlat = (x, y) => [x / R * 180 / Math.PI, (2 * Math.atan(Math.exp(y / R)) - Math.PI / 2) * 180 / Math.PI];
+  function mallaPoligono(geo, fuentes) {
+    const [o, sur, e, n] = window.CHCP_POLIGONO.caja(geo);
+    const [x0, y0] = merc(o, sur), [x1, y1] = merc(e, n);
+    const lado = Math.max(x1 - x0, y1 - y0) * 1.04;
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, ancho = (x1 - x0) * 1.04, alto = (y1 - y0) * 1.04;
+    let px = Math.min(...fuentes.map((f) => f.meta.tamano_pixel_m || 30)) / Math.cos((sur + n) / 2 * Math.PI / 180);
+    px = Math.max(px, lado / 900);
+    const w = Math.max(1, Math.round(ancho / px)), h = Math.max(1, Math.round(alto / px));
+    const [o2, s2] = lonlat(cx - w * px / 2, cy - h * px / 2), [e2, n2] = lonlat(cx + w * px / 2, cy + h * px / 2);
+    return { limites: [[s2, o2], [n2, e2]], dimensiones: [w, h], tamano_pixel_m: px };
+  }
+  function rasterizarMascara(anillos, meta) {
+    const [w, h] = meta.dimensiones, c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true }), tr = window.CHCP_POLIGONO.transformador(meta.limites, w, h);
+    x.fillStyle = '#fff'; x.beginPath();
+    anillos.forEach((an) => an.forEach(([lon, lat], k) => { const [X, Y] = tr(lon, lat); k ? x.lineTo(X, Y) : x.moveTo(X, Y); }));
+    x.fill('evenodd');
+    const d = x.getImageData(0, 0, w, h).data, m = new Uint8Array(w * h);
+    for (let i = 0; i < m.length; i += 1) m[i] = d[i * 4 + 3] > 127 ? 1 : 0;
+    return m;
+  }
+  function componer(capas, meta, mascara) {
+    const [w, h] = meta.dimensiones, [[s, o], [n, e]] = meta.limites;
+    const [X0, Y0] = merc(o, s), [X1, Y1] = merc(e, n), out = new Uint8Array(w * h);
+    const fuentes = capas.map((c) => { const [[cs, co], [cn, ce]] = c.meta.limites, [a0, b0] = merc(co, cs), [a1, b1] = merc(ce, cn); return { ...c, a0, b0, a1, b1, cw: c.meta.dimensiones[0], ch: c.meta.dimensiones[1] }; });
+    for (let j = 0; j < h; j += 1) {
+      const my = Y1 - (j + 0.5) / h * (Y1 - Y0);
+      for (let i = 0; i < w; i += 1) {
+        const k = j * w + i; if (!mascara[k]) continue;
+        const mx = X0 + (i + 0.5) / w * (X1 - X0);
+        for (const f of fuentes) {
+          const ci = Math.floor((mx - f.a0) / (f.a1 - f.a0) * f.cw), cj = Math.floor((f.b1 - my) / (f.b1 - f.b0) * f.ch);
+          if (ci < 0 || cj < 0 || ci >= f.cw || cj >= f.ch) continue;
+          const v = f.v[cj * f.cw + ci]; if (v) { out[k] = v; break; }
+        }
+      }
+    }
+    return out;
   }
 
   // ---------------------------------------------------------------- diálogo
@@ -154,6 +209,10 @@
     const prods = ORDEN.filter((p) => series.productos?.[p]);
     const ids = Object.keys(series.territorios || {}).filter((id) => prods.some((p) => series.territorios[id].mapas?.[p]));
     ids.sort((a, b) => (a === 'chcp' ? -1 : b === 'chcp' ? 1 : (territorios[a] || '').localeCompare(territorios[b] || '', 'es')));
+    const poli = cfg.poligono && cfg.poligono.ids?.length ? cfg.poligono : null;
+    if (poli) { ids.unshift(POLI); territorios[POLI] = 'Mi polígono'; }
+    const fuentesPoli = (prod) => { const con = poli.ids.filter((x) => series.territorios[x]?.mapas?.[prod]); return con.length ? con : (series.territorios.chcp?.mapas?.[prod] ? ['chcp'] : []); };
+    const hayCapa = (id, prod) => (id === POLI ? fuentesPoli(prod).length > 0 : !!series.territorios[id]?.mapas?.[prod]);
     const fondo = document.createElement('div'); fondo.className = 'an-fondo';
     fondo.innerHTML = `<div class="an-caja" role="dialog" aria-modal="true" aria-labelledby="an-t">
       <div class="an-cab"><h2 id="an-t">Animación por años</h2><button type="button" class="an-x" aria-label="Cerrar">×</button></div>
@@ -175,11 +234,11 @@
     document.addEventListener('keydown', tecla);
     $('.an-x').addEventListener('click', cerrar);
     fondo.addEventListener('click', (e) => { if (e.target === fondo) cerrar(); });
-    $('#an-id').value = ids.includes(idInicial) ? idInicial : ids[0];
+    $('#an-id').value = poli && idInicial === POLI ? POLI : ids.includes(idInicial) ? idInicial : ids[0];
     $('#an-prod').value = prods.includes(prodInicial) ? prodInicial : prods[0];
     function rangos() {
       const id = $('#an-id').value, prod = $('#an-prod').value, info = series.productos[prod];
-      const hay = !!series.territorios[id]?.mapas?.[prod];
+      const hay = hayCapa(id, prod);
       const op = info.anios.map((a) => `<option>${a}</option>`).join('');
       $('#an-ini').innerHTML = op; $('#an-fin').innerHTML = op;
       $('#an-ini').value = info.anios[0]; $('#an-fin').value = info.anios[info.anios.length - 1];
@@ -196,17 +255,31 @@
       let ini = Number($('#an-ini').value), fin = Number($('#an-fin').value);
       if (ini > fin) [ini, fin] = [fin, ini];
       anios = info.anios.filter((a) => a >= ini && a <= fin);
-      const meta = series.territorios[id].mapas[prod];
       $('#an-estado').textContent = 'Preparando los mapas…'; $('#an-ver').disabled = true; $('#an-bajar').disabled = true;
       const datos = {}, presentes = new Set();
-      for (const a of (prod === 'hansen' ? ['hansen'] : anios)) {
-        try {
-          const b = await bytes(serieFile(`mapas/${id}/${prod === 'hansen' ? 'hansen.v.png' : `${prod}_${a}.v.png`}`));
-          datos[a] = b.v; b.v.forEach((v) => presentes.add(v));
-        } catch (_) { /* año sin mapa */ }
+      const archivo = (a) => (prod === 'hansen' ? 'hansen.v.png' : `${prod}_${a}.v.png`);
+      let meta, anillos;
+      if (id === POLI) {
+        const fuentes = fuentesPoli(prod).map((x) => ({ id: x, meta: series.territorios[x].mapas[prod] }));
+        meta = mallaPoligono(poli.geo, fuentes);
+        anillos = window.CHCP_POLIGONO.poligonos(poli.geo).flat();
+        const mascara = rasterizarMascara(anillos, meta);
+        for (const a of (prod === 'hansen' ? ['hansen'] : anios)) {
+          const capas = [];
+          for (const f of fuentes) { try { capas.push({ meta: f.meta, v: (await bytes(serieFile(`mapas/${f.id}/${archivo(a)}`))).v }); } catch (_) { /* sin mapa */ } }
+          if (!capas.length) continue;
+          const v = componer(capas, meta, mascara); datos[a] = v; v.forEach((x) => presentes.add(x));
+        }
+      } else {
+        meta = series.territorios[id].mapas[prod];
+        anillos = contornoDe(id);
+        for (const a of (prod === 'hansen' ? ['hansen'] : anios)) {
+          try { const b = await bytes(serieFile(`mapas/${id}/${archivo(a)}`)); datos[a] = b.v; b.v.forEach((v) => presentes.add(v)); } catch (_) { /* año sin mapa */ }
+        }
       }
+      presentes.delete(0);
       const tr = window.CHCP_POLIGONO.transformador(meta.limites, meta.dimensiones[0], meta.dimensiones[1]);
-      const contorno = contornoDe(id).map((anillo) => anillo.map(([lon, lat]) => tr(lon, lat)));
+      const contorno = anillos.map((anillo) => anillo.map(([lon, lat]) => tr(lon, lat)));
       const o = { info, prod, datos, meta, inicio: ini, nombre: territorios[id] || id, contorno, presentes };
       cuadros = anios.filter((a) => prod === 'hansen' || datos[a]).map((a) => ({ anio: a, img: cuadro(o, a) }));
       prodActual = prod; idActual = id;
@@ -225,7 +298,7 @@
     $('#an-bajar').addEventListener('click', () => {
       if (!cuadros.length) return;
       const info = series.productos[prodActual];
-      const nombre = `${info.corto.split(' ')[0]}_${sinAcentos(territorios[idActual] || idActual).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')}_${cuadros[0].anio}${cuadros.length > 1 ? `-${cuadros[cuadros.length - 1].anio}` : ''}`;
+      const nombre = `${info.corto.split(' ')[0]}_${sinAcentos(idActual === POLI ? 'Mi_poligono' : (territorios[idActual] || idActual)).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')}_${cuadros[0].anio}${cuadros.length > 1 ? `-${cuadros[cuadros.length - 1].anio}` : ''}`;
       const guardar = (blob, ext) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${nombre}.${ext}`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
       if (cuadros.length === 1) { const cv = document.createElement('canvas'); cv.width = cuadros[0].img.width; cv.height = cuadros[0].img.height; cv.getContext('2d').putImageData(cuadros[0].img, 0, 0); cv.toBlob((b) => guardar(b, 'png')); return; }
       $('#an-estado').textContent = 'Creando el GIF…';
