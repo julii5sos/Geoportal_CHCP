@@ -107,8 +107,9 @@ of Environment*, 148, 42–57.
   control de calidad independiente.
 - Después, el mismo intérprete repasó 47 puntos al azar (recorrido «Revisión al azar») y
   corrigió 7. Es una revisión propia, no un control de calidad independiente.
-- Estado: **preliminar**. Falta la revisión de un segundo intérprete en al menos el 10 % de los
-  puntos (recorrido «Revisión al azar» de la herramienta) antes de declarar la muestra completa.
+- Estado: **preliminar**. Revisión independiente en curso (2026-11-29): una segunda
+  interpretación ciega de los 498 puntos y revisión humana de los desacuerdos. Los resultados
+  se recalculan cuando termine.
 
 ## Herramienta de interpretación retirada (2026-11-23)
 
