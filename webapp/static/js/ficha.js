@@ -513,7 +513,7 @@
     const parte = b == null ? null : b > 50 ? 'más de la mitad' : b >= 25 ? 'entre un cuarto y la mitad' : 'menos de un cuarto';
     const p1 = [];
     if (parte) p1.push(`En ${sujeto(t)}, ${parte} de la superficie es bosque oficial (${pct(b, 0)}).`);
-    p1.push(`Entre 2021 y 2025 se perdieron ${haCorto(perd)} de cobertura arbórea${s21?.forest_ha ? `, el ${pct(perd / s21.forest_ha * 100, 1)} de ese bosque` : ''}${pr ? ` (puesto ${pr.pos} de ${pr.n} subcuencas por pérdida relativa: ${tercio(pr)})` : ''}.`);
+    p1.push(`Entre 2021 y 2025 desapareció la copa de los árboles en ${haCorto(perd)} según Hansen${s21?.forest_ha ? `, el ${pct(perd / s21.forest_ha * 100, 1)} de ese bosque` : ''}${pr ? ` (puesto ${pr.pos} de ${pr.n} subcuencas por pérdida relativa: ${tercio(pr)})` : ''}; incluye la cosecha de plantaciones, así que no todo es paso de bosque a no bosque.`);
     const fd = t.preevaluacion.fuentes_deterioro || [];
     p1.push(fd.length >= 2 ? `La señal de pérdida es consistente: ${esc(enumerar(fd))} la detectan.` : fd.length === 1 ? `Solo ${esc(fd[0])} detecta pérdida por encima de su umbral, así que la señal necesita verificarse.` : 'Ninguna fuente detecta pérdida por encima de su umbral.');
     const p2 = [];
@@ -598,9 +598,9 @@
       <section class="fi-sec" id="fi-2021-2023" hidden></section>
       ${seccionRiparia(t)}
       ${seccionAlmanaque(t)}
-      <section class="fi-sec"><h2>${icon('leaf', 22)} Líneas de acción sugeridas</h2><div class="fi-actions">${acc.map((a) => `<div class="fi-action">${icon(a.i, 24)}<div><b>${esc(a.t)}</b><p><em>Por qué:</em> ${esc(a.why)}</p><p><em>Qué hacer:</em> ${esc(a.how)}</p>${a.sim && t.id !== 'chcp' && !t.poligono ? `<p class="no-print"><a href="${window.CHCP_STATIC ? 'restauracion.html' : '/restauracion'}?id=${encodeURIComponent(t.id)}">Simular la restauración en esta subcuenca →</a></p>` : ''}</div></div>`).join('')}</div>${(t.sitios || []).length ? `<h3>Sitios priorizados para verificación de campo</h3><table class="fi-table"><thead><tr><th>Sitio</th><th>Coordenadas</th><th>Superficie con señal</th><th>Fuentes que coinciden</th></tr></thead><tbody>${t.sitios.slice(0, 6).map((x) => `<tr><td>${esc(x.id)}</td><td>${number(x.lat, 5)}, ${number(x.lon, 5)}</td><td>${hectares(x.area_ha)}</td><td>${x.fuentes}</td></tr>`).join('')}</tbody></table><p class="no-print"><a href="${window.CHCP_STATIC ? 'campo.html' : '/campo'}?id=${encodeURIComponent(t.id)}">Ver estado y registrar visitas →</a></p>` : ''}
+      <section class="fi-sec fi-concl" id="fi-conclusion"><h2>${icon('doc', 22)} Conclusiones</h2>${conclusion(t).map((x) => `<p>${x}</p>`).join('')}</section>
+      <section class="fi-sec fi-recom" id="fi-recomendaciones"><h2>${icon('leaf', 22)} Recomendaciones</h2><p class="fi-note">Lo que conviene hacer según los indicadores de esta ficha, de lo más urgente a lo complementario.</p><div class="fi-actions">${acc.map((a) => `<div class="fi-action">${icon(a.i, 24)}<div><b>${esc(a.t)}</b><p><em>Por qué:</em> ${esc(a.why)}</p><p><em>Qué hacer:</em> ${esc(a.how)}</p>${a.sim && t.id !== 'chcp' && !t.poligono ? `<p class="no-print"><a href="${window.CHCP_STATIC ? 'restauracion.html' : '/restauracion'}?id=${encodeURIComponent(t.id)}">Simular la restauración en esta subcuenca →</a></p>` : ''}</div></div>`).join('')}</div>${(t.sitios || []).length ? `<h3>Sitios priorizados para verificación de campo</h3><table class="fi-table"><thead><tr><th>Sitio</th><th>Coordenadas</th><th>Superficie con señal</th><th>Fuentes que coinciden</th></tr></thead><tbody>${t.sitios.slice(0, 6).map((x) => `<tr><td>${esc(x.id)}</td><td>${number(x.lat, 5)}, ${number(x.lon, 5)}</td><td>${hectares(x.area_ha)}</td><td>${x.fuentes}</td></tr>`).join('')}</tbody></table><p class="no-print"><a href="${window.CHCP_STATIC ? 'campo.html' : '/campo'}?id=${encodeURIComponent(t.id)}">Ver estado y registrar visitas →</a></p>` : ''}
       <p class="fi-note">Reglas transparentes sobre los indicadores de esta ficha. Orientan la revisión técnica; no sustituyen la verificación de campo ni constituyen una decisión de manejo.</p></section>
-      <section class="fi-sec fi-concl" id="fi-conclusion"><h2>${icon('doc', 22)} Conclusión</h2>${conclusion(t).map((x) => `<p>${x}</p>`).join('')}</section>
       <section class="fi-sec"><h2>${icon('warning', 22)} Confiabilidad e incertidumbre</h2>
         <p><b>Concordancia de fuentes:</b> ${esc(p.consistencia || '—')}. ${(p.fuentes_deterioro || []).length >= 2 ? 'Dos o más fuentes coinciden en señales de deterioro, lo que aumenta la confianza, aunque JRC y Hansen comparten imágenes Landsat y no son totalmente independientes.' : (p.fuentes_deterioro || []).length === 1 ? 'Solo una fuente muestra deterioro: la señal debe verificarse.' : 'Ninguna fuente muestra deterioro significativo.'}</p>
         <table class="fi-table"><thead><tr><th>Fuente</th><th>Qué mide</th><th>Limitación principal</th></tr></thead><tbody>
@@ -1295,8 +1295,8 @@
       <section class="fi-rp">
         <header class="fi-rp-banda fi-rp-banda-s">${marca(hojas)}</header>
         <div class="fi-rp-cuerpo fi-rp-final">
-          <section class="fi-rp-concl fi-rp-concl-g"><h2>Conclusión</h2>${conclusion(t).map((x) => `<p>${x}</p>`).join('')}</section>
-          <div class="fi-rp-hacer"><h2>Qué conviene hacer</h2><div class="fi-rp-acc">${acc.map((a) => `<article>${icon(a.i, 20)}<div><b>${esc(a.t)}</b><p>${esc(a.why)}</p><p><em>Qué hacer:</em> ${esc(a.how)}</p></div></article>`).join('')}</div></div>
+          <section class="fi-rp-concl fi-rp-concl-g"><h2>Conclusiones</h2>${conclusion(t).map((x) => `<p>${x}</p>`).join('')}</section>
+          <div class="fi-rp-hacer"><h2>Recomendaciones</h2><div class="fi-rp-acc">${acc.map((a) => `<article>${icon(a.i, 20)}<div><b>${esc(a.t)}</b><p>${esc(a.why)}</p><p><em>Qué hacer:</em> ${esc(a.how)}</p></div></article>`).join('')}</div></div>
           <div class="fi-rp-cierre"><p><b>Cómo usar esta ficha.</b> ${esc(window.CHCP.ALCANCE_PREEV)} Las cifras de cada fuente tienen su propia resolución y su propio período, y orientan la revisión técnica y la visita de campo; no deciden el manejo por sí solas.</p>
             <p><b>Cómo citarla.</b> Geoportal CHCP (${esc(String(st.data.generado || '').slice(0, 4))}). Ficha resumen: ${esc(t.nombre)}. Datos del ${esc(fechaLarga(st.data.generado))}, método ${esc(metodo)}.${enLinea ? ` <span class="fi-rp-url">${esc(enLinea)}</span>` : ''}</p></div>
         </div>
@@ -1501,7 +1501,7 @@
     { sel: '.fi-gal-sec', titulo: 'Mapas temáticos', texto: 'Cada mapa muestra una fuente distinta sobre el mismo territorio: cobertura oficial, estado del bosque (JRC), pérdida (Hansen), cambio (ESRI), vigor (NDVI) y dónde coinciden las señales.' },
     { sel: '#fi-indicadores', titulo: 'Comparación con las demás subcuencas', texto: 'Cada indicador dice si esta subcuenca está mejor o peor que las otras. Verde = más favorable; rojo = de las más afectadas.' },
     { sel: '#fi-estructura', titulo: 'Fragmentación', texto: 'Cuántos parches hay, cuánto bosque interior queda (lejos del borde) y qué parches sostienen la red.' },
-    { sel: '.fi-actions', titulo: 'Qué hacer', texto: 'Líneas de acción sugeridas a partir de los indicadores, con enlace al simulador para probar escenarios de restauración.' },
+    { sel: '.fi-actions', titulo: 'Qué hacer', texto: 'Recomendaciones a partir de los indicadores, después de las conclusiones, con enlace al simulador para probar escenarios de restauración.' },
     { titulo: 'Recuerde', texto: '<p>Es una <b>evaluación preliminar</b> con datos satelitales. La sección «Confiabilidad e incertidumbre» explica las limitaciones de cada fuente.</p>' },
   ];
   const recorridoFicha = () => window.CHCP_TOUR?.iniciar(PASOS_FICHA, { clave: 'ficha', textoFin: 'Entendido' });

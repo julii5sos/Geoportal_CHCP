@@ -53,3 +53,15 @@ html.fi-pdf .fi-hall, html.fi-pdf .fi-fig { break-inside:avoid; }
 html.fi-pdf .fi-mirar { font-size:10px; }
 @media print { .fi-head, .fi-hall article, .fi-mirar { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
 @media print { html:not(.fi-pdf) .fi-head { margin:0; } }
+
+/* Cierre de la ficha: conclusiones (banda oscura) y recomendaciones, como la última hoja del resumen */
+.fi-sec.fi-concl { margin:22px 0 10px; padding:22px 26px !important; border:0; border-radius:14px; background:#0a221c; color:#e8f1ea; }
+.fi-sec.fi-concl > h2 { border-left-color:#9ed48b; color:#9ed48b; }
+.fi-sec.fi-concl > h2 svg { color:#9ed48b; }
+.fi-sec.fi-concl p { font-size:15.5px; line-height:1.65; color:#e8f1ea; }
+.fi-sec.fi-concl b, .fi-sec.fi-concl strong { color:#fff; }
+.fi-recom .fi-action { border:1px solid var(--azul-linea); border-left:4px solid var(--verde); border-radius:10px; padding:12px 14px; background:#fff; }
+.fi-recom .fi-action > svg { color:var(--verde-osc); }
+html.fi-pdf .fi-sec.fi-concl { break-inside:avoid; }
+html.fi-pdf .fi-sec.fi-concl p { font-size:12px; }
+@media print { .fi-sec.fi-concl { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
