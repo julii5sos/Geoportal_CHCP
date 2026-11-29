@@ -1,0 +1,55 @@
+/* Ficha técnica en la página y en la «Ficha completa» (PDF): el mismo lenguaje visual que la
+   ficha resumen. Banda verde oscura con la red de ríos de la cuenca, tarjeta de preevaluación,
+   tres cifras esenciales y mapas con «qué mirar». */
+
+/* Encabezado en banda */
+.fi-doc { padding-top:0; overflow:hidden; }
+.fi-head { position:relative; margin:0 -32px; padding:30px 32px 26px; border-bottom:0; background:#0a221c; color:#fff; align-items:center; }
+.fi-head::before { content:""; position:absolute; right:-40px; top:-90px; width:460px; height:450px; background:url(../img/rios.svg) no-repeat center/contain; opacity:.35; pointer-events:none; }
+.fi-head > * { position:relative; }
+.fi-head .fi-kicker { color:#9ed48b; }
+.fi-head h1 { color:#fff; font-size:34px; letter-spacing:-.01em; }
+.fi-head .fi-meta dt { color:#9ec7a8; }
+.fi-head .fi-meta dd { color:#fff; }
+.fi-head .procedencia { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.18); border-left-color:#9ed48b; color:#d7e6da; }
+.fi-head .procedencia b { background:#9ed48b; color:#0a221c; }
+.fi-head .procedencia span { color:#d7e6da; }
+.fi-head .fi-score { color:var(--ink); box-shadow:0 6px 20px rgba(0,0,0,.25); }
+
+/* Secciones */
+.fi-sec > h2 { padding-left:12px; border-left:4px solid var(--verde); }
+.fi-sec > h2 svg { color:var(--verde-osc); }
+.fi-sec:first-of-type p { font-size:15.5px; line-height:1.65; color:#24332b; }
+
+/* Tres cifras esenciales */
+.fi-hall { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.fi-hall article { display:flex; flex-direction:column; gap:4px; padding:14px 16px; border-top:4px solid var(--verde); border-radius:0 0 12px 12px; background:var(--azul-suave); }
+.fi-hall span { font-size:13px; font-weight:700; color:var(--verde-osc); }
+.fi-hall b { font-size:32px; line-height:1.05; color:var(--azul-tinta); }
+.fi-hall p { margin:0; font-size:14px; line-height:1.45; }
+.fi-hall small { margin-top:auto; font-size:12.5px; line-height:1.4; color:var(--muted); }
+.fi-hall .fi-rp-spark { width:100%; height:44px; }
+.fi-hall .fi-rp-spark text { font-size:6px; fill:var(--muted); }
+
+/* Mapas temáticos */
+.fi-gal .fi-fig { border-top:3px solid var(--verde); border-radius:4px 4px 12px 12px; padding:12px 14px; }
+.fi-fig figcaption { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.fi-fig figcaption small { flex:none; font-size:11.5px; font-weight:600; color:var(--muted); }
+.fi-mirar { margin:6px 0 4px; padding:6px 10px; border-radius:8px; background:#f3f8f1; font-size:12.5px; line-height:1.45; color:#33433a; }
+.fi-mirar b { color:var(--verde-osc); }
+
+@media (max-width:760px) {
+  .fi-head { margin:0 -18px; padding:22px 18px; }
+  .fi-hall { grid-template-columns:1fr; }
+}
+
+/* Ficha completa en PDF: la banda ocupa el ancho de la hoja */
+html.fi-pdf .fi-doc { padding-top:0; }
+html.fi-pdf .fi-head { margin:0 -13mm 4mm; padding:10mm 13mm 8mm; }
+html.fi-pdf .fi-head h1 { color:#fff; }
+html.fi-pdf .fi-hall b { font-size:24px; }
+html.fi-pdf .fi-hall p { font-size:11px; }
+html.fi-pdf .fi-hall, html.fi-pdf .fi-fig { break-inside:avoid; }
+html.fi-pdf .fi-mirar { font-size:10px; }
+@media print { .fi-head, .fi-hall article, .fi-mirar { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+@media print { html:not(.fi-pdf) .fi-head { margin:0; } }
