@@ -1,0 +1,34 @@
+codigo,nombre,color,pixeles_panama
+1,Bosque latifoliado mixto maduro,#005800,274911457
+2,Bosque latifoliado mixto secundario,#00A600,159315522
+3,Bosque de mangle,#6800B5,18375414
+4,Bosque de orey,#007544,645995
+5,Bosque de cativo,#00A884,336035
+6,Bosque de rafia,#808000,1532606
+7,Bosque plantado de coníferas,#133C2A,889529
+8,Bosque plantado de latifoliadas,#546B2E,6655968
+9,Rastrojo y vegetación arbustiva,#94D900,47832047
+10,Vegetación herbácea,#DAF57C,18057671
+11,Vegetación baja inundable,#00FFA6,2731571
+12,Afloramiento rocoso y tierra desnuda,#8D8D8D,488632
+13,Playa y arenal natural,#E6E6E6,444651
+14,Café,#422F00,975183
+15,Cítrico,#FFAA00,309681
+16,Palma aceitera,#FF7734,2180277
+17,Plátano/banano,#CD764D,1273074
+18,Otro cultivo permanente,#FFDCB8,667106
+19,Arroz,#CDCD00,8058200
+20,Caña de azúcar,#FFA77E,3501141
+21,Horticultura mixta,#CD5C5C,307007
+22,Maíz,#BB8F8F,2677896
+23,Piña,#FFFFA8,259862
+24,Otro cultivo anual,#FFDB00,2924167
+25,Área heterogénea de producción agropecuaria,#A87900,1217539
+26,Pasto,#FFFF00,164122958
+27,Superficie de agua,#80F1E6,16739932
+28,Área poblada,#FF0000,10679961
+29,Infraestructura,#990000,3217790
+30,Explotación minera,#A600CC,410153
+31,Estanque para acuicultura,#FF73FF,1325038
+32,Salinera,#D2D2FF,137165
+33,Albinas,#F0F0F0,57112
