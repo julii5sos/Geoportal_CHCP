@@ -1036,7 +1036,7 @@
       $('#s-poligono').insertAdjacentHTML('afterbegin', `<section class="fi-resp rs-resp pe-resp"><div class="fi-resp-txt"><span class="fi-resp-q">Su pregunta</span><h2>¿Y si quiero analizar mi propia área?</h2>
         <p class="fi-resp-corta">Sí: dibuje su área o suba un archivo, y el geoportal calcula dentro de ella el mismo análisis que para una subcuenca.</p>
         <p>1. Pulse <b>«Dibujar en el mapa»</b> o <b>«Subir archivo»</b> (KML o GeoJSON). 2. Pulse <b>«Analizar este polígono»</b> y elija qué ver: señales de pérdida, señales coincidentes, vigor, fragmentación y corredores. 3. Con <b>«Ficha técnica del área»</b> obtiene la ficha completa, que se descarga en PDF.</p>
-        <div class="fi-resp-aviso">${icono}<p>En áreas pequeñas o muy irregulares el resultado es aproximado: los mapas tienen píxeles de 10 a 30 m, y la ficha avisa cuando el error de borde pasa del 10 %.</p></div>
+        <div class="fi-resp-aviso">${icono}<p>En áreas pequeñas el resultado es orientativo: un píxel de 30 m cubre 0,09 ha, así que en menos de 5 ha unos pocos píxeles cambian mucho el resultado. La ficha avisa cuando el error de borde pasa del 10 %.</p></div>
         <p class="fi-resp-param">Polígono, KML o GeoJSON | solo la parte dentro de la CHCP | el cálculo se hace en su navegador</p></div></section>`);
     }
   }
