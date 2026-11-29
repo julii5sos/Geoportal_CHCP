@@ -343,7 +343,7 @@
   // La pregunta se lee una vez: al cambiar de territorio la respuesta se actualiza para el nuevo.
   const PREGUNTA = new URLSearchParams(location.search).get('pregunta');
   const PREGUNTAS = {
-    perdida: '¿Ha perdido bosque esta zona?',
+    perdida: '¿Hay señales de pérdida de bosque en esta zona?',
     coincidencia: '¿Coinciden varias fuentes en la señal de cambio?',
     salud: '¿El bosque que queda está sano?',
     fragmentacion: '¿Qué tan fragmentado está el bosque?',
@@ -391,7 +391,7 @@
       const reciente = t.hansen_post_2020_ha ?? filas.filter((f) => f.anio >= 2021).reduce((s2, f) => s2 + f.v, 0);
       const pico = filas.filter((f) => f.anio >= 2021).reduce((a, b) => (b.v > (a?.v ?? -1) ? b : a), null);
       const pr = t.id === 'chcp' || t.poligono ? null : puesto(t, 'perdida_reciente_pct_anual');
-      corta = `${Sujeto(t)} ${reciente > 0.05 ? 'sí ha perdido bosque' : 'casi no muestra pérdida reciente'}: <b>${haCorto(reciente)}</b> de cobertura arbórea entre 2021 y 2025${s21?.forest_ha ? `, el equivalente al <b>${pct(reciente / s21.forest_ha * 100, 1)}</b> de su bosque oficial 2021` : ''}.${pr ? ` En proporción a su bosque, ocupa el <b>puesto ${pr.pos} de ${pr.n}</b> subcuencas: ${tercio(pr)}.` : ''}`;
+      corta = `${reciente > 0.05 ? `Sí hay señales. Entre 2021 y 2025 desapareció la copa de los árboles en <b>${haCorto(reciente)}</b> de ${sujeto(t)} según Hansen${s21?.forest_ha ? `, el equivalente al <b>${pct(reciente / s21.forest_ha * 100, 1)}</b> de su bosque oficial 2021` : ''}. No todo es paso de bosque a no bosque: esa cifra incluye la cosecha de plantaciones.` : `${Sujeto(t)} casi no muestra pérdida reciente de cobertura arbórea según Hansen (${haCorto(reciente)} entre 2021 y 2025).`}${t.jrc_ha ? ` JRC, que acumula desde 1990, registra <b>${haCorto(t.jrc_ha.tmf_deforestacion)}</b> que pasaron de bosque a no bosque y <b>${haCorto(t.jrc_ha.tmf_degradacion)}</b> de bosque degradado, que sigue siendo bosque.` : ''}${pr ? ` En proporción a su bosque, su pérdida reciente ocupa el <b>puesto ${pr.pos} de ${pr.n}</b> subcuencas: ${tercio(pr)}.` : ''}`;
       bloques.push(bloqueGfw('Pérdida de cobertura arbórea por año',
         `<p>${filas.length ? `Entre ${filas[0].anio} y ${filas[filas.length - 1].anio}, ${sujeto(t)} perdió <b>${haCorto(total)}</b> de cobertura arbórea${base2000 ? `, el <b>${pct(total / base2000 * 100, 1)}</b> de la que tenía en 2000` : ''}. ` : ''}En 2021–2025 fueron <b>${haCorto(reciente)}</b>${pico && pico.v > 0 ? `, con el mayor valor en <b>${pico.anio}</b> (${haCorto(pico.v)})` : ''}.</p>`,
         filas.length ? columnas(filas) : '',

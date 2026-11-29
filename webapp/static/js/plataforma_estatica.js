@@ -37,7 +37,7 @@
   // años (si tiene serie anual) y sus gráficas en el panel de la derecha.
   const TEMAS = [
     { grupo: 'Cambio de cobertura', items: [
-      { k: 'preev', q: '¿Ha perdido bosque esta zona?', t: 'Preevaluación MT-2026.7', i: 'shield', capas: ['r:coincidencia'], d: 'Las cinco fuentes juntas: dónde coinciden las señales de pérdida de JRC, Hansen y ESRI, con NDVI y GEDI como apoyo. Puntaje 0–6,5.' },
+      { k: 'preev', q: '¿Hay señales de pérdida de bosque en esta zona?', t: 'Preevaluación MT-2026.7', i: 'shield', capas: ['r:coincidencia'], d: 'Las cinco fuentes juntas: dónde coinciden las señales de pérdida de JRC, Hansen y ESRI, con NDVI y GEDI como apoyo. Puntaje 0–6,5.' },
       { k: 'jrc', q: '¿Cómo ha cambiado el bosque desde 1990?', t: 'Bosque tropical · JRC TMF', i: 'forest', prod: 'jrc', capas: ['r:jrc_2025'], d: 'Estado del bosque húmedo cada año desde 1990: sin perturbación, degradado, deforestado o en regeneración (Landsat, 30 m).' },
       { k: 'hansen', q: '¿Cuándo se perdió la cobertura arbórea?', t: 'Pérdida arbórea · Hansen', i: 'loss', prod: 'hansen', capas: ['r:hansen'], d: 'Año en que se perdió la cobertura arbórea, 2001–2025 (Landsat, 30 m). El índice usa solo 2021–2025.' },
       { k: 'esri', q: '¿Qué reemplazó a los árboles?', t: 'Cobertura y uso · ESRI', i: 'layers', prod: 'esri', capas: ['r:esri_cambio'], d: 'Clase de cobertura de cada año, 2017–2025 (Sentinel-2, 10 m): árboles, pastizal, cultivos, área construida, agua…' },
@@ -579,7 +579,7 @@
   // Cada tipo responde una pregunta. Se pueden elegir varios a la vez: el panel muestra una
   // pestaña por cada uno y el mapa cambia con la pestaña.
   const TIPOS = {
-    preev: { q: '¿Ha perdido bosque esta zona?', t: 'Preevaluación del cambio', i: 'shield', d: 'Las cinco fuentes (JRC, Hansen, ESRI, NDVI y GEDI), su puntaje MT-2026.7 y la prioridad de visita.' },
+    preev: { q: '¿Hay señales de pérdida de bosque en esta zona?', t: 'Preevaluación del cambio', i: 'shield', d: 'Las cinco fuentes (JRC, Hansen, ESRI, NDVI y GEDI), su puntaje MT-2026.7 y la prioridad de visita.' },
     comparar: { q: '¿Cómo cambió entre dos años?', t: 'Comparar dos años', i: 'trend', d: 'Elija una fuente y dos años: cuánto cambió cada clase, con su serie completa.' },
     frag: { q: '¿Qué tan fragmentado y conectado está el bosque?', t: 'Fragmentación y conectividad', i: 'network', d: 'Parches del bosque oficial, borde, bosque interior y red de conectividad.' },
     corr: { q: '¿Se conecta con los corredores y los ríos?', t: 'Corredores y ríos', i: 'route', d: 'Corredores biológicos, Corredor Mesoamericano, puntos críticos y franjas riparias.' },
