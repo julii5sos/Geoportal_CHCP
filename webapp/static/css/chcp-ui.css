@@ -677,8 +677,11 @@ html.app #main-content:has(.pg) { overflow-y:auto; background:#f3f6fa; }
 @media (prefers-reduced-motion: reduce) { .tour-ventana, .tour-ventana.llama, .tour-ventana .tour-v-ic::after, .tour-r-btn, .tour-r-btn::after { animation:none; } }
 @media (max-width:600px) { .tour-invitacion { right:12px; bottom:12px; } .tour-v-txt small { display:none; } }
 @keyframes tour-entra { from { transform:translateY(20px); opacity:0; } to { transform:none; opacity:1; } }
-.ayuda-btn { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--azul-linea); background:#fff; color:var(--azul); border-radius:999px; padding:5px 12px; font-size:12.5px; font-weight:700; cursor:pointer; }
-.ayuda-btn:hover { background:var(--azul-suave); }
+.ayuda-btn { display:inline-grid; place-items:center; flex:none; width:30px; height:30px; padding:0; border:0; border-radius:50%; background:var(--azul); color:#fff; font-size:16px; font-weight:800; line-height:1; cursor:pointer; }
+.ayuda-btn:hover { filter:brightness(1.25); }
+/* Sobre un encabezado oscuro, el botón va en blanco para que se vea. */
+.cob-head .ayuda-btn { background:#fff; color:var(--azul); }
+.ayuda-btn:focus-visible { outline:3px solid var(--verde); outline-offset:2px; }
 /* simulador: pasos y modos */
 .rs-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
 .cob-tec summary { display:flex; align-items:center; gap:6px; cursor:pointer; font-size:12px; font-weight:700; color:var(--azul); list-style:none; }

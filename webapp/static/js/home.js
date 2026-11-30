@@ -132,7 +132,7 @@
     { sel: '#in-preguntas .in-grid', titulo: '2. Elija una pregunta', texto: 'Cada tarjeta es una pregunta concreta y le lleva directo a la herramienta que la responde, ya con el área elegida. Debajo de cada pregunta verá qué fuentes se usan.' },
     { sel: '.in-q-dest', titulo: '3. Explore escenarios', texto: 'El <b>simulador</b> permite probar dónde restaurar para reconectar el bosque, o trazar rutas hacia el Corredor Biológico Mesoamericano. Son escenarios hipotéticos para comparar opciones.' },
     { sel: '#links', titulo: 'Todo está también en el menú', texto: '<b>Panel</b>: indicadores, fichas y coberturas oficiales. <b>Plataforma</b>: mapa SIG, simulador y verificación de campo. <b>Metodología</b>: cómo se calcula cada cosa.' },
-    { titulo: '¡Listo!', texto: '<p>Empiece eligiendo un lugar y una pregunta. Si tiene dudas, las <b>preguntas frecuentes</b> están al final de esta página y cada herramienta tiene su propio botón <b>«Cómo se usa»</b>.</p>' },
+    { titulo: '¡Listo!', texto: '<p>Empiece eligiendo un lugar y una pregunta. Si tiene dudas, las <b>preguntas frecuentes</b> están al final de esta página y cada herramienta tiene su propio botón <b>«?»</b> con su recorrido.</p>' },
   ];
   const iniciarRecorrido = () => window.CHCP_TOUR?.iniciar(PASOS, { clave: 'inicio', textoFin: 'Empezar a explorar' });
   window.CHCP_TOUR?.invitar('inicio', 'Conozca el geoportal en 1 minuto', iniciarRecorrido);
