@@ -47,7 +47,8 @@ class CodigosTests(unittest.TestCase):
                 self.assertTrue(fila["categoria"].startswith(f"Código {fila['codigo']}"))
         # Código 14: «Café» verificado en 2021; en 2012 el servicio lo contradice.
         self.assertEqual(L.categoria("2021_detallado", 14)["categoria"], "Café")
-        self.assertEqual(L.categoria("2012_detallado", 14)["estado"], "discrepante_con_servicio")
+        self.assertEqual(L.categoria("2012_detallado", 14)["estado"], "documentada_tabla_raster_oficial")
+        self.assertFalse(L.es_oficial(L.categoria("2012_detallado", 14)))
 
     def test_auditoria_2026_11_21_verifica_los_18_codigos_2021_presentes_en_la_chcp(self):
         verificados = [f["codigo"] for f in L.leyenda("2021_detallado") if f["estado"] == "verificada_espacialmente"]
@@ -56,11 +57,13 @@ class CodigosTests(unittest.TestCase):
         self.assertEqual(L.categoria("2021_detallado", 27)["color"], "#80F1E6")
         self.assertIn("MiAMBIENTE", L.categoria("2021_detallado", 27)["fuente_color"])
 
-    def test_discrepancias_2012_no_se_muestran_como_oficiales(self):
+    def test_codigos_2012_sin_pixeles_en_la_cuenca_no_se_muestran_como_oficiales(self):
+        # El cruce con el ráster oficial (2026-11-29) mostró que eran promedios de las pirámides.
         fila = L.categoria("2012_detallado", 21)
-        self.assertEqual(fila["estado"], "discrepante_con_servicio")
+        self.assertEqual(fila["estado"], "documentada_tabla_raster_oficial")
         self.assertFalse(L.es_oficial(fila))
-        self.assertNotIn("Horticultura", fila["categoria"])
+        self.assertTrue(fila["categoria"].startswith("Código 21"))
+        self.assertTrue(fila["presencia_cuenca"].startswith("Ausente"))
 
     def test_vector_2021_usa_valor_textual_exacto(self):
         self.assertEqual(L.categoria("2021_general", 1)["categoria"], "Bosques y Otras Tierras Boscosas")
@@ -88,10 +91,10 @@ class ReclasificacionTests(unittest.TestCase):
     def test_mascaras_esperadas(self):
         self.assertEqual(codigos_forestales("1992_historico"), [2, 3, 4, 5])
         self.assertEqual(codigos_forestales("2000_historico"), [2, 3, 4, 5])
-        # 2012 detallado: los códigos 3–7 resultaron discrepantes con el servicio oficial
-        # (auditoría 2026-11-21) y salen de la máscara hasta resolverse.
-        self.assertEqual(codigos_forestales("2012_detallado"), [1, 2])
-        self.assertEqual(codigos_forestales("2012_detallado", incluir_opcionales=True), [1, 2, 8])
+        # 2012 detallado: como en 2021, los bosques naturales 1–6. Los códigos 3–6 tienen 0 ha en la
+        # cuenca a escala nativa (cruce con el ráster oficial, 2026-11-29), así que no cambian superficies.
+        self.assertEqual(codigos_forestales("2012_detallado"), [1, 2, 3, 4, 5, 6])
+        self.assertEqual(codigos_forestales("2012_detallado", incluir_opcionales=True), [1, 2, 3, 4, 5, 6, 7, 8])
         self.assertEqual(codigos_forestales("2021_detallado"), [1, 2, 3, 4, 5, 6])
         self.assertEqual(codigos_forestales("2021_general"), [1])
 

@@ -254,6 +254,9 @@
 .link { background:none; border:0; padding:0; color:var(--azul); cursor:pointer; font-size:12px; text-decoration:underline; }
 .cob-legend { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px; }
 .cob-legend li { background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 8px; }
+.cob-legend li.cob-ausentes { background:none; border-style:dashed; }
+.cob-ausentes > details > summary { cursor:pointer; font-size:12px; color:var(--muted); }
+.cob-ausentes ul { list-style:none; padding:0; margin:6px 0 0; display:grid; gap:4px; }
 .cob-cat { display:grid !important; grid-template-columns:auto 14px 22px 1fr auto; align-items:center; gap:7px; font-weight:500 !important; color:var(--ink) !important; font-size:12.5px !important; cursor:pointer; }
 .cob-cat i { width:14px; height:14px; border-radius:3px; border:1px solid rgba(0,0,0,.12); }
 .cob-code { color:var(--muted); font-variant-numeric:tabular-nums; text-align:right; }

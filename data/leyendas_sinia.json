@@ -8,7 +8,8 @@
   "leyenda_oficial_sin_correspondencia": "Existe un nombre en la leyenda oficial, pero no se ha probado qué código de píxel le corresponde.",
   "no_identificado": "Código presente sin categoría documentada; no se asigna significado.",
   "discrepante_con_servicio": "El servicio oficial asigna a este código otra categoría o valor de píxel; no se muestra ningún nombre como oficial hasta resolver la discrepancia.",
-  "documentada_informe_oficial": "Nombre y número tomados de la leyenda numerada del informe final oficial del mapa; el número coincide con el valor de píxel en los códigos verificados espacialmente, pero este código no se ha comprobado espacialmente (no aparece en la CHCP). No se presenta como oficial."
+  "documentada_informe_oficial": "Nombre y número tomados de la leyenda numerada del informe final oficial del mapa; el número coincide con el valor de píxel en los códigos verificados espacialmente, pero este código no se ha comprobado espacialmente (no aparece en la CHCP). No se presenta como oficial.",
+  "documentada_tabla_raster_oficial": "Nombre y color de la tabla de atributos del ráster oficial del mismo producto. El código no aparece en la cuenca a escala nativa, o aparece en muy pocos píxeles, así que no se ha comprobado espacialmente. No se presenta como oficial."
  },
  "fuentes_color": {
   "MiAMBIENTE": "Color oficial: simbología del servicio de MiAMBIENTE o tabla de atributos del ráster oficial.",
@@ -448,142 +449,68 @@
    },
    {
     "codigo": 3,
-    "categoria": "Código 3 · discrepancia con el servicio oficial",
-    "color": "#6A1B9A",
-    "fuente_color": "propuesta_geoportal",
-    "estado": "discrepante_con_servicio",
-    "fuente_correspondencia": "Servicio REST capa 2: mayoría «Bosque latifoliado mixto maduro» (60.0 % de 10 puntos; valor de píxel oficial mayoritario 1). Documentación previa: «Bosque de mangle».",
-    "grupo_derivado": "no_identificado",
+    "categoria": "Código 3 · Bosque de mangle (tabla oficial; sin verificar en la cuenca)",
+    "color": "#6800B5",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
+    "estado": "documentada_tabla_raster_oficial",
+    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "grupo_derivado": "bosque_natural",
     "descripcion": "",
     "candidato_leyenda_oficial": "Bosque de mangle",
-    "evidencia": {
-     "puntos": 10,
-     "acuerdo_pct": 60.0,
-     "distribucion": {
-      "Bosque latifoliado mixto maduro": 6,
-      "Vegetación herbácea": 4
-     },
-     "valor_pixel_servicio": {
-      "1": 6,
-      "10": 4
-     }
-    },
     "nombre_tabla_raster_oficial": "Bosque de mangle",
-    "color_tabla_raster_oficial": "#6800B5"
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa (5 m)."
    },
    {
     "codigo": 4,
-    "categoria": "Código 4 · discrepancia con el servicio oficial",
-    "color": "#00897B",
-    "fuente_color": "propuesta_geoportal",
-    "estado": "discrepante_con_servicio",
-    "fuente_correspondencia": "Servicio REST capa 2: mayoría «Bosque latifoliado mixto secundario» (70.0 % de 10 puntos; valor de píxel oficial mayoritario 2). Documentación previa: «Bosque de orey».",
-    "grupo_derivado": "no_identificado",
+    "categoria": "Código 4 · Bosque de orey (tabla oficial; sin verificar en la cuenca)",
+    "color": "#007544",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
+    "estado": "documentada_tabla_raster_oficial",
+    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "grupo_derivado": "bosque_natural",
     "descripcion": "",
     "candidato_leyenda_oficial": "Bosque de orey",
-    "evidencia": {
-     "puntos": 10,
-     "acuerdo_pct": 70.0,
-     "distribucion": {
-      "Bosque latifoliado mixto secundario": 7,
-      "Rastrojo y vegetación arbustiva": 1,
-      "Bosque plantado de latifoliadas": 1,
-      "Afloramiento rocoso y tierra desnuda": 1
-     },
-     "valor_pixel_servicio": {
-      "2": 7,
-      "9": 1,
-      "8": 1,
-      "12": 1
-     }
-    },
     "nombre_tabla_raster_oficial": "Bosque de orey",
-    "color_tabla_raster_oficial": "#007544"
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa (5 m)."
    },
    {
     "codigo": 5,
-    "categoria": "Código 5 · discrepancia con el servicio oficial",
-    "color": "#26A69A",
-    "fuente_color": "propuesta_geoportal",
-    "estado": "discrepante_con_servicio",
-    "fuente_correspondencia": "Servicio REST capa 2: mayoría «Bosque latifoliado mixto secundario» (40.0 % de 10 puntos; valor de píxel oficial mayoritario 2). Documentación previa: «Bosque de cativo».",
-    "grupo_derivado": "no_identificado",
+    "categoria": "Código 5 · Bosque de cativo (tabla oficial; sin verificar en la cuenca)",
+    "color": "#00A884",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
+    "estado": "documentada_tabla_raster_oficial",
+    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "grupo_derivado": "bosque_natural",
     "descripcion": "",
     "candidato_leyenda_oficial": "Bosque de cativo",
-    "evidencia": {
-     "puntos": 10,
-     "acuerdo_pct": 40.0,
-     "distribucion": {
-      "Bosque plantado de latifoliadas": 3,
-      "Bosque latifoliado mixto secundario": 4,
-      "Bosque latifoliado mixto maduro": 3
-     },
-     "valor_pixel_servicio": {
-      "8": 3,
-      "2": 4,
-      "1": 3
-     }
-    },
     "nombre_tabla_raster_oficial": "Bosque de cativo",
-    "color_tabla_raster_oficial": "#00A884"
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa (5 m)."
    },
    {
     "codigo": 6,
-    "categoria": "Código 6 · discrepancia con el servicio oficial",
-    "color": "#80CBC4",
-    "fuente_color": "propuesta_geoportal",
-    "estado": "discrepante_con_servicio",
-    "fuente_correspondencia": "Servicio REST capa 2: mayoría «Bosque latifoliado mixto secundario» (70.0 % de 10 puntos; valor de píxel oficial mayoritario 2). Documentación previa: «Bosque de rafia».",
-    "grupo_derivado": "no_identificado",
+    "categoria": "Código 6 · Bosque de rafia (tabla oficial; sin verificar en la cuenca)",
+    "color": "#808000",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
+    "estado": "documentada_tabla_raster_oficial",
+    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "grupo_derivado": "bosque_natural",
     "descripcion": "",
     "candidato_leyenda_oficial": "Bosque de rafia",
-    "evidencia": {
-     "puntos": 10,
-     "acuerdo_pct": 70.0,
-     "distribucion": {
-      "Bosque latifoliado mixto secundario": 7,
-      "Vegetación herbácea": 1,
-      "Bosque latifoliado mixto maduro": 2
-     },
-     "valor_pixel_servicio": {
-      "2": 7,
-      "10": 1,
-      "1": 2
-     }
-    },
     "nombre_tabla_raster_oficial": "Bosque de rafia",
-    "color_tabla_raster_oficial": "#808000"
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa (5 m)."
    },
    {
     "codigo": 7,
-    "categoria": "Código 7 · discrepancia con el servicio oficial",
-    "color": "#33691E",
-    "fuente_color": "propuesta_geoportal",
-    "estado": "discrepante_con_servicio",
-    "fuente_correspondencia": "Servicio REST capa 2: mayoría «Bosque latifoliado mixto maduro» (30.0 % de 10 puntos; valor de píxel oficial mayoritario 1). Documentación previa: «Bosque plantado de coníferas».",
-    "grupo_derivado": "no_identificado",
+    "categoria": "Código 7 · Bosque plantado de coníferas (tabla oficial; sin verificar en la cuenca)",
+    "color": "#133C2A",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
+    "estado": "documentada_tabla_raster_oficial",
+    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "grupo_derivado": "bosque_plantado",
     "descripcion": "",
     "candidato_leyenda_oficial": "Bosque plantado de coníferas",
-    "evidencia": {
-     "puntos": 10,
-     "acuerdo_pct": 30.0,
-     "distribucion": {
-      "Bosque plantado de coníferas": 1,
-      "Pasto": 1,
-      "Bosque latifoliado mixto maduro": 3,
-      "Rastrojo y vegetación arbustiva": 3,
-      "Bosque plantado de latifoliadas": 2
-     },
-     "valor_pixel_servicio": {
-      "7": 1,
-      "26": 1,
-      "1": 3,
-      "9": 3,
-      "8": 2
-     }
-    },
     "nombre_tabla_raster_oficial": "Bosque plantado de coníferas",
-    "color_tabla_raster_oficial": "#133C2A"
+    "presencia_cuenca": "Marginal en la cuenca: 131.9 ha a escala nativa (5 m), sin comprobar con el ráster oficial."
    },
    {
     "codigo": 8,
@@ -691,279 +618,133 @@
    },
    {
     "codigo": 13,
-    "categoria": "Código 13 · discrepancia con el servicio oficial",
-    "color": "#FFF59D",
-    "fuente_color": "propuesta_geoportal",
-    "estado": "discrepante_con_servicio",
-    "fuente_correspondencia": "Servicio REST capa 2: mayoría «Rastrojo y vegetación arbustiva» (70.0 % de 10 puntos; valor de píxel oficial mayoritario 9). Documentación previa: «Playa y arenal natural».",
-    "grupo_derivado": "no_identificado",
+    "categoria": "Código 13 · Playa y arenal natural (tabla oficial; sin verificar en la cuenca)",
+    "color": "#E6E6E6",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
+    "estado": "documentada_tabla_raster_oficial",
+    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "grupo_derivado": "areas_abiertas_naturales",
     "descripcion": "",
     "candidato_leyenda_oficial": "Playa y arenal natural",
-    "evidencia": {
-     "puntos": 10,
-     "acuerdo_pct": 70.0,
-     "distribucion": {
-      "Rastrojo y vegetación arbustiva": 7,
-      "Bosque latifoliado mixto secundario": 1,
-      "Pasto": 2
-     },
-     "valor_pixel_servicio": {
-      "9": 7,
-      "2": 1,
-      "26": 2
-     }
-    },
     "nombre_tabla_raster_oficial": "Playa y arenal natural",
-    "color_tabla_raster_oficial": "#E6E6E6"
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa (5 m)."
    },
    {
     "codigo": 14,
-    "categoria": "Código 14 · discrepancia con el servicio oficial",
-    "color": "#6D4C41",
-    "fuente_color": "propuesta_geoportal",
-    "estado": "discrepante_con_servicio",
-    "fuente_correspondencia": "Servicio REST capa 2: mayoría «Pasto» (40.0 % de 10 puntos; valor de píxel oficial mayoritario 26). Documentación previa: «Café».",
-    "grupo_derivado": "no_identificado",
+    "categoria": "Código 14 · Café (tabla oficial; sin verificar en la cuenca)",
+    "color": "#422F00",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
+    "estado": "documentada_tabla_raster_oficial",
+    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "grupo_derivado": "cultivos",
     "descripcion": "",
     "candidato_leyenda_oficial": "Café",
-    "evidencia": {
-     "puntos": 10,
-     "acuerdo_pct": 40.0,
-     "distribucion": {
-      "Pasto": 4,
-      "Superficie de agua": 2,
-      "Bosque latifoliado mixto maduro": 1,
-      "Bosque latifoliado mixto secundario": 3
-     },
-     "valor_pixel_servicio": {
-      "26": 4,
-      "27": 2,
-      "1": 1,
-      "2": 3
-     }
-    },
     "nombre_tabla_raster_oficial": "Café",
-    "color_tabla_raster_oficial": "#422F00"
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa (5 m)."
    },
    {
     "codigo": 15,
-    "categoria": "Código 15 · discrepancia con el servicio oficial",
-    "color": "#FFB74D",
-    "fuente_color": "propuesta_geoportal",
-    "estado": "discrepante_con_servicio",
-    "fuente_correspondencia": "Servicio REST capa 2: mayoría «Área poblada» (40.0 % de 10 puntos; valor de píxel oficial mayoritario 28). Documentación previa: «Cítrico».",
-    "grupo_derivado": "no_identificado",
+    "categoria": "Código 15 · Cítrico (tabla oficial; sin verificar en la cuenca)",
+    "color": "#FFAA00",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
+    "estado": "documentada_tabla_raster_oficial",
+    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "grupo_derivado": "cultivos",
     "descripcion": "",
     "candidato_leyenda_oficial": "Cítrico",
-    "evidencia": {
-     "puntos": 10,
-     "acuerdo_pct": 40.0,
-     "distribucion": {
-      "Área poblada": 4,
-      "Superficie de agua": 3,
-      "Bosque latifoliado mixto secundario": 2,
-      "Vegetación baja inundable": 1
-     },
-     "valor_pixel_servicio": {
-      "28": 4,
-      "27": 3,
-      "2": 2,
-      "11": 1
-     }
-    },
     "nombre_tabla_raster_oficial": "Cítrico",
-    "color_tabla_raster_oficial": "#FFAA00"
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa (5 m)."
    },
    {
     "codigo": 16,
-    "categoria": "Código 16 · discrepancia con el servicio oficial",
-    "color": "#F57F17",
-    "fuente_color": "propuesta_geoportal",
-    "estado": "discrepante_con_servicio",
-    "fuente_correspondencia": "Servicio REST capa 2: mayoría «Infraestructura» (40.0 % de 10 puntos; valor de píxel oficial mayoritario 29). Documentación previa: «Palma aceitera».",
-    "grupo_derivado": "no_identificado",
+    "categoria": "Código 16 · Palma aceitera (tabla oficial; sin verificar en la cuenca)",
+    "color": "#FF7734",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
+    "estado": "documentada_tabla_raster_oficial",
+    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "grupo_derivado": "cultivos",
     "descripcion": "",
     "candidato_leyenda_oficial": "Palma aceitera",
-    "evidencia": {
-     "puntos": 10,
-     "acuerdo_pct": 40.0,
-     "distribucion": {
-      "Infraestructura": 4,
-      "Bosque latifoliado mixto secundario": 2,
-      "Afloramiento rocoso y tierra desnuda": 2,
-      "Superficie de agua": 1,
-      "Pasto": 1
-     },
-     "valor_pixel_servicio": {
-      "29": 4,
-      "2": 2,
-      "12": 2,
-      "27": 1,
-      "26": 1
-     }
-    },
     "nombre_tabla_raster_oficial": "Palma aceitera",
-    "color_tabla_raster_oficial": "#FF7734"
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa (5 m)."
    },
    {
     "codigo": 17,
-    "categoria": "Código 17 · discrepancia con el servicio oficial",
-    "color": "#FDD835",
-    "fuente_color": "propuesta_geoportal",
-    "estado": "discrepante_con_servicio",
-    "fuente_correspondencia": "Servicio REST capa 2: mayoría «Pasto» (90.0 % de 10 puntos; valor de píxel oficial mayoritario 26). Documentación previa: «Plátano/banano».",
-    "grupo_derivado": "no_identificado",
+    "categoria": "Código 17 · Plátano/banano (tabla oficial; sin verificar en la cuenca)",
+    "color": "#CD764D",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
+    "estado": "documentada_tabla_raster_oficial",
+    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "grupo_derivado": "cultivos",
     "descripcion": "",
     "candidato_leyenda_oficial": "Plátano/banano",
-    "evidencia": {
-     "puntos": 10,
-     "acuerdo_pct": 90.0,
-     "distribucion": {
-      "Pasto": 9,
-      "Bosque plantado de latifoliadas": 1
-     },
-     "valor_pixel_servicio": {
-      "26": 9,
-      "8": 1
-     }
-    },
     "nombre_tabla_raster_oficial": "Plátano/banano",
-    "color_tabla_raster_oficial": "#CD764D"
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa (5 m)."
    },
    {
     "codigo": 18,
-    "categoria": "Código 18 · discrepancia con el servicio oficial",
-    "color": "#FFCC80",
-    "fuente_color": "propuesta_geoportal",
-    "estado": "discrepante_con_servicio",
-    "fuente_correspondencia": "Servicio REST capa 2: mayoría «Pasto» (50.0 % de 10 puntos; valor de píxel oficial mayoritario 26). Documentación previa: «Otro cultivo permanente».",
-    "grupo_derivado": "no_identificado",
+    "categoria": "Código 18 · Otro cultivo permanente (tabla oficial; sin verificar en la cuenca)",
+    "color": "#FFDCB8",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
+    "estado": "documentada_tabla_raster_oficial",
+    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "grupo_derivado": "cultivos",
     "descripcion": "",
     "candidato_leyenda_oficial": "Otro cultivo permanente",
-    "evidencia": {
-     "puntos": 10,
-     "acuerdo_pct": 50.0,
-     "distribucion": {
-      "Pasto": 5,
-      "Rastrojo y vegetación arbustiva": 4,
-      "Vegetación herbácea": 1
-     },
-     "valor_pixel_servicio": {
-      "26": 5,
-      "9": 4,
-      "10": 1
-     }
-    },
     "nombre_tabla_raster_oficial": "Otro cultivo permanente",
-    "color_tabla_raster_oficial": "#FFDCB8"
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa (5 m)."
    },
    {
     "codigo": 19,
-    "categoria": "Código 19 · discrepancia con el servicio oficial",
-    "color": "#E6EE9C",
-    "fuente_color": "propuesta_geoportal",
-    "estado": "discrepante_con_servicio",
-    "fuente_correspondencia": "Servicio REST capa 2: mayoría «Vegetación herbácea» (70.0 % de 10 puntos; valor de píxel oficial mayoritario 10). Documentación previa: «Arroz».",
-    "grupo_derivado": "no_identificado",
+    "categoria": "Código 19 · Arroz (tabla oficial; sin verificar en la cuenca)",
+    "color": "#CDCD00",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
+    "estado": "documentada_tabla_raster_oficial",
+    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "grupo_derivado": "cultivos",
     "descripcion": "",
     "candidato_leyenda_oficial": "Arroz",
-    "evidencia": {
-     "puntos": 10,
-     "acuerdo_pct": 70.0,
-     "distribucion": {
-      "Vegetación herbácea": 7,
-      "Pasto": 2,
-      "Rastrojo y vegetación arbustiva": 1
-     },
-     "valor_pixel_servicio": {
-      "10": 7,
-      "26": 2,
-      "9": 1
-     }
-    },
     "nombre_tabla_raster_oficial": "Arroz",
-    "color_tabla_raster_oficial": "#CDCD00"
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa (5 m)."
    },
    {
     "codigo": 20,
-    "categoria": "Código 20 · discrepancia con el servicio oficial",
-    "color": "#C0CA33",
-    "fuente_color": "propuesta_geoportal",
-    "estado": "discrepante_con_servicio",
-    "fuente_correspondencia": "Servicio REST capa 2: mayoría «Pasto» (70.0 % de 10 puntos; valor de píxel oficial mayoritario 26). Documentación previa: «Caña de azúcar».",
-    "grupo_derivado": "no_identificado",
+    "categoria": "Código 20 · Caña de azúcar (tabla oficial; sin verificar en la cuenca)",
+    "color": "#FFA77E",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
+    "estado": "documentada_tabla_raster_oficial",
+    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "grupo_derivado": "cultivos",
     "descripcion": "",
     "candidato_leyenda_oficial": "Caña de azúcar",
-    "evidencia": {
-     "puntos": 10,
-     "acuerdo_pct": 70.0,
-     "distribucion": {
-      "Pasto": 7,
-      "Bosque latifoliado mixto secundario": 3
-     },
-     "valor_pixel_servicio": {
-      "26": 7,
-      "2": 3
-     }
-    },
     "nombre_tabla_raster_oficial": "Caña de azúcar",
-    "color_tabla_raster_oficial": "#FFA77E"
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa (5 m)."
    },
    {
     "codigo": 21,
-    "categoria": "Código 21 · discrepancia con el servicio oficial",
-    "color": "#FFAB91",
-    "fuente_color": "propuesta_geoportal",
-    "estado": "discrepante_con_servicio",
-    "fuente_correspondencia": "Servicio REST capa 2: mayoría «Superficie de agua» (90.0 % de 10 puntos; valor de píxel oficial mayoritario 27). Documentación previa: «Horticultura mixta».",
-    "grupo_derivado": "no_identificado",
+    "categoria": "Código 21 · Horticultura mixta (tabla oficial; sin verificar en la cuenca)",
+    "color": "#CD5C5C",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
+    "estado": "documentada_tabla_raster_oficial",
+    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "grupo_derivado": "cultivos",
     "descripcion": "",
     "candidato_leyenda_oficial": "Horticultura mixta",
-    "evidencia": {
-     "puntos": 10,
-     "acuerdo_pct": 90.0,
-     "distribucion": {
-      "Superficie de agua": 9,
-      "Bosque latifoliado mixto secundario": 1
-     },
-     "valor_pixel_servicio": {
-      "27": 9,
-      "2": 1
-     }
-    },
     "nombre_tabla_raster_oficial": "Horticultura mixta",
-    "color_tabla_raster_oficial": "#CD5C5C"
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa (5 m)."
    },
    {
     "codigo": 22,
-    "categoria": "Código 22 · discrepancia con el servicio oficial",
-    "color": "#FFE082",
-    "fuente_color": "propuesta_geoportal",
-    "estado": "discrepante_con_servicio",
-    "fuente_correspondencia": "Servicio REST capa 2: mayoría «Pasto» (40.0 % de 10 puntos; valor de píxel oficial mayoritario 26). Documentación previa: «Maíz».",
-    "grupo_derivado": "no_identificado",
+    "categoria": "Código 22 · Maíz (tabla oficial; sin verificar en la cuenca)",
+    "color": "#BB8F8F",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
+    "estado": "documentada_tabla_raster_oficial",
+    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "grupo_derivado": "cultivos",
     "descripcion": "",
     "candidato_leyenda_oficial": "Maíz",
-    "evidencia": {
-     "puntos": 10,
-     "acuerdo_pct": 40.0,
-     "distribucion": {
-      "Vegetación baja inundable": 1,
-      "Superficie de agua": 1,
-      "Pasto": 4,
-      "Área poblada": 3,
-      "Rastrojo y vegetación arbustiva": 1
-     },
-     "valor_pixel_servicio": {
-      "11": 1,
-      "27": 1,
-      "26": 4,
-      "28": 3,
-      "9": 1
-     }
-    },
     "nombre_tabla_raster_oficial": "Maíz",
-    "color_tabla_raster_oficial": "#BB8F8F"
+    "presencia_cuenca": "Marginal en la cuenca: 1.4 ha a escala nativa (5 m), sin comprobar con el ráster oficial."
    },
    {
     "codigo": 23,
@@ -989,57 +770,29 @@
    },
    {
     "codigo": 24,
-    "categoria": "Código 24 · discrepancia con el servicio oficial",
-    "color": "#FFE0B2",
-    "fuente_color": "propuesta_geoportal",
-    "estado": "discrepante_con_servicio",
-    "fuente_correspondencia": "Servicio REST capa 2: mayoría «Piña» (70.0 % de 10 puntos; valor de píxel oficial mayoritario 23). Documentación previa: «Otro cultivo anual».",
-    "grupo_derivado": "no_identificado",
+    "categoria": "Código 24 · Otro cultivo anual (tabla oficial; sin verificar en la cuenca)",
+    "color": "#FFDB00",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
+    "estado": "documentada_tabla_raster_oficial",
+    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "grupo_derivado": "cultivos",
     "descripcion": "",
     "candidato_leyenda_oficial": "Otro cultivo anual",
-    "evidencia": {
-     "puntos": 10,
-     "acuerdo_pct": 70.0,
-     "distribucion": {
-      "Piña": 7,
-      "Área poblada": 2,
-      "Infraestructura": 1
-     },
-     "valor_pixel_servicio": {
-      "23": 7,
-      "28": 2,
-      "29": 1
-     }
-    },
     "nombre_tabla_raster_oficial": "Otro cultivo anual",
-    "color_tabla_raster_oficial": "#FFDB00"
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa (5 m)."
    },
    {
     "codigo": 25,
-    "categoria": "Código 25 · discrepancia con el servicio oficial",
-    "color": "#F8BBD0",
-    "fuente_color": "propuesta_geoportal",
-    "estado": "discrepante_con_servicio",
-    "fuente_correspondencia": "Servicio REST capa 2: mayoría «Pasto» (50.0 % de 10 puntos; valor de píxel oficial mayoritario 26). Documentación previa: «Área heterogénea de producción agropecuaria».",
-    "grupo_derivado": "no_identificado",
+    "categoria": "Código 25 · Área heterogénea de producción agropecuaria (tabla oficial; sin verificar en la cuenca)",
+    "color": "#A87900",
+    "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
+    "estado": "documentada_tabla_raster_oficial",
+    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "grupo_derivado": "agropecuario_mixto",
     "descripcion": "",
     "candidato_leyenda_oficial": "Área heterogénea de producción agropecuaria",
-    "evidencia": {
-     "puntos": 10,
-     "acuerdo_pct": 50.0,
-     "distribucion": {
-      "Pasto": 5,
-      "Superficie de agua": 1,
-      "Piña": 4
-     },
-     "valor_pixel_servicio": {
-      "26": 5,
-      "27": 1,
-      "23": 4
-     }
-    },
     "nombre_tabla_raster_oficial": "Área heterogénea de producción agropecuaria",
-    "color_tabla_raster_oficial": "#A87900"
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa (5 m)."
    },
    {
     "codigo": 26,
