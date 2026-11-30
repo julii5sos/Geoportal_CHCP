@@ -1,0 +1,31 @@
+codigo,nombre_tabla_oficial,pixeles_mapa_34m,puntos,mismo_codigo_pct,oficial_1,pct_1,oficial_2,pct_2,oficial_3,pct_3,ha_escala_nativa_5m
+1,Bosque latifoliado mixto maduro,1072277,3000,100.0,1 Bosque latifoliado mixto maduro,100.0,2 Bosque latifoliado mixto secundario,0.0,,0.0,126593.1
+2,Bosque latifoliado mixto secundario,487560,3000,98.3,2 Bosque latifoliado mixto secundario,98.3,1 Bosque latifoliado mixto maduro,1.6,10 Vegetación herbácea,0.0,63047.6
+3,Bosque de mangle,6627,3000,0.0,1 Bosque latifoliado mixto maduro,44.8,2 Bosque latifoliado mixto secundario,44.4,8 Bosque plantado de latifoliadas,3.0,0.0
+4,Bosque de orey,13224,3000,0.0,2 Bosque latifoliado mixto secundario,67.5,1 Bosque latifoliado mixto maduro,18.5,26 Pasto,3.5,0.0
+5,Bosque de cativo,11944,3000,0.0,2 Bosque latifoliado mixto secundario,72.1,26 Pasto,8.0,1 Bosque latifoliado mixto maduro,5.8,0.0
+6,Bosque de rafia,6526,3000,0.0,1 Bosque latifoliado mixto maduro,33.8,2 Bosque latifoliado mixto secundario,25.0,10 Vegetación herbácea,12.7,0.0
+7,Bosque plantado de coníferas,12928,3000,8.3,2 Bosque latifoliado mixto secundario,50.0,8 Bosque plantado de latifoliadas,10.2,26 Pasto,10.0,131.9
+8,Bosque plantado de latifoliadas,65655,3000,75.4,8 Bosque plantado de latifoliadas,75.4,2 Bosque latifoliado mixto secundario,11.5,26 Pasto,3.4,6460.4
+9,Rastrojo y vegetación arbustiva,25761,3000,78.8,9 Rastrojo y vegetación arbustiva,78.8,10 Vegetación herbácea,5.7,2 Bosque latifoliado mixto secundario,5.4,3393.7
+10,Vegetación herbácea,53355,3000,87.4,10 Vegetación herbácea,87.4,2 Bosque latifoliado mixto secundario,6.5,26 Pasto,3.0,6478.3
+11,Vegetación baja inundable,14673,3000,31.4,11 Vegetación baja inundable,31.4,2 Bosque latifoliado mixto secundario,26.8,26 Pasto,18.3,667.6
+12,Afloramiento rocoso y tierra desnuda,9156,3000,64.3,12 Afloramiento rocoso y tierra desnuda,64.3,2 Bosque latifoliado mixto secundario,6.9,9 Rastrojo y vegetación arbustiva,6.1,798.0
+13,Playa y arenal natural,7639,3000,0.0,2 Bosque latifoliado mixto secundario,38.3,26 Pasto,31.9,27 Superficie de agua,8.3,0.0
+14,Café,13642,3000,0.0,26 Pasto,40.0,2 Bosque latifoliado mixto secundario,32.3,1 Bosque latifoliado mixto maduro,10.6,0.0
+15,Cítrico,3718,3000,0.0,2 Bosque latifoliado mixto secundario,22.3,26 Pasto,16.3,27 Superficie de agua,15.3,0.0
+16,Palma aceitera,7681,3000,0.0,26 Pasto,38.5,2 Bosque latifoliado mixto secundario,32.2,27 Superficie de agua,11.2,0.0
+17,Plátano/banano,8960,3000,0.0,26 Pasto,53.2,2 Bosque latifoliado mixto secundario,23.7,1 Bosque latifoliado mixto maduro,5.6,0.0
+18,Otro cultivo permanente,3834,3000,0.0,26 Pasto,31.8,27 Superficie de agua,17.0,9 Rastrojo y vegetación arbustiva,10.4,0.0
+19,Arroz,8783,3000,0.0,26 Pasto,49.5,2 Bosque latifoliado mixto secundario,23.0,27 Superficie de agua,12.0,0.0
+20,Caña de azúcar,12989,3000,0.0,26 Pasto,69.7,2 Bosque latifoliado mixto secundario,19.8,1 Bosque latifoliado mixto maduro,2.5,0.0
+21,Horticultura mixta,4870,3000,0.0,27 Superficie de agua,49.2,26 Pasto,18.0,1 Bosque latifoliado mixto maduro,11.0,0.0
+22,Maíz,11569,3000,0.1,26 Pasto,62.7,2 Bosque latifoliado mixto secundario,12.1,27 Superficie de agua,10.0,1.4
+23,Piña,32372,3000,63.3,23 Piña,63.3,26 Pasto,28.3,2 Bosque latifoliado mixto secundario,4.0,2570.6
+24,Otro cultivo anual,5093,3000,0.0,27 Superficie de agua,38.8,26 Pasto,31.7,23 Piña,11.8,0.0
+25,Área heterogénea de producción agropecuaria,13753,3000,0.0,26 Pasto,85.6,28 Área poblada,4.5,2 Bosque latifoliado mixto secundario,4.0,0.0
+26,Pasto,576637,3000,99.3,26 Pasto,99.3,27 Superficie de agua,0.5,28 Área poblada,0.1,74763.9
+27,Superficie de agua,382680,3000,98.2,27 Superficie de agua,98.2,26 Pasto,1.1,28 Área poblada,0.6,45454.9
+28,Área poblada,77481,3000,98.3,28 Área poblada,98.3,26 Pasto,0.7,27 Superficie de agua,0.6,9511.6
+29,Infraestructura,8603,3000,94.4,29 Infraestructura,94.4,28 Área poblada,4.7,27 Superficie de agua,0.5,1150.3
+30,Explotación minera,151,151,100.0,30 Explotación minera,100.0,,0.0,,0.0,21.6
