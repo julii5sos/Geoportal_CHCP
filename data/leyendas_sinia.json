@@ -506,16 +506,19 @@
    },
    {
     "codigo": 7,
-    "categoria": "Código 7 · Bosque plantado de coníferas (tabla oficial; sin verificar en la cuenca)",
+    "categoria": "Bosque plantado de coníferas",
     "color": "#133C2A",
     "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
-    "estado": "documentada_tabla_raster_oficial",
-    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "estado": "verificada_espacialmente",
+    "fuente_correspondencia": "Cruce píxel a píxel del mapa del geoportal (lectura por moda) con el ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif, 97.4 % de 1146 puntos (2026-11-30)",
     "grupo_derivado": "bosque_plantado",
     "descripcion": "",
     "candidato_leyenda_oficial": "Bosque plantado de coníferas",
     "nombre_tabla_raster_oficial": "Bosque plantado de coníferas",
-    "presencia_cuenca": "Marginal en la cuenca: 131.9 ha a escala nativa (5 m), sin comprobar con el ráster oficial."
+    "evidencia": {
+     "puntos": 1146,
+     "acuerdo_pct": 97.4
+    }
    },
    {
     "codigo": 8,
@@ -590,12 +593,16 @@
     "categoria": "Vegetación baja inundable",
     "color": "#00FFA6",
     "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
-    "estado": "documentada_catalogo_previo",
-    "fuente_correspondencia": "catalogo_previo",
+    "estado": "verificada_espacialmente",
+    "fuente_correspondencia": "Cruce píxel a píxel del mapa del geoportal (lectura por moda) con el ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif, 96.9 % de 1500 puntos (2026-11-30)",
     "grupo_derivado": "otra_vegetacion",
     "descripcion": "",
     "candidato_leyenda_oficial": "Vegetación baja inundable",
-    "nombre_tabla_raster_oficial": "Vegetación baja inundable"
+    "nombre_tabla_raster_oficial": "Vegetación baja inundable",
+    "evidencia": {
+     "puntos": 1500,
+     "acuerdo_pct": 96.9
+    }
    },
    {
     "codigo": 12,
@@ -740,16 +747,19 @@
    },
    {
     "codigo": 22,
-    "categoria": "Código 22 · Maíz (tabla oficial; sin verificar en la cuenca)",
+    "categoria": "Maíz",
     "color": "#BB8F8F",
     "fuente_color": "MiAMBIENTE, tabla de atributos del ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif",
-    "estado": "documentada_tabla_raster_oficial",
-    "fuente_correspondencia": "Cruce del mapa del geoportal con el ráster oficial (2026-11-29): los píxeles con este código en el mapa grueso eran promedios de las pirámides de Earth Engine, no la categoría. Detalle en docs/auditoria/SINIA_2012_CRUCE_OFICIAL.md.",
+    "estado": "verificada_espacialmente",
+    "fuente_correspondencia": "Cruce píxel a píxel del mapa del geoportal (lectura por moda) con el ráster oficial Cobertura_Boscosa_Uso_Suelo_2012_50k.tif, 100.0 % de 12 puntos (2026-11-30)",
     "grupo_derivado": "cultivos",
     "descripcion": "",
     "candidato_leyenda_oficial": "Maíz",
     "nombre_tabla_raster_oficial": "Maíz",
-    "presencia_cuenca": "Marginal en la cuenca: 1.4 ha a escala nativa (5 m), sin comprobar con el ráster oficial."
+    "evidencia": {
+     "puntos": 12,
+     "acuerdo_pct": 100.0
+    }
    },
    {
     "codigo": 23,
