@@ -30,3 +30,22 @@ Las **superficies** por código de la página Coberturas, de la ficha y de los a
 `chcp/gee/coberturas_sinia.py` (`por_moda`) y `chcp/gee/mapas_ficha.py` (`sinia_2021_detalle`) leen ahora los rásteres de categorías con `reduceResolution` y la **moda** de los píxeles nativos. Cada píxel del mapa toma la categoría más frecuente, nunca un valor intermedio.
 
 Para aplicarlo se vuelven a calcular solo los mapas: flujo «Coberturas SINIA», con «Recalcular» y «Solo los mapas» marcados. Después conviene repetir este cruce y, si los 17 códigos desaparecen del mapa, actualizar su estado en la leyenda.
+
+## Revisión de los demás productos (2026-11-29)
+
+Para cada mapa precalculado se buscaron códigos que aparecen en el mapa pero no tienen superficie a escala nativa:
+
+| Producto | Mapas revisados | Píxeles con códigos que no existen a escala nativa |
+|---|---|---|
+| 2012 detallado (5 m) | Coberturas: cuenca y subcuencas | 3,2 % (15 códigos) |
+| 2021 detallado (10 m) | Coberturas: cuenca (34 m) | 12 códigos (4, 5, 6, 13, 15 a 22) |
+| 2021 detallado (10 m) | Coberturas: subcuencas | 1,1 % |
+| 2021 detallado (10 m) | Ficha, mapa SINIA 2021 detallado de los 55 territorios | 3,2 % |
+| 1992, 2000, 2012 bosque/no bosque, 2019, 2021 general, 2023 | Coberturas | ninguno |
+
+Los productos generales y los de 30 m no tienen el problema. Tienen pocas clases, o su resolución nativa es igual o más gruesa que la del mapa.
+
+La lectura por moda corrige los mapas al recalcularlos:
+
+- **Coberturas:** flujo «Coberturas SINIA», con «Recalcular» y «Solo los mapas».
+- **Ficha:** flujo «Actualizar datos con Earth Engine», con el modo `solo-mapa-sinia-detalle`. Rehace solo esa capa en la misma malla, sin tocar las demás capas ni los análisis.

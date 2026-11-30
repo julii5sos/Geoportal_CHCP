@@ -419,6 +419,8 @@ def main() -> int:
                         help="Solo (re)generar las capas del entorno de la cuenca (+25 km) para las rutas del simulador")
     parser.add_argument("--solo-mapas", action="store_true",
                         help="Solo (re)generar mapas y análisis ripario de los territorios ya calculados")
+    parser.add_argument("--solo-capas", default="",
+                        help="Solo (re)generar estas capas del mapa, separadas por comas (p. ej. sinia_2021_detalle)")
     args = parser.parse_args()
 
     datos = {"metodologia": METODOLOGIA_VERSION, "version_datos": VERSION_DATOS, "proyecto": os.environ["GEE_PROJECT_ID"],
@@ -466,6 +468,36 @@ def main() -> int:
     if args.solo_entorno:
         _initialize_ee()
         _mapas_entorno(forzar=True)
+        return 0
+
+    if args.solo_capas:
+        # Rehace solo las capas pedidas en la misma malla, sin tocar las demás ni los análisis.
+        from chcp.gee.mapas_ficha import MAX_PIXELES_CUENCA, MAX_PIXELES_LADO
+        _initialize_ee()
+        capas = [c.strip() for c in args.solo_capas.split(",") if c.strip()]
+        objetivo = [t for t in _territorios() if t["id"] in datos["territorios"] and datos["territorios"][t["id"]].get("mapas")]
+        if args.limite:
+            objetivo = objetivo[: args.limite]
+        for numero, territorio in enumerate(objetivo, 1):
+            inicio = time.time()
+            registro = datos["territorios"][territorio["id"]]["mapas"]
+            try:
+                geometria, _ = resolve_area(AreaSelection(**territorio["area"]))
+                nuevo = generar_mapas(geometria, DIR_MAPAS / territorio["id"], ee_module=ee, capas=capas,
+                                      max_pixeles=MAX_PIXELES_CUENCA if territorio["id"] == "chcp" else MAX_PIXELES_LADO)
+                igual = lambda x, y: json.loads(json.dumps(x)) == json.loads(json.dumps(y))  # noqa: E731
+                if not igual(nuevo["limites"], registro.get("limites")) or not igual(nuevo["dimensiones"], registro.get("dimensiones")):
+                    raise RuntimeError("la malla no coincide con la de las demás capas")
+                for clave in ("capas", "valores"):
+                    registro[clave] = sorted(set(registro.get(clave) or []) | set(nuevo[clave]))
+                errores = {k: v for k, v in (registro.get("errores") or {}).items() if k not in capas}
+                errores.update(nuevo["errores"])
+                registro["errores"] = errores
+                estado = f"{len(nuevo['capas']) + len(nuevo['valores'])} archivos" + (f", errores {nuevo['errores']}" if nuevo["errores"] else "")
+            except Exception as exc:  # noqa: BLE001
+                estado = f"ERROR {exc}"
+            print(f"[{numero}/{len(objetivo)}] {territorio['nombre']}: {estado} · {time.time() - inicio:.0f} s", flush=True)
+            _guardar(datos)
         return 0
 
     if args.solo_mapas:
