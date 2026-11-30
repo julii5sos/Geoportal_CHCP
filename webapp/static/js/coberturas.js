@@ -58,7 +58,7 @@
     $('#cob-legend').innerHTML = presentes.map(fila).join('') + (ausentes.length
       ? `<li class="cob-ausentes"><details><summary>${ausentes.length} código(s) de la leyenda oficial no aparecen en la cuenca</summary><ul>${ausentes.map(fila).join('')}</ul></details></li>` : '');
     const pending = presentes.filter((r) => ['leyenda_oficial_sin_correspondencia', 'no_identificado', 'grupo_documentado_catalogo_previo', 'discrepante_con_servicio', 'documentada_informe_oficial', 'documentada_tabla_raster_oficial'].includes(r.estado)).length;
-    const own = rows.some((r) => r.fuente_color === 'propuesta_geoportal');
+    const own = presentes.some((r) => r.fuente_color === 'propuesta_geoportal');
     $('#cob-legend-note').innerHTML = `${pending ? `${pending} código(s) sin categoría individual verificada: se muestran como «Código N» y no se presentan como oficiales. ` : ''}${own ? 'Los colores marcados como propuesta son una paleta propia del Geoportal, no simbología de MiAMBIENTE.' : 'Colores de la simbología oficial de MiAMBIENTE.'}`;
     $$('#cob-legend input[data-code]').forEach((input) => input.addEventListener('change', () => {
       const code = Number(input.dataset.code);

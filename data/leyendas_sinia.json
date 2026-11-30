@@ -102,7 +102,8 @@
     "fuente_correspondencia": "catalogo_previo",
     "grupo_derivado": "bosque_natural",
     "descripcion": "Bosque costero de zona intermareal dominado por mangles.",
-    "candidato_leyenda_oficial": "Manglar"
+    "candidato_leyenda_oficial": "Manglar",
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa en las superficies precalculadas."
    },
    {
     "codigo": 6,
@@ -150,7 +151,8 @@
     "estado": "no_identificado",
     "fuente_correspondencia": "catalogo_previo",
     "grupo_derivado": "no_identificado",
-    "descripcion": ""
+    "descripcion": "",
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa en las superficies precalculadas."
    },
    {
     "codigo": 9,
@@ -199,7 +201,8 @@
     "fuente_correspondencia": "catalogo_previo",
     "grupo_derivado": "otra_vegetacion",
     "descripcion": "Vegetación herbácea o arbustiva en terrenos de inundación periódica.",
-    "candidato_leyenda_oficial": "Vegetación Baja Inundable"
+    "candidato_leyenda_oficial": "Vegetación Baja Inundable",
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa en las superficies precalculadas."
    }
   ],
   "2000_historico": [
@@ -288,7 +291,8 @@
     "fuente_correspondencia": "catalogo_previo",
     "grupo_derivado": "bosque_natural",
     "descripcion": "Bosque costero de zona intermareal dominado por mangles.",
-    "candidato_leyenda_oficial": "Manglar"
+    "candidato_leyenda_oficial": "Manglar",
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa en las superficies precalculadas."
    },
    {
     "codigo": 6,
@@ -375,7 +379,8 @@
     "fuente_correspondencia": "catalogo_previo",
     "grupo_derivado": "otra_vegetacion",
     "descripcion": "Vegetación herbácea o arbustiva en terrenos de inundación periódica.",
-    "candidato_leyenda_oficial": "Vegetación Baja Inundable"
+    "candidato_leyenda_oficial": "Vegetación Baja Inundable",
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa en las superficies precalculadas."
    }
   ],
   "2012_binario": [
@@ -914,7 +919,8 @@
     "grupo_derivado": "areas_intervenidas",
     "descripcion": "",
     "candidato_leyenda_oficial": "Estanque para acuicultura",
-    "nombre_tabla_raster_oficial": "Estanque para acuicultura"
+    "nombre_tabla_raster_oficial": "Estanque para acuicultura",
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa en las superficies precalculadas."
    },
    {
     "codigo": 32,
@@ -926,7 +932,8 @@
     "grupo_derivado": "areas_intervenidas",
     "descripcion": "",
     "candidato_leyenda_oficial": "Salinera",
-    "nombre_tabla_raster_oficial": "Salinera"
+    "nombre_tabla_raster_oficial": "Salinera",
+    "presencia_cuenca": "Ausente en la cuenca: 0 ha a escala nativa en las superficies precalculadas."
    }
   ],
   "2021_detallado": [
