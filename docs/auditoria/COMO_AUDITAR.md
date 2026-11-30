@@ -59,9 +59,9 @@ Si encuentra una diferencia, anote la ficha, la cifra, el valor esperado y dónd
 
 ## 3. Verificación independiente
 
-- **Exactitud temática.** La página Validación muestra la evaluación de 494 puntos interpretados
-  sobre imágenes (exactitud global 81 % ± 4 %). Es preliminar hasta que un segundo intérprete
-  revise los puntos y se compare una parte en campo.
+- **Exactitud temática.** Metodología muestra la evaluación de 496 puntos interpretados
+  sobre imágenes (exactitud global 76 % ± 4 %), con la regla de referencia descrita en el
+  [protocolo](../PROTOCOLO_VALIDACION.md). Falta comparar una parte en campo.
 - **Paridad de procesamiento.** El flujo «Auditoría de paridad de procesamiento» compara el
   cálculo con Earth Engine con la estimación del navegador para polígonos. Necesita Earth
   Engine: se ejecuta cuando se renueve la cuota.

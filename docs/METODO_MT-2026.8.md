@@ -20,12 +20,12 @@ Se compararon seis reglas de «coincidencia en el mismo píxel» con los 496 pun
 
 | Regla | De lo que marca, es pérdida | De la pérdida real, marca |
 |---|---|---|
-| ≥ 2 de JRC, Hansen y ESRI (mapa actual) | 71 % ± 10 % | 23 % ± 18 % |
-| Landsat y Sentinel-2 en el mismo píxel | 82 % ± 10 % | 22 % ± 17 % |
-| Hansen y al menos otra fuente | 71 % ± 11 % | 23 % ± 17 % |
-| JRC o Hansen | 87 % ± 11 % | 62 % ± 39 % |
+| ≥ 2 de JRC, Hansen y ESRI (mapa actual) | 73 % ± 10 % | 17 % ± 12 % |
+| Landsat y Sentinel-2 en el mismo píxel | 83 % ± 9 % | 16 % ± 11 % |
+| Hansen y al menos otra fuente | 72 % ± 10 % | 17 % ± 11 % |
+| JRC o Hansen | 87 % ± 11 % | 45 % ± 32 % |
 
-Exigir una segunda fuente no mejora los aciertos de JRC o Hansen (87 %) y deja fuera casi dos tercios de la pérdida que sí detectan (62 % frente a 22–23 %). ESRI acierta en el 5 % de lo que marca y NDVI en el 10 %: con esa calidad, pedir su coincidencia no confirma nada. El intervalo del productor es amplio (± 39 %) porque la pérdida fuera de las alertas pesa mucho en la superficie de la cuenca y hay pocos puntos de pérdida en esos estratos. Por eso:
+Exigir una segunda fuente no mejora los aciertos de JRC o Hansen (87 %) y deja fuera más de la mitad de la pérdida que sí detectan (45 % frente a 16–17 %). ESRI acierta en el 7 % de lo que marca y NDVI en el 10 %: con esa calidad, pedir su coincidencia no confirma nada. El intervalo del productor es amplio (± 32 %) porque la pérdida fuera de las alertas pesa mucho en la superficie de la cuenca y hay pocos puntos de pérdida en esos estratos. Por eso:
 
 - **Núcleo**: píxel dentro del bosque de 2020 con señal JRC (2020→2025) o Hansen (2021–2025). Es lo que clasifica.
 - **Corroborada**: parte del núcleo donde ESRI o NDVI también marcan cambio en el mismo píxel. Se informa como porcentaje, no cambia la clase.
@@ -46,7 +46,7 @@ Con menos de 5 ha de bosque en 2020 la ficha avisa que la tasa es poco estable.
 ## Límites que hay que decir
 
 - Los cortes 0.5 y 0.2 son provisionales. Se revisan con los datos de diciembre: `python scripts/sensibilidad_preevaluacion.py` añade la sensibilidad de los cortes cuando existe el archivo nuevo.
-- La regla se eligió con la misma muestra con la que se evalúa; con seis reglas candidatas el sesgo es pequeño, pero existe. Los intervalos de «JRC o Hansen» son amplios (± 28 y ± 20 puntos) porque pocos puntos caen fuera del estrato de pérdida del mapa actual. La segunda interpretación (45 puntos) y una muestra nueva sobre el mapa 2026.8 los acotarían.
+- La regla se eligió con la misma muestra con la que se evalúa; con seis reglas candidatas el sesgo es pequeño, pero existe. Los intervalos de «JRC o Hansen» son amplios (± 11 y ± 32 puntos) porque pocos puntos caen fuera del estrato de pérdida del mapa actual. Una muestra nueva sobre el mapa 2026.8 los acotaría.
 - ESRI se validó con 2017→2024; en la ventana común se usa 2020→2025. JRC se amplía para incluir bosque degradado en 2020 que en 2025 aparece deforestado.
 - Hansen marca pérdida de copa, incluida la cosecha de plantaciones; el bosque de 2020 es la unión de JRC y Hansen para que ninguna señal quede fuera del denominador.
 - Un mapa de núcleo para analizar polígonos dibujados por el usuario requiere exportar un asset en Earth Engine; no se hace sin autorización.
