@@ -29,16 +29,28 @@
     if (fin) fin();
   }
 
+  // Borde inferior de la barra de navegación fija (sticky), si la hay.
+  function arriba0() {
+    const nav = document.querySelector('header.nav');
+    if (!nav) return 0;
+    const r = nav.getBoundingClientRect();
+    return r.bottom > 0 ? r.bottom : 0;
+  }
+
   function ubicar() {
     const { pasos, i, foco, caja } = estado;
     const paso = pasos[i];
     const el = paso.sel ? document.querySelector(paso.sel) : null;
     if (visible(el)) {
-      const r = el.getBoundingClientRect(), m = 8;
+      // El resaltado se recorta a la parte visible: un elemento más alto que la ventana, o que
+      // pasa por debajo de la barra de navegación fija, no debe marcarse fuera de la pantalla.
+      const b = el.getBoundingClientRect(), m = 8, techo = arriba0();
+      const r = { left: b.left, right: b.right, width: b.width, top: Math.max(b.top, techo + m), bottom: Math.min(b.bottom, window.innerHeight - m) };
+      r.height = Math.max(0, r.bottom - r.top);
       Object.assign(foco.style, { display: 'block', top: `${r.top - m}px`, left: `${r.left - m}px`, width: `${r.width + 2 * m}px`, height: `${r.height + 2 * m}px` });
       const ancho = Math.min(360, window.innerWidth - 24);
       const abajo = r.bottom + 14 + 220 < window.innerHeight;
-      const arriba = r.top - 14 - 220 > 0;
+      const arriba = r.top - 14 - 220 > techo;
       let top = abajo ? r.bottom + 14 : arriba ? r.top - 14 - caja.offsetHeight : Math.max(12, window.innerHeight - caja.offsetHeight - 12);
       let left = Math.min(Math.max(12, r.left), window.innerWidth - ancho - 12);
       if (!abajo && !arriba && r.right + ancho + 24 < window.innerWidth) { left = r.right + 14; top = Math.max(12, Math.min(r.top, window.innerHeight - caja.offsetHeight - 12)); }
@@ -63,8 +75,16 @@
     }
     const el = paso.sel ? document.querySelector(paso.sel) : null;
     if (visible(el)) {
-      const r = el.getBoundingClientRect();
-      if (r.top < 70 || r.bottom > window.innerHeight - 40) el.scrollIntoView({ block: 'center', behavior: 'instant' in window ? 'instant' : 'auto' });
+      const r = el.getBoundingClientRect(), techo = arriba0();
+      if (r.top < techo + 10 || r.bottom > window.innerHeight - 40) {
+        // Si cabe, se centra; si es más alto que la ventana, se muestra su comienzo bajo la barra.
+        const alto = r.height > window.innerHeight - techo - 60;
+        el.scrollIntoView({ block: alto ? 'start' : 'center', behavior: 'instant' });
+        if (alto) {
+          const r2 = el.getBoundingClientRect();
+          if (r2.top < techo + 12) window.scrollBy({ top: r2.top - techo - 12, behavior: 'instant' });
+        }
+      }
     }
     caja.innerHTML = `
       <div class="tour-cab"><span>Paso ${i + 1} de ${pasos.length}</span><button type="button" class="tour-x" aria-label="Cerrar el recorrido">×</button></div>
