@@ -15,7 +15,7 @@
 | `SINIA_1992_COBERTURA_HISTORICA_RASTER30M` | IMAGE | `b1` INT 0–255 | EPSG:32617 · 30 m | 1, 2, 3, 4, 6, 7, 9, 10 | 41,970 ha | 8 verificados · 0 discrepantes · 0 sin evidencia suficiente (de 8) | ✅ Auditado |
 | `SINIA_2000_COBERTURA_HISTORICA_RASTER30M` | IMAGE | `b1` INT 0–255 | EPSG:32617 · 30 m | 1, 2, 3, 4, 6, 7, 8, 9 | 43,431 ha | 8 verificados · 0 discrepantes · 0 sin evidencia suficiente (de 8) | ✅ Auditado |
 | `SINIA_2012_BOSQUE_BINARIO_RASTER5M` | IMAGE | `b1` INT 0–255 | EPSG:32617 · 5 m | 1, 2 | 0 ha | no aplica | ✅ Auditado |
-| `SINIA_2012_USO_SUELO_RASTER5M` | IMAGE | `b1` INT 0–65535 | EPSG:32617 · 5 m | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30 | 0 ha | 12 verificados · 17 discrepantes · 1 sin evidencia suficiente (de 30) | ✅ Auditado |
+| `SINIA_2012_USO_SUELO_RASTER5M` | IMAGE | `b1` INT 0–65535 | EPSG:32617 · 5 m | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30 | 0 ha | 12 verificados · 0 discrepantes · 18 sin evidencia suficiente (de 30) | ✅ Auditado |
 | `SINIA_2019_COBERTURA_GENERAL_RASTER20M` | IMAGE | `b1` INT 0–255 | EPSG:32617 · 19.799712 m | 1, 2, 3 | 0 ha | no aplica | ✅ Auditado |
 | `SINIA_2021_COBERTURA_GENERAL_VECTOR` | TABLE | campo `Categoria` | EPSG:4326 | Aguas Continentales, Bosques y Otras Tierras Boscosas, Otras Tierras | — | no aplica | ✅ Auditado |
 | `SINIA_2021_USO_SUELO_RASTER10M` | IMAGE | `b1` INT 0–255 | EPSG:32617 · 10 m | 1, 2, 3, 7, 8, 9, 10, 11, 12, 14, 23, 24, 25, 26, 27, 28, 29, 30 | 0 ha | 18 verificados · 0 discrepantes · 0 sin evidencia suficiente (de 18) | ✅ Auditado |
