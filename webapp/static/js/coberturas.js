@@ -47,16 +47,16 @@
     const rows = legendOf(key);
     st.active[key] = st.active[key] || new Set(rows.map((r) => r.codigo));
     const groups = st.catalog.groups;
-    // Los códigos de la leyenda oficial que no aparecen en la cuenca van aparte y cerrados.
+    // Los códigos de la leyenda nacional que no aparecen en la cuenca no se muestran: no hay
+    // ningún píxel suyo en el mapa. Siguen en data/leyendas_sinia.json y en el diccionario de capas.
     const ausente = (r) => /^Ausente/.test(r.presencia_cuenca || '');
     const fila = (r) => {
       const color = st.view === 'derivado' ? groups[r.grupo_derivado].color : r.color;
       return `<li><label class="cob-cat"><input type="checkbox" data-code="${r.codigo}" ${st.active[key].has(r.codigo) ? 'checked' : ''}><i style="background:${color}"></i><span class="cob-code">${r.codigo}</span><span class="cob-name">${esc(r.categoria)}</span>${statusBadge(r)}</label>
         <details><summary>Detalle</summary><p>${esc(r.descripcion || 'Sin descripción documentada.')}</p><p><b>Grupo derivado:</b> ${esc(groups[r.grupo_derivado].nombre)}</p><p><b>Color:</b> ${esc(r.color)}, ${r.fuente_color === 'propuesta_geoportal' ? 'paleta propia del Geoportal (no oficial)' : esc(r.fuente_color)}</p><p><b>Correspondencia:</b> ${esc(r.fuente_correspondencia || '—')}</p>${r.candidato_leyenda_oficial && r.estado !== 'verificada_espacialmente' ? `<p><b>Candidato en la leyenda oficial (sin verificar):</b> ${esc(r.candidato_leyenda_oficial)}</p>` : ''}</details></li>`;
     };
-    const presentes = rows.filter((r) => !ausente(r)), ausentes = rows.filter(ausente);
-    $('#cob-legend').innerHTML = presentes.map(fila).join('') + (ausentes.length
-      ? `<li class="cob-ausentes"><details><summary>${ausentes.length} código(s) de la leyenda oficial no aparecen en la cuenca</summary><ul>${ausentes.map(fila).join('')}</ul></details></li>` : '');
+    const presentes = rows.filter((r) => !ausente(r));
+    $('#cob-legend').innerHTML = presentes.map(fila).join('');
     const pending = presentes.filter((r) => ['leyenda_oficial_sin_correspondencia', 'no_identificado', 'grupo_documentado_catalogo_previo', 'discrepante_con_servicio', 'documentada_informe_oficial', 'documentada_tabla_raster_oficial'].includes(r.estado)).length;
     const own = presentes.some((r) => r.fuente_color === 'propuesta_geoportal');
     $('#cob-legend-note').innerHTML = `${pending ? `${pending} código(s) sin categoría individual verificada: se muestran como «Código N» y no se presentan como oficiales. ` : ''}${own ? 'Los colores marcados como propuesta son una paleta propia del Geoportal, no simbología de MiAMBIENTE.' : 'Colores de la simbología oficial de MiAMBIENTE.'}`;
