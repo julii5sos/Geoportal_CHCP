@@ -117,7 +117,7 @@ Las decisiones metodológicas y sus justificaciones están en
   verificadas. Ver el [diccionario de capas](docs/DICCIONARIO_CAPAS_SINIA.md).
 - **Exactitud evaluada:** 498 puntos de una muestra aleatoria estratificada (Olofsson et al., 2014),
   interpretados a ciegas sobre imágenes Sentinel-2 sin nubes y radar Sentinel-1. Exactitud global
-  76 % ± 4 %; el bosque del mapa es correcto en el 97 % de los casos y 7 de cada 10 alertas de pérdida se
+  76 % ± 4 %; el bosque del mapa es correcto en el 96 % de los casos y 7 de cada 10 alertas de pérdida se
   confirman. Resultados en Metodología;
   muestra y cálculo en `data/validacion/` y el [protocolo](docs/PROTOCOLO_VALIDACION.md).
 

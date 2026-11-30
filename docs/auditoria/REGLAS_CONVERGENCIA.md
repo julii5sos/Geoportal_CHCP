@@ -6,9 +6,9 @@ estimadores de Stehman (2014), intervalos de confianza del 95 %. «Pérdida» es
 
 | Regla | De lo que marca, es pérdida (usuario) | De la pérdida real, marca (productor) | F1 | Superficie marcada |
 |---|---|---|---|---|
-| ≥ 2 de JRC, Hansen y ESRI (mapa actual) | 71 % ± 10 % | 23 % ± 18 % | 0.35 | 1,380 ha |
-| Landsat y Sentinel-2 en el mismo píxel: (JRC o Hansen) y (ESRI o NDVI) | 82 % ± 10 % | 22 % ± 17 % | 0.35 | 1,134 ha |
-| Solo Hansen | 87 % ± 11 % | 61 % ± 39 % | 0.72 | 2,965 ha |
-| Hansen y al menos otra fuente | 71 % ± 11 % | 23 % ± 17 % | 0.35 | 1,361 ha |
-| JRC o Hansen | 87 % ± 11 % | 62 % ± 39 % | 0.72 | 2,984 ha |
-| ≥ 2 de JRC, Hansen, ESRI y NDVI | 71 % ± 10 % | 23 % ± 18 % | 0.35 | 1,380 ha |
+| ≥ 2 de JRC, Hansen y ESRI (mapa actual) | 73 % ± 10 % | 17 % ± 12 % | 0.28 | 1,380 ha |
+| Landsat y Sentinel-2 en el mismo píxel: (JRC o Hansen) y (ESRI o NDVI) | 83 % ± 9 % | 16 % ± 11 % | 0.27 | 1,134 ha |
+| Solo Hansen | 87 % ± 11 % | 44 % ± 32 % | 0.59 | 2,965 ha |
+| Hansen y al menos otra fuente | 72 % ± 10 % | 17 % ± 11 % | 0.27 | 1,361 ha |
+| JRC o Hansen | 87 % ± 11 % | 45 % ± 32 % | 0.59 | 2,984 ha |
+| ≥ 2 de JRC, Hansen, ESRI y NDVI | 73 % ± 10 % | 17 % ± 12 % | 0.28 | 1,380 ha |

@@ -63,7 +63,15 @@ def kml(filas: list[dict]) -> str:
 
 def preparar() -> int:
     estratos = {f["id"]: f["clase_mapa"] for f in leer("estratos.csv")}
-    elegidos = seleccionar(leer("muestra.csv"), estratos)
+    muestra = leer("muestra.csv")
+    # Los 45 puntos se eligieron con la lectura inicial, que ya no es la referencia: se conserva
+    # aparte solo para que la selección sea reproducible.
+    inicial = SALIDA / "lectura_inicial.csv"
+    if inicial.exists():
+        with inicial.open(encoding="utf-8") as f:
+            previa = {r["id"]: r["clase_referencia"] for r in csv.DictReader(f)}
+        muestra = [dict(r, clase_referencia=previa.get(r["id"], r["clase_referencia"])) for r in muestra]
+    elegidos = seleccionar(muestra, estratos)
     SALIDA.mkdir(exist_ok=True)
     planilla = [{"punto": f"P{i:02d}", "lon": f["lon"], "lat": f["lat"], "clase": "", "tipo_cambio": "",
                  "confianza": "", "anios_imagen": "", "interprete": "", "notas": ""} for i, f in enumerate(elegidos, 1)]

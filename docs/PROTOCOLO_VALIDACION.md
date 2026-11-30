@@ -109,22 +109,23 @@ of Environment*, 148, 42–57.
   corrigió 7. Es una revisión propia, no un control de calidad independiente.
 - Estado: **preliminar**, sin verificación de campo.
 
-## Lecturas adicionales y referencia final (2026-11-29)
+## Referencia final (2026-11-30)
 
 - Dos modelos de IA, Claude (Opus 5.5) y ChatGPT (GPT-6.2), interpretaron los 498 puntos a ciegas
   con las mismas láminas (medianas Sentinel-2 2020, 2022 y 2025 y series NDVI / VH), sin ver la clase
-  del mapa ni la lectura inicial. 45 puntos (casos difíciles) se leyeron primero y 453 después.
-- Regla de decisión por punto, con tres lecturas (inicial, Claude, ChatGPT; «0» cuenta como
-  abstención): si las tres coinciden, esa clase (325 puntos); si dos de tres coinciden y ninguna
-  lectura en desacuerdo es «pérdida», la clase de la mayoría (110); en los demás casos, incluido
-  todo desacuerdo sobre pérdida, decide una persona con imágenes históricas de Google Earth Pro y
-  las láminas (63). Las plantaciones forestales cosechadas cuentan como pérdida.
-- En `muestra.csv`: `clase_referencia` es la lectura inicial, `interprete_2` y `clase_referencia_2`
-  la de los modelos (vacía si no coinciden entre sí), `clase_final` la referencia usada y
-  `resolucion` cómo se decidió (`unanime`, `mayoria`, `revision_humana`). Las notas de la revisión
-  humana están en `notas`.
-- Concordancia (kappa de Cohen): Claude y ChatGPT κ = 0,64 en los 498 puntos y 0,93 en los 399 en
-  que ninguno marcó «sin evidencia»; lectura inicial frente a referencia final κ = 0,74.
+  del mapa. 45 puntos (casos difíciles) se leyeron primero y 453 después.
+- La lectura inicial de la muestra no se usa: sus criterios no eran los mismos que los de las láminas.
+- Regla de decisión por punto: si Claude y ChatGPT dan la misma clase válida, esa es la referencia
+  (360 puntos). Si no coinciden, o si alguno marcó «sin evidencia» («0»), decide una persona con
+  imágenes históricas de Google Earth Pro y las láminas (112 puntos). Otros 26 puntos en que los
+  modelos coincidían también tienen revisión humana, de una revisión anterior, y se usa esa clase.
+  En total, 138 puntos con revisión humana. Las plantaciones forestales cosechadas cuentan como pérdida.
+- En `muestra.csv`: `clase_referencia` es la lectura de Claude, `clase_referencia_2` la de ChatGPT,
+  `clase_final` la referencia usada y `resolucion` cómo se decidió (`coincidencia` o
+  `revision_humana`). Las notas de la revisión humana están en `notas`.
+- Concordancia (kappa de Cohen) entre Claude y ChatGPT: κ = 0,64 en los 498 puntos y 0,93 en los 399
+  en que ninguno marcó «sin evidencia». En los desacuerdos, la revisión humana dio la clase de Claude
+  en 85 puntos, la de ChatGPT en 7 y una tercera clase en 19.
 - 2 puntos quedaron «sin evidencia suficiente» y se excluyen (496 válidos).
 
 ## Herramienta de interpretación retirada (2026-11-23)
