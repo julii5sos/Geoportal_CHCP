@@ -17,6 +17,17 @@ class SegundaInterpretacionTests(unittest.TestCase):
         shutil.copytree(RAIZ / "data" / "validacion" / "senal_perdida", self.tmp / "sp")
         seg.CARPETA = self.tmp / "sp"
         seg.SALIDA = seg.CARPETA / "segunda_interpretacion"
+        # La muestra publicada ya trae la referencia final; la prueba parte de la muestra sin revisar.
+        ruta = seg.CARPETA / "muestra.csv"
+        with ruta.open(encoding="utf-8") as f:
+            filas = list(csv.DictReader(f))
+        for r in filas:
+            for c in ("interprete_2", "clase_referencia_2", "clase_final", "resolucion"):
+                r[c] = ""
+        with ruta.open("w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(filas[0]))
+            w.writeheader()
+            w.writerows(filas)
 
     def tearDown(self):
         shutil.rmtree(self.tmp)

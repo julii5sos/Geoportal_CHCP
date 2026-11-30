@@ -2,21 +2,21 @@
  "mapa": "senal_perdida",
  "titulo": "Señal de pérdida de bosque 2021–2025 del geoportal (≥ 2 fuentes)",
  "total_puntos": 498,
- "interpretados": 494,
+ "interpretados": 496,
  "por_estrato": {
-  "1": 75,
-  "2": 167,
-  "3": 252
+  "1": 73,
+  "2": 169,
+  "3": 254
  },
  "valores_no_reconocidos": [],
  "control_calidad": {
-  "sin_evidencia_excluidos": 4,
+  "sin_evidencia_excluidos": 2,
   "desacuerdos_pendientes": 0,
-  "revisados_segundo_interprete": 0,
-  "acuerdo_entre_interpretes_pct": null,
+  "revisados_segundo_interprete": 387,
+  "acuerdo_entre_interpretes_pct": 84.0,
   "puntos_sin_fecha_de_imagen": 0
  },
- "actualizado": "2026-11-23T21:37:30",
+ "actualizado": "2026-11-29T20:09:09",
  "resultado": {
   "metodo": "Olofsson et al. (2014), muestreo aleatorio estratificado por clase del mapa",
   "unidad_area": "ha",
@@ -26,100 +26,100 @@
    2,
    3
   ],
-  "n_total": 494,
+  "n_total": 496,
   "area_total": 341029.38,
-  "exactitud_global": 0.8101817109412175,
-  "exactitud_global_ic": 0.03567864159207473,
+  "exactitud_global": 0.7612813447284754,
+  "exactitud_global_ic": 0.03712372361146549,
   "matriz_conteos": [
    [
-    30,
-    16,
-    29
-   ],
-   [
-    2,
-    159,
+    52,
+    15,
     6
    ],
    [
-    7,
-    64,
-    181
+    1,
+    164,
+    4
+   ],
+   [
+    3,
+    93,
+    158
    ]
   ],
   "matriz_proporciones": [
    [
-    0.0016189338291029353,
-    0.0008634313755215656,
-    0.0015649693681328376
+    0.002883032846347693,
+    0.0008316440902926038,
+    0.00033265763611704157
    ],
    [
-    0.0047739838207340665,
-    0.37953171374835826,
-    0.0143219514622022
+    0.0023587434853922754,
+    0.3868339316043332,
+    0.009434973941569101
    ],
    [
-    0.016592361566554113,
-    0.1517015914656376,
-    0.4290310633637563
+    0.0070550198786922995,
+    0.21870561623946128,
+    0.3715643802777945
    ]
   ],
   "proporcion_mapa": [
    0.004047334572757339,
-   0.39862764903129455,
+   0.3986276490312946,
    0.597325016395948
   ],
   "proporcion_referencia": [
-   0.022985279216391114,
-   0.5320967365895174,
-   0.44491798419409134
+   0.012296796210432268,
+   0.6063711919340871,
+   0.3813320118554806
   ],
   "por_clase": [
    {
     "clase": 1,
     "area_mapa": 1380.26,
     "peso": 0.004047334572757339,
-    "n": 75,
-    "exactitud_usuario": 0.4,
-    "exactitud_usuario_ic": 0.11161893011922305,
-    "exactitud_productor": 0.07043350719657351,
-    "exactitud_productor_ic": 0.04612039711406053,
-    "area_ajustada": 7838.6555202927475,
-    "area_ajustada_ic": 4715.422419398501,
-    "error_omision": 0.9295664928034265,
-    "error_comision": 0.6
+    "n": 73,
+    "exactitud_usuario": 0.7123287671232876,
+    "exactitud_usuario_ic": 0.1045611389666753,
+    "exactitud_productor": 0.23445398272940446,
+    "exactitud_productor_ic": 0.17733908943455054,
+    "area_ajustada": 4193.568787630065,
+    "area_ajustada_ic": 3140.099474593434,
+    "error_omision": 0.7655460172705956,
+    "error_comision": 0.28767123287671237
    },
    {
     "clase": 2,
     "area_mapa": 135943.74,
     "peso": 0.39862764903129455,
-    "n": 167,
-    "exactitud_usuario": 0.9520958083832335,
-    "exactitud_usuario_ic": 0.032487862240774386,
-    "exactitud_productor": 0.7132757779740821,
-    "exactitud_productor_ic": 0.04368186962180986,
-    "area_ajustada": 181460.62017914644,
-    "area_ajustada_ic": 11825.80099851559,
-    "error_omision": 0.28672422202591785,
-    "error_comision": 0.04790419161676651
+    "n": 169,
+    "exactitud_usuario": 0.9704142011834319,
+    "exactitud_usuario_ic": 0.025622038248015865,
+    "exactitud_productor": 0.637949059503444,
+    "exactitud_productor_ic": 0.03780222793535546,
+    "area_ajustada": 206790.3916351427,
+    "area_ajustada_ic": 12584.677662408063,
+    "error_omision": 0.36205094049655595,
+    "error_comision": 0.029585798816568087
    },
    {
     "clase": 3,
     "area_mapa": 203705.38,
     "peso": 0.597325016395948,
-    "n": 252,
-    "exactitud_usuario": 0.7182539682539683,
-    "exactitud_usuario_ic": 0.055651792184999445,
-    "exactitud_productor": 0.9642924732316406,
-    "exactitud_productor_ic": 0.024624640711718097,
-    "area_ajustada": 151730.10430056078,
-    "area_ajustada_ic": 11973.074955225626,
-    "error_omision": 0.03570752676835942,
-    "error_comision": 0.28174603174603174
+    "n": 254,
+    "exactitud_usuario": 0.6220472440944882,
+    "exactitud_usuario_ic": 0.059747299048104066,
+    "exactitud_productor": 0.9743854927621762,
+    "exactitud_productor_ic": 0.023545439939911095,
+    "area_ajustada": 130045.4195772272,
+    "area_ajustada_ic": 12565.91610513392,
+    "error_omision": 0.02561450723782377,
+    "error_comision": 0.3779527559055118
    }
   ]
  },
- "completo": false,
- "estado": "preliminar",
- "advertencia_sin_evidencia": "4 punto(s) excluidos por falta de evidencia; si se concentran en un estrato pueden sesgar sus exactitudes."
+ "completo": true,
+ "estado": "completa",
+ "advertencia_sin_evidencia": "2 punto(s) excluidos por falta de evidencia; si se concentran en un estrato pueden sesgar sus exactitudes."
 }

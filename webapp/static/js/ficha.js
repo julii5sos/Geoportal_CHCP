@@ -422,7 +422,7 @@
       if (c) bloques.push(bloqueGfw('Superficie según cuántas fuentes coinciden',
         `<p>Entre 2021 y 2025, <b>${haCorto(c[1] || 0)}</b> tienen señal en una sola fuente, <b>${haCorto(c[2] || 0)}</b> en dos y <b>${haCorto(c[3] || 0)}</b> en las tres (JRC, Hansen y ESRI).</p>`,
         bars([{ l: '1 fuente', v: c[1] || 0, c: '#ffe08a' }, { l: '2 fuentes', v: c[2] || 0, c: '#f28e2b' }, { l: '3 fuentes', v: c[3] || 0, c: '#c62828' }], (v) => haCorto(v)),
-        'La alerta es conservadora: en la evaluación preliminar, 4 de cada 10 alertas se confirmaron en imágenes de 10 m y se escapan cambios pequeños. JRC y Hansen usan las mismas imágenes Landsat, así que no son del todo independientes.',
+        'La alerta es conservadora: en la evaluación preliminar, 7 de cada 10 alertas se confirmaron en las imágenes, pero se escapan cambios pequeños. JRC y Hansen usan las mismas imágenes Landsat, así que no son del todo independientes.',
         `Señal de pérdida 2021–2025 de JRC TMF, Hansen GFC y ESRI LULC | malla de ${number(t.mapas?.tamano_pixel_m || t.poligono?.pixel_m || 0, 0)} m | superficies aproximadas`));
       const pesos = Object.entries(PESOS_FUENTE);
       bloques.push(bloqueGfw('Qué fuentes suman en la preevaluación',
@@ -615,7 +615,7 @@
           <tr><td>NDVI Sentinel-2</td><td>Vigor de la vegetación</td><td>Sensible a nubes, fenología y sequía; no equivale a pérdida de bosque.</td></tr>
           <tr><td>GEDI</td><td>Altura del dosel por láser</td><td>Muestreo por huellas, no cobertura continua.</td></tr>
           <tr><td>SINIA–MiAMBIENTE</td><td>Cartografía oficial (2019, 2021, 2023)</td><td>Escalas y métodos distintos entre años.</td></tr></tbody></table>
-        <p class="fi-note"><b>Exactitud (preliminar, toda la cuenca):</b> con 498 puntos interpretados a ciegas (Olofsson et al., 2014), lo que el mapa llama bosque es bosque en el 95 % de los casos. La alerta de pérdida 2021–2025 por coincidencia de fuentes es conservadora (4 de cada 10 alertas se confirman en imágenes de 10 m y deja pasar cambios pequeños): la pérdida de ${t.poligono ? 'esta área' : 'esta subcuenca'} puede ser mayor que la mapeada y conviene verificarla en campo. La interpretación de referencia se está revisando y estas cifras pueden cambiar. Detalle en Metodología.</p></section>
+        <p class="fi-note"><b>Exactitud (preliminar, toda la cuenca):</b> con 498 puntos interpretados a ciegas (Olofsson et al., 2014), lo que el mapa llama bosque es bosque en el 97 % de los casos. La alerta de pérdida 2021–2025 por coincidencia de fuentes acierta, pero es conservadora (7 de cada 10 alertas se confirman en las imágenes y deja pasar cambios pequeños): la pérdida de ${t.poligono ? 'esta área' : 'esta subcuenca'} puede ser mayor que la mapeada y conviene verificarla en campo. Detalle en Metodología.</p></section>
       <section class="fi-sec fi-gloss"><h2>${icon('doc', 22)} Glosario breve</h2><dl>
         <dt>Pérdida de bosque</dt><dd>Paso de bosque a no bosque (deforestación). Si el bosque sigue en pie pero perturbado, es degradación. La pérdida de cobertura arbórea de Hansen incluye además la cosecha de plantaciones.</dd>
         <dt>Parche</dt><dd>Área continua de bosque.</dd><dt>Borde</dt><dd>Límite entre bosque y otra cobertura; el bosque cercano al borde recibe más perturbaciones.</dd>
@@ -1104,7 +1104,7 @@
         html: `<h2>¿Coinciden las fuentes, y dónde verificar en campo?</h2>
           <p>${mi.coincidencia_varias_fuentes != null ? `Dos o más fuentes coinciden en <b>${haCorto(mi.coincidencia_varias_fuentes)}</b> de ${suj}${mi.coincidencia_3_fuentes ? `, y las tres en ${haCorto(mi.coincidencia_3_fuentes)}` : ''}. ` : ''}La prioridad de visita de ${suj} es <b>${esc((p.prioridad_visita || '—').toLowerCase())}</b>. Estos son los ${sitios.length === 1 ? 'sitio' : `${sitios.length} sitios`} con señal de pérdida 2021–2025 que conviene revisar primero: suman <b>${haCorto(sitios.reduce((s2, x) => s2 + x.area_ha, 0))}</b>${tres ? `, y en ${tres === 1 ? 'uno' : tres} coinciden las tres fuentes` : ''}.</p>
           <table class="fi-rp-tabla"><thead><tr><th>Sitio</th><th>Latitud, longitud</th><th>Superficie</th><th>Fuentes</th></tr></thead><tbody>${sitios.map((x, i) => `<tr><th scope="row">${i + 1}</th><td>${number(x.lat, 5)}, ${number(x.lon, 5)}</td><td>${haCorto(x.area_ha)}</td><td>${x.fuentes} de 3</td></tr>`).join('')}</tbody></table>
-          ${aviso('La alerta es conservadora: en la evaluación preliminar de toda la cuenca, 4 de cada 10 alertas se confirmaron en imágenes de 10 m y se escaparon cambios pequeños. La pérdida real puede ser mayor que la mapeada.')}
+          ${aviso('La alerta es conservadora: en la evaluación preliminar de toda la cuenca, 7 de cada 10 alertas se confirmaron en las imágenes, pero se escaparon cambios pequeños. La pérdida real puede ser mayor que la mapeada.')}
           <p class="fi-rp-param">Manchas de 0.5 ha o más con señal de JRC, Hansen o ESRI, ordenadas por fuentes coincidentes y superficie | centro de cada mancha en WGS 84</p>`,
         mapa: 'Sitios sobre las señales de pérdida coincidentes',
         leyenda: '<span><i style="background:#ffe08a"></i>1 fuente</span><span><i style="background:#f28e2b"></i>2 fuentes</span><span><i style="background:#c62828"></i>3 fuentes</span><span><i class="num">1</i>Sitio</span>',

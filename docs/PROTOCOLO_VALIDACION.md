@@ -107,9 +107,25 @@ of Environment*, 148, 42–57.
   control de calidad independiente.
 - Después, el mismo intérprete repasó 47 puntos al azar (recorrido «Revisión al azar») y
   corrigió 7. Es una revisión propia, no un control de calidad independiente.
-- Estado: **preliminar**. Revisión independiente en curso (2026-11-29): una segunda
-  interpretación ciega de los 498 puntos y revisión humana de los desacuerdos. Los resultados
-  se recalculan cuando termine.
+- Estado: **preliminar**, sin verificación de campo.
+
+## Lecturas adicionales y referencia final (2026-11-29)
+
+- Dos modelos de IA, Claude (Opus 5.5) y ChatGPT (GPT-6.2), interpretaron los 498 puntos a ciegas
+  con las mismas láminas (medianas Sentinel-2 2020, 2022 y 2025 y series NDVI / VH), sin ver la clase
+  del mapa ni la lectura inicial. 45 puntos (casos difíciles) se leyeron primero y 453 después.
+- Regla de decisión por punto, con tres lecturas (inicial, Claude, ChatGPT; «0» cuenta como
+  abstención): si las tres coinciden, esa clase (325 puntos); si dos de tres coinciden y ninguna
+  lectura en desacuerdo es «pérdida», la clase de la mayoría (110); en los demás casos, incluido
+  todo desacuerdo sobre pérdida, decide una persona con imágenes históricas de Google Earth Pro y
+  las láminas (63). Las plantaciones forestales cosechadas cuentan como pérdida.
+- En `muestra.csv`: `clase_referencia` es la lectura inicial, `interprete_2` y `clase_referencia_2`
+  la de los modelos (vacía si no coinciden entre sí), `clase_final` la referencia usada y
+  `resolucion` cómo se decidió (`unanime`, `mayoria`, `revision_humana`). Las notas de la revisión
+  humana están en `notas`.
+- Concordancia (kappa de Cohen): Claude y ChatGPT κ = 0,64 en los 498 puntos y 0,93 en los 399 en
+  que ninguno marcó «sin evidencia»; lectura inicial frente a referencia final κ = 0,74.
+- 2 puntos quedaron «sin evidencia suficiente» y se excluyen (496 válidos).
 
 ## Herramienta de interpretación retirada (2026-11-23)
 
