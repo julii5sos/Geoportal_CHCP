@@ -85,15 +85,19 @@
     const nombres = (codes) => codes.filter(enCuenca).map((c) => legendOf(st.a).find((r) => r.codigo === c)?.categoria || `Código ${c}`);
     const opcionales = mask.opcionales ? mask.codes_with_optional.filter((c) => !mask.codes.includes(c) && enCuenca(c)) : [];
     const crs = p.crs === 'EPSG:32617' ? 'UTM zona 17 Norte (EPSG:32617)' : p.crs;
-    const filas = [
+    // A la vista, lo que se necesita para leer el mapa; los datos técnicos, en un desplegable.
+    const visibles = [
       ['Para qué sirve', USO[st.a] || p.uso_analitico],
+      ['Cuenta como bosque', `${nombres(mask.codes).join(', ')}${opcionales.length ? `. Si un análisis lo indica, también: ${nombres(opcionales).join(', ')}` : ''}.`],
+    ];
+    const tecnicos = [
       ['Formato', p.tipo === 'TABLE' ? 'Mapa de polígonos (vectorial)' : `Imagen de píxeles de ${number(p.resolucion_m, 0)} m (ráster)`],
       p.escala_cartografica ? ['Escala', p.escala_cartografica] : null,
       ['Coordenadas', crs],
       p.nodata != null ? ['Sin dato', `los píxeles con valor ${p.nodata} no tienen información`] : null,
-      ['Cuenta como bosque', `${nombres(mask.codes).join(', ')}${opcionales.length ? `. Si un análisis lo indica, también: ${nombres(opcionales).join(', ')}` : ''}.`],
     ].filter(Boolean);
-    $('#cob-product-info').innerHTML = filas.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+    const dl = (filas) => filas.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+    $('#cob-product-info').innerHTML = `${dl(visibles)}<div class="cob-tec"><details><summary><span class="cob-i" aria-hidden="true">i</span>Datos técnicos</summary><dl>${dl(tecnicos)}</dl></details></div>`;
   }
 
 

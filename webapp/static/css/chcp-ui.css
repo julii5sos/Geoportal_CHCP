@@ -681,6 +681,10 @@ html.app #main-content:has(.pg) { overflow-y:auto; background:#f3f6fa; }
 .ayuda-btn:hover { background:var(--azul-suave); }
 /* simulador: pasos y modos */
 .rs-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+.cob-tec summary { display:flex; align-items:center; gap:6px; cursor:pointer; font-size:12px; font-weight:700; color:var(--azul); list-style:none; }
+.cob-tec summary::-webkit-details-marker { display:none; }
+.cob-i { display:inline-grid; place-items:center; width:16px; height:16px; border-radius:50%; border:1.5px solid currentColor; font:italic 700 10px Georgia, serif; }
+.cob-tec dl { margin:6px 0 0; display:grid; gap:6px; }
 .cob-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
 .rs-paso-t { display:block; font-weight:700; color:var(--azul-tinta); font-size:13.5px; margin-bottom:8px; }
 .rs-modos { display:grid; gap:8px; }
