@@ -49,3 +49,11 @@ La lectura por moda corrige los mapas al recalcularlos:
 
 - **Coberturas:** flujo «Coberturas SINIA», con «Recalcular» y «Solo los mapas».
 - **Ficha:** flujo «Actualizar datos con Earth Engine», con el modo `solo-mapa-sinia-detalle`. Rehace solo esa capa en la misma malla, sin tocar las demás capas ni los análisis.
+
+## Cruce con el mapa leído por moda (2026-11-30)
+
+Con los mapas rehechos por moda, se repitió el cruce con el ráster oficial (`datos/B_2012_cruce_mapa_moda_vs_raster_oficial.csv`):
+
+- **Códigos que sí aparecen en la cuenca:** coinciden entre el 95 % y el 100 %.
+- **Códigos falsos:** ya no queda ninguno en el mapa.
+- **Códigos 7, 11 y 22:** pasan a «verificada» (`scripts/aplicar_cruce_moda_sinia_2012.py`). Son Bosque plantado de coníferas (97 % de 1146 puntos), Vegetación baja inundable (97 % de 1500 puntos) y Maíz (100 % de 12 puntos).

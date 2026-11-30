@@ -80,8 +80,10 @@
   function renderProductInfo() {
     const p = product(st.a);
     const mask = st.catalog.forest_masks[st.a];
-    const nombres = (codes) => codes.map((c) => legendOf(st.a).find((r) => r.codigo === c)?.categoria || `Código ${c}`);
-    const opcionales = mask.opcionales ? mask.codes_with_optional.filter((c) => !mask.codes.includes(c)) : [];
+    // Solo los códigos que aparecen en la cuenca: los demás no están en el mapa.
+    const enCuenca = (c) => !/^Ausente/.test(legendOf(st.a).find((r) => r.codigo === c)?.presencia_cuenca || '');
+    const nombres = (codes) => codes.filter(enCuenca).map((c) => legendOf(st.a).find((r) => r.codigo === c)?.categoria || `Código ${c}`);
+    const opcionales = mask.opcionales ? mask.codes_with_optional.filter((c) => !mask.codes.includes(c) && enCuenca(c)) : [];
     const crs = p.crs === 'EPSG:32617' ? 'UTM zona 17 Norte (EPSG:32617)' : p.crs;
     const filas = [
       ['Para qué sirve', USO[st.a] || p.uso_analitico],
@@ -376,4 +378,19 @@
   basinLayer = L.geoJSON(st.territory.basin, { pane: 'paneRef', style: { color: '#0a4393', weight: 1, dashArray: '4 4', fill: false }, interactive: false }).addTo(map);
   renderLegend(); renderProductInfo(); drawArea(); loadTiles(); responderCartografia();
   window.CHCP_COBERTURAS = { renderStats, map };
+
+  // ---------------------------------------------------------------- recorrido guiado
+  const PASOS = [
+    { titulo: 'Qué muestra esta página', texto: '<p>Los <b>mapas oficiales de cobertura y uso del suelo</b> de MiAMBIENTE (SINIA) de 1992 a 2023, recortados a la cuenca y a cada subcuenca.</p><p>Los datos son los de MiAMBIENTE, con sus categorías y sus colores. El geoportal no los modifica.</p>' },
+    { sel: '#cob-area', titulo: '1. Elija el territorio', texto: 'Toda la cuenca o una subcuenca. El mapa y las superficies se ajustan a lo que elija.', prueba: 'elija una subcuenca en la lista.', accion: { sel: '#cob-area', evento: 'change' } },
+    { sel: '#cob-product', titulo: '2. Elija el año y el producto', texto: 'Hay mapas generales (pocas categorías) y detallados (bosques, cultivos, pastos, poblados…). Debajo se explica para qué sirve cada uno, su escala y qué cuenta como bosque.', prueba: 'elija otro producto.', accion: { sel: '#cob-product', evento: 'change' } },
+    { sel: '.cob-view', titulo: '3. Categorías o grupos', texto: '<b>Categorías de MiAMBIENTE</b> muestra el mapa tal como viene. <b>Grupos del geoportal</b> junta categorías parecidas (bosque natural, plantaciones, agua…) para comparar años que usan leyendas distintas.' },
+    { sel: '#cob-legend', titulo: '4. Leyenda', texto: '<p>Solo aparecen las categorías que hay en la cuenca. Desmarque una para ocultarla en el mapa.</p><p>«Verificada» quiere decir que se comprobó, punto por punto, que el código del mapa corresponde a esa categoría del mapa oficial.</p>' },
+    { sel: '#cob-compare-on', titulo: '5. Comparar dos años', texto: 'Marque «Comparar con otro», elija el segundo producto y arrastre el divisor sobre el mapa para ver los dos años lado a lado.', prueba: 'marque la casilla.', accion: { sel: '#cob-compare-on', evento: 'change' } },
+    { sel: '#cob-stats', titulo: '6. Superficies', texto: 'Muestra cuántas hectáreas y qué porcentaje ocupa cada categoría en el territorio elegido. Se calculan a la resolución original de cada mapa. Con «Exportar CSV» se descargan.', prueba: 'pulse el botón.', accion: { sel: '#cob-stats', evento: 'click' } },
+    { titulo: 'Recuerde', texto: '<p>Cada año se hizo con <b>métodos y escalas distintas</b> (de 1:250 000 a 1:25 000), así que una diferencia entre años no siempre es un cambio real en el terreno. Para comparar, use los grupos del geoportal y tome las diferencias como orientativas.</p>' },
+  ];
+  const recorrido = () => window.CHCP_TOUR?.iniciar(PASOS, { clave: 'coberturas', textoFin: 'Entendido' });
+  $('#cob-ayuda')?.addEventListener('click', recorrido);
+  setTimeout(() => window.CHCP_TOUR?.invitar('coberturas', 'Le explicamos esta página en 1 minuto.', recorrido), 1200);
 })();
