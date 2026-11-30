@@ -621,7 +621,7 @@
         <dt>Parche</dt><dd>Área continua de bosque.</dd><dt>Borde</dt><dd>Límite entre bosque y otra cobertura; el bosque cercano al borde recibe más perturbaciones.</dd>
         <dt>Bosque interior (núcleo)</dt><dd>Bosque a más de cierta distancia de cualquier borde.</dd><dt>Red / componente</dt><dd>Grupo de parches suficientemente cercanos para considerarse conectados.</dd>
         <dt>IIC / dIIC</dt><dd>Índice de conectividad del paisaje y cuánto aporta cada parche a ella.</dd><dt>NDVI</dt><dd>Índice de vigor de la vegetación calculado con imágenes Sentinel-2.</dd><dt>ERI</dt><dd>Índice indicativo de resiliencia ecológica (0–100).</dd><dt>Franja riparia</dt><dd>Faja de terreno a cada lado de un río o quebrada.</dd><dt>Almanaque Azul</dt><dd>Atlas que publica los corredores de conectividad y puntos críticos usados como referencia.</dd><dt>Conectividad estructural</dt><dd>Basada en la disposición del bosque; no demuestra que la fauna se desplace.</dd></dl></section>
-      <footer class="fi-foot"><p>Datos: JRC TMF, Hansen GFC, ESRI LULC, Copernicus Sentinel-2, GEDI, SINIA–MiAMBIENTE y Almanaque Azul. Procesado en Google Earth Engine (proyecto ${esc(st.data.proyecto)}).</p><p>Preevaluación indicativa: no predice deforestación ni certifica cumplimiento.</p></footer>`;
+      <footer class="fi-foot"><p>Datos: JRC TMF, Hansen GFC, ESRI LULC, Copernicus Sentinel-2, GEDI, SINIA–MiAMBIENTE y Almanaque Azul. Procesado en Google Earth Engine (proyecto ${esc(st.data.proyecto)}). Licencia CC BY 4.0; cada capa conserva la licencia de su fuente, y la franja riparia, derivada de MERIT Hydro, es CC BY-NC 4.0.</p><p>Preevaluación indicativa: no predice deforestación ni certifica cumplimiento.</p></footer>`;
     sinPuntos(document.getElementById('fi-doc'));
     const bv = $('#fi-doc .fi-info-btn');
     bv?.addEventListener('click', () => { const n = $('#fi-visita-nota'), abrir = n.hidden; n.hidden = !abrir; bv.setAttribute('aria-expanded', String(abrir)); });
@@ -1304,7 +1304,7 @@
           <section class="fi-rp-concl fi-rp-concl-g"><h2>Conclusiones</h2>${conclusion(t).map((x) => `<p>${x}</p>`).join('')}</section>
           <div class="fi-rp-hacer"><h2>Recomendaciones</h2><div class="fi-rp-acc">${acc.map((a) => `<article>${icon(a.i, 20)}<div><b>${esc(a.t)}</b><p>${esc(a.why)}</p><p><em>Qué hacer:</em> ${esc(a.how)}</p></div></article>`).join('')}</div></div>
           <div class="fi-rp-cierre"><p><b>Cómo usar esta ficha.</b> ${esc(window.CHCP.ALCANCE_PREEV)} Las cifras de cada fuente tienen su propia resolución y su propio período, y orientan la revisión técnica y la visita de campo; no deciden el manejo por sí solas.</p>
-            <p><b>Cómo citarla.</b> Geoportal CHCP (${esc(String(st.data.generado || '').slice(0, 4))}). Ficha resumen: ${esc(t.nombre)}. Datos del ${esc(fechaLarga(st.data.generado))}, método ${esc(metodo)}.${enLinea ? ` <span class="fi-rp-url">${esc(enLinea)}</span>` : ''}</p></div>
+            <p><b>Cómo citarla.</b> Geoportal CHCP (${esc(String(st.data.generado || '').slice(0, 4))}). Ficha resumen: ${esc(t.nombre)}. Datos del ${esc(fechaLarga(st.data.generado))}, método ${esc(metodo)}.${enLinea ? ` <span class="fi-rp-url">${esc(enLinea)}</span>` : ''} Licencia CC BY 4.0; cada capa conserva la licencia de su fuente.</p></div>
         </div>
         ${pie(hojas)}
       </section>`}`;

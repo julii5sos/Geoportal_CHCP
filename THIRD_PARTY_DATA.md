@@ -1,5 +1,19 @@
 # Datos de terceros
 
+Lo que produce el geoportal se publica bajo CC BY 4.0 ([LICENSE.md](LICENSE.md)). Las fuentes conservan
+su licencia:
+
+| Fuente | Licencia o condiciones de uso |
+|---|---|
+| JRC Tropical Moist Forest | Uso libre y gratuito con cita de la fuente y del artículo (JRC, Reglamento Copernicus) |
+| Hansen Global Forest Change (UMD) | CC BY 4.0, con el crédito «Hansen/UMD/Google/USGS/NASA» |
+| ESRI / Impact Observatory 10 m LULC | CC BY 4.0 |
+| Copernicus Sentinel-1 y Sentinel-2 | Uso libre con el aviso «Contiene datos Copernicus Sentinel modificados» |
+| GEDI (NASA) | Uso sin restricciones, con cita, según la política de datos de NASA EOSDIS |
+| MERIT Hydro | CC BY-NC 4.0 u ODbL 1.0, a elección; el geoportal publica sus derivados bajo CC BY-NC 4.0 |
+| Límites de la cuenca y subcuencas | CC BY-SA 4.0 |
+| SINIA–MiAMBIENTE, Almanaque Azul, IGNTG | Con atribución; no se relicencian (ver abajo) |
+
 ## Corredores naturales de Panamá
 
 La aplicación incorpora dos GeoJSON publicados por la Fundación Almanaque Azul:
