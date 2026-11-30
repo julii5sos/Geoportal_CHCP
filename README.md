@@ -70,6 +70,13 @@ El propósito es aportar información técnica que:
 Los datos satelitales se procesan en **Google Earth Engine** (proyecto `geoportal-513817`).
 Las atribuciones y licencias están en [THIRD_PARTY_DATA.md](THIRD_PARTY_DATA.md).
 
+## Licencia
+
+El contenido y los datos que produce el geoportal se publican bajo
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es): pueden reutilizarse para cualquier
+fin citando la fuente. Los datos de terceros conservan su licencia, y lo derivado de MERIT Hydro es
+CC BY-NC 4.0. Detalle en [LICENSE.md](LICENSE.md).
+
 ## Métodos principales
 
 - **Preevaluación territorial `MT-2026.7`.** Suma señales de cinco fuentes: JRC 2,0;
