@@ -30,6 +30,7 @@ ETIQUETA_ESTADO = {
     "leyenda_oficial_sin_correspondencia": "⚠️ Sin verificar", "no_identificado": "⛔ No identificado",
     "discrepante_con_servicio": "⛔ Discrepancia",
     "documentada_informe_oficial": "📄 Informe oficial (sin verificar en la CHCP)",
+    "documentada_tabla_raster_oficial": "📄 Tabla del ráster oficial (sin verificar en la CHCP)",
 }
 
 
