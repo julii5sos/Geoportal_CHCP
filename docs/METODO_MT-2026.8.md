@@ -16,16 +16,16 @@ El análisis de sensibilidad (`docs/auditoria/SENSIBILIDAD_PESOS.md`) muestra qu
 
 ## La regla, elegida con la validación
 
-Se compararon seis reglas de «coincidencia en el mismo píxel» con los 494 puntos interpretados y los estimadores de Stehman (2014) (`docs/auditoria/REGLAS_CONVERGENCIA.md`):
+Se compararon seis reglas de «coincidencia en el mismo píxel» con los 496 puntos interpretados y los estimadores de Stehman (2014) (`docs/auditoria/REGLAS_CONVERGENCIA.md`):
 
 | Regla | De lo que marca, es pérdida | De la pérdida real, marca |
 |---|---|---|
-| ≥ 2 de JRC, Hansen y ESRI (mapa actual) | 40 % ± 11 % | 7 % ± 5 % |
-| Landsat y Sentinel-2 en el mismo píxel | 41 % ± 12 % | 6 % ± 4 % |
-| Hansen y al menos otra fuente | 41 % ± 11 % | 7 % ± 5 % |
-| JRC o Hansen | 62 % ± 28 % | 17 % ± 20 % |
+| ≥ 2 de JRC, Hansen y ESRI (mapa actual) | 71 % ± 10 % | 23 % ± 18 % |
+| Landsat y Sentinel-2 en el mismo píxel | 82 % ± 10 % | 22 % ± 17 % |
+| Hansen y al menos otra fuente | 71 % ± 11 % | 23 % ± 17 % |
+| JRC o Hansen | 87 % ± 11 % | 62 % ± 39 % |
 
-Exigir una segunda fuente no aumenta los aciertos y deja fuera más de la mitad de la pérdida que sí se detecta. ESRI acierta en el 4 % de lo que marca y NDVI en el 7 %: con esa calidad, pedir su coincidencia no confirma nada. Por eso:
+Exigir una segunda fuente no mejora los aciertos de JRC o Hansen (87 %) y deja fuera casi dos tercios de la pérdida que sí detectan (62 % frente a 22–23 %). ESRI acierta en el 5 % de lo que marca y NDVI en el 10 %: con esa calidad, pedir su coincidencia no confirma nada. El intervalo del productor es amplio (± 39 %) porque la pérdida fuera de las alertas pesa mucho en la superficie de la cuenca y hay pocos puntos de pérdida en esos estratos. Por eso:
 
 - **Núcleo**: píxel dentro del bosque de 2020 con señal JRC (2020→2025) o Hansen (2021–2025). Es lo que clasifica.
 - **Corroborada**: parte del núcleo donde ESRI o NDVI también marcan cambio en el mismo píxel. Se informa como porcentaje, no cambia la clase.
