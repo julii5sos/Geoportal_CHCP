@@ -24,7 +24,8 @@ on:
         # datos anterior se recalculan solos). rehacer-todo: empieza de cero los 54 territorios.
         # solo-entorno: rehace solo las capas de la cuenca + 25 km que usan las rutas del simulador.
         # solo-mapa-eri: genera la imagen del mapa ERI donde falta (en «completo» se omite por lenta).
-        options: [completo, rehacer-todo, solo-mapas, sin-mapas, solo-entorno, solo-mapa-eri]
+        # solo-mapa-sinia-detalle: rehace solo el mapa SINIA 2021 detallado de la ficha (lectura por moda).
+        options: [completo, rehacer-todo, solo-mapas, sin-mapas, solo-entorno, solo-mapa-eri, solo-mapa-sinia-detalle]
         default: completo
 
 permissions:
@@ -71,6 +72,7 @@ jobs:
           OPCIONES="--sin-mapa-eri"
           if [ "${{ github.event.inputs.modo }}" = "solo-mapas" ]; then OPCIONES="--solo-mapas"; fi
           if [ "${{ github.event.inputs.modo }}" = "solo-mapa-eri" ]; then OPCIONES="--solo-mapa-eri"; fi
+          if [ "${{ github.event.inputs.modo }}" = "solo-mapa-sinia-detalle" ]; then OPCIONES="--solo-capas sinia_2021_detalle"; fi
           if [ "${{ github.event.inputs.modo }}" = "sin-mapas" ]; then OPCIONES="--sin-mapas"; fi
           if [ "${{ github.event.inputs.modo }}" = "solo-entorno" ]; then OPCIONES="--solo-entorno"; fi
           if [ "${{ github.event.inputs.modo }}" = "rehacer-todo" ]; then OPCIONES="--rehacer --sin-mapa-eri"; fi
