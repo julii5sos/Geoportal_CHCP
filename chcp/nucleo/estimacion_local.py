@@ -59,32 +59,36 @@ def nuevo_acumulador():
             "eri_suma": 0.0, "eri_n": 0, "ndvi_suma": 0.0, "ndvi_n": 0, "corredor_ha": 0.0, "meso": False}
 
 
-def acumular(acc, capas: dict[str, Any], masc, corredor, ha_pixel: float, codec: dict[str, Any]):
-    """Misma lógica que ``acumular`` del navegador (vectorizada)."""
+def acumular(acc, capas: dict[str, Any], masc, corredor, ha_pixel: float, codec: dict[str, Any], escala: float = 1.0):
+    """Misma lógica que ``acumular`` del navegador (vectorizada). ``masc`` es el peso de cada
+    píxel: 0/1 o, con ``escala``, la fracción del píxel dentro del polígono (valor / escala)."""
     import numpy as np
 
     aux = capas["aux"]
-    dentro = (masc == 1) & (aux != 255)
-    acc["area_ha"] += float(dentro.sum()) * ha_pixel
+    w = np.asarray(masc, dtype="float64") / escala
+    dentro = (w > 0) & (aux != 255)
+    wd = np.where(dentro, w, 0.0)
+    acc["area_ha"] += float(wd.sum()) * ha_pixel
     for bit, clave in ((1, "linea_base_ha"), (2, "ndvi_valido_ha"), (4, "ndvi_descenso_ha")):
-        acc[clave] += float((dentro & ((aux & bit) > 0)).sum()) * ha_pixel
+        acc[clave] += float(wd[(aux & bit) > 0].sum()) * ha_pixel
     if "gedi" in capas:
         g = dentro & ((aux & 8) > 0) & (capas["gedi"] != 255)
-        acc["gedi_valido_ha"] += float(g.sum()) * ha_pixel
-        acc["gedi_suma"] += float((codec["gedi"]["minimo"] + capas["gedi"][g] * codec["gedi"]["paso"]).sum())
-        acc["gedi_n"] += int(g.sum())
+        acc["gedi_valido_ha"] += float(wd[g].sum()) * ha_pixel
+        acc["gedi_suma"] += float(((codec["gedi"]["minimo"] + capas["gedi"][g] * codec["gedi"]["paso"]) * wd[g]).sum())
+        acc["gedi_n"] += float(wd[g].sum())
     for clave, destino in (("jrc_2025", "jrc"), ("hansen", "hansen"), ("esri_cambio", "esri"), ("sinia_2021", "sinia"), ("coincidencia", "coincidencia"), ("riparia", "riparia")):
         if clave in capas:
-            v = capas[clave][dentro & (capas[clave] != 255)]
-            for codigo, n in zip(*np.unique(v, return_counts=True)):
-                acc[destino][int(codigo)] = acc[destino].get(int(codigo), 0.0) + float(n) * ha_pixel
+            sel = dentro & (capas[clave] != 255)
+            suma = np.bincount(capas[clave][sel].astype("int64"), weights=wd[sel], minlength=256)
+            for codigo in np.nonzero(suma)[0]:
+                acc[destino][int(codigo)] = acc[destino].get(int(codigo), 0.0) + float(suma[codigo]) * ha_pixel
     for clave, destino in (("eri", "eri"), ("ndvi_cambio", "ndvi")):
         if clave in capas:
             sel = dentro & (capas[clave] != 255)
-            acc[f"{destino}_suma"] += float((codec[clave]["minimo"] + capas[clave][sel] * codec[clave]["paso"]).sum())
-            acc[f"{destino}_n"] += int(sel.sum())
+            acc[f"{destino}_suma"] += float(((codec[clave]["minimo"] + capas[clave][sel] * codec[clave]["paso"]) * wd[sel]).sum())
+            acc[f"{destino}_n"] += float(wd[sel].sum())
     if corredor is not None:
-        acc["corredor_ha"] += float((dentro & (corredor > 0)).sum()) * ha_pixel
+        acc["corredor_ha"] += float(wd[corredor > 0].sum()) * ha_pixel
         acc["meso"] = acc["meso"] or bool((dentro & (corredor == 2)).any())
     return acc
 

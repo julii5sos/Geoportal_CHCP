@@ -377,7 +377,7 @@
       else html = await panelOtro(st.tema);
     } catch (err) { html = `<p class="fi-pending">No se pudo preparar este tema: ${esc(err.message)}</p>`; }
     if (turno !== turnoPanel) return;
-    const proc = poli && R0 ? window.CHCP.procedencia(st.data, 'C', null, `<span>Malla de ${number(R0.pixel_m, 0)} m, error de borde ${number(R0.error_borde * 100, 1)} %</span>`) : window.CHCP.procedencia(st.data, 'B', x);
+    const proc = poli && R0 ? window.CHCP.procedencia(st.data, 'C', null, `<span>Malla de ${(R0.pixeles_m || [R0.pixel_m]).map((v) => number(v, 0)).join(' y ')} m, límites por borde ±${number((R0.incertidumbre_borde ?? R0.error_borde) * 100, 0)} %, confianza ${esc((NOMBRE_CONFIANZA[R0.confianza] || '—').toLowerCase())}</span>`) : window.CHCP.procedencia(st.data, 'B', x);
     const acciones = poli
       ? `<button class="btn btn-s btn-p" id="pg-ficha-btn" type="button">${icon('doc', 16)} Ficha técnica del área</button><button class="btn btn-s" id="pg-json" type="button">${icon('download', 16)} Resultados (JSON)</button><button class="btn btn-s" id="pg-geo" type="button">${icon('map', 16)} Polígono (GeoJSON)</button>`
       : `<a class="btn btn-s" href="${enlace('ficha')}?id=${encodeURIComponent(x.id)}">${icon('doc', 16)} Ficha técnica</a>${x.id !== 'chcp' ? `<a class="btn btn-s" href="${enlace('restauracion')}?id=${encodeURIComponent(x.id)}">${icon('route', 16)} Simular restauración</a>` : ''}`;
@@ -387,7 +387,7 @@
     const tps = st.modo?.tipos || [], iAct = tps.indexOf(st.modo?.actual), sig = tps[iAct + 1];
     const partes = tps.length > 1 ? `<div class="pe-partes-caja"><p class="pe-partes-t">Su análisis tiene <b>${tps.length} resultados</b>, uno por ${tps.some((tp) => tipoBase(tp) === 'comparar') ? 'pregunta y por fuente' : 'pregunta'}. Está viendo el ${iAct + 1} de ${tps.length}.</p><nav class="pe-nav pe-partes" aria-label="Resultados de este análisis">${tps.map((tp, i) => `<button type="button" data-parte="${tp}" aria-current="${tp === st.modo.actual}"><span class="pe-num">${i + 1}</span>${nombreParte(tp)}</button>`).join('')}</nav></div>` : '';
     const siguiente = tps.length > 1 ? `<div class="pe-sig">${sig ? `<button type="button" class="btn btn-p btn-s" data-parte="${sig}">Siguiente resultado: ${nombreParte(sig)}</button>` : `<button type="button" class="btn btn-s" data-parte="${tps[0]}">Volver al primer resultado</button>`}</div>` : '';
-    $('#pe-res-b').innerHTML = `${partes}${proc}${html}${siguiente}<div class="pe-acc pe-acc-fila">${acciones}</div><p class="hint-p small">Evaluación preliminar con datos satelitales: orienta una revisión y no sustituye la verificación de campo.</p>`;
+    $('#pe-res-b').innerHTML = `${partes}${proc}${poli && R0 ? `<div class="pe-borde">${bordeHtml(R0)}</div>` : ''}${html}${siguiente}<div class="pe-acc pe-acc-fila">${acciones}</div><p class="hint-p small">Evaluación preliminar con datos satelitales: orienta una revisión y no sustituye la verificación de campo.</p>`;
     G.activarTooltips($('#pe-res-b'));
     enlazarPanel();
     $('#pe-res').classList.remove('closed'); $('#pe-reopen').hidden = true;
@@ -744,10 +744,27 @@
       const puesto = (k) => { const v = b.valores[k], vals = subsR.map((y) => y.indicadores_relativos?.valores?.[k]).filter((z) => z != null); return v == null || !vals.length ? '—' : `${1 + vals.filter((z) => z > v).length} de ${vals.length}`; };
       return `${tabla(['Indicador', 'Subcuenca', 'Puesto (1 = mayor)', 'CHCP', 'Razón'], Object.entries(n).map(([k, [nm, u]]) => [`${nm}<small>${u}</small>`, b.valores[k] == null ? '—' : number(b.valores[k], 2), puesto(k), b.valores_cuenca?.[k] == null ? '—' : number(b.valores_cuenca[k], 2), b.razon_vs_cuenca?.[k] == null ? '—' : `${number(b.razon_vs_cuenca[k], b.razon_vs_cuenca[k] < 1 ? 2 : 1)} ×`]))}<p class="hint-p small"><span class="exp-tag">experimental</span> Para comparar subcuencas entre sí: el puesto ordena las subcuencas de mayor a menor intensidad. Sin umbrales calibrados; no constituye una prioridad validada. Razón &gt; 1 = más intenso que la CHCP.</p>`; },
   };
+  // ------------------------------------------------------------ límites por efecto de borde
+  const NOMBRE_CONFIANZA = { normal: 'Normal', orientativo: 'Orientativo', solo_rango: 'Solo rango' };
+  const rango = (c, a, b, d = 2) => `${hectares(c, d)} <small>(entre ${number(Math.min(a, b), d)} y ${number(Math.max(a, b), d)} ha)</small>`;
+  /** Aviso de confianza, límites del conjunto y tabla por parte (fincas) del polígono analizado. */
+  function bordeHtml(R0) {
+    if (!R0?.limites) return '';
+    const L = R0.limites, inc = R0.incertidumbre_borde, conf = R0.confianza;
+    const aviso = conf === 'solo_rango'
+      ? '<p class="rs-warn"><b>Solo rango:</b> el área es pequeña para la malla de los mapas. Las cifras sirven para decidir si conviene visitarla, no para medir: use los límites, no el valor central.</p>'
+      : conf === 'orientativo' ? `<p class="rs-warn"><b>Resultado orientativo:</b> el borde del polígono deja un margen de ±${number(inc * 100, 0)} % en las superficies; la categoría puede cambiar dentro de los límites.</p>` : '';
+    const pts = L.puntaje, cambia = L.minimo.prioridad !== L.maximo.prioridad || L.minimo.prioridad !== R0.prioridad;
+    const filas = [['Superficie analizada', rango(R0.acc.area_ha, L.minimo.area_ha, L.maximo.area_ha)],
+      ['Bosque SINIA 2021', rango(R0.acc.sinia[1] || 0, L.minimo.bosque_sinia_ha, L.maximo.bosque_sinia_ha)],
+      ['Puntaje MT-2026.7', `${number(R0.puntaje, 1)} <small>(entre ${number(pts[0], 1)} y ${number(pts[1], 1)}${cambia ? `; categoría entre ${esc([...new Set([L.minimo.prioridad, R0.prioridad, L.maximo.prioridad])].join(', '))}` : ''})</small>`]];
+    const partes = (R0.partes || []).length > 1 ? `<details class="pe-partes-borde" ${R0.partes.length <= 20 ? 'open' : ''}><summary><b>Por parte (${R0.partes.length})</b></summary>${tabla(['Parte', 'Superficie', 'Bosque SINIA 2021', 'Pérdida Hansen 2021–2025', 'JRC deforestado + degradado', 'Píxel', 'Confianza'],
+      R0.partes.map((q) => [String(q.parte), rango(q.central.area_ha, q.minimo.area_ha, q.maximo.area_ha), rango(q.central.bosque_sinia_ha, q.minimo.bosque_sinia_ha, q.maximo.bosque_sinia_ha), hectares(q.central.hansen_post_2020_ha, 2), hectares(q.central.jrc_def_deg_ha, 2), `${number(q.pixel_m, 0)} m`, NOMBRE_CONFIANZA[q.confianza]]))}</details>` : '';
+    return `${aviso}${tabla(['Límites por efecto de borde', 'Valor central y límites'], filas)}${partes}<p class="hint-p small">Cada píxel cuenta por la fracción que cae dentro del polígono. Límites: mínimo con solo los píxeles enteros dentro, máximo con todos los que lo tocan. No son un intervalo de confianza estadístico ni incluyen el error de clasificación de cada mapa (ver Metodología, «Exactitud»).</p>`;
+  }
   const SECCIONES_P = {
     preevaluacion: (R0) => { const m = R0.metricas, v = R0.visita;
-      return `${R0.error_borde > 0.10 ? `<p class="rs-warn"><b>Resultado aproximado:</b> el error de borde es de ${number(R0.error_borde * 100, 1)} %, por encima del 10 % que se acepta; la categoría no es concluyente.</p>` : ''}
-      <div class="pe-prio" style="border-color:${PRIO[R0.prioridad] || '#90a4ae'}"><span>Puntaje MT-2026.7${R0.error_borde > 0.10 ? ', no concluyente' : ''}</span><b>${number(R0.puntaje, 1)} <small>/ 6.5</small></b><em style="color:${PRIO[R0.prioridad]}">${esc(R0.prioridad)}</em><small>Prioridad de visita: ${esc(v.prioridad_visita)} (${number(v.puntaje_integrado, 2)} pts; corredor +${number(v.aporte_corredor, 2)}), ${esc(R0.consistencia.nivel)}</small></div>
+      return `<div class="pe-prio" style="border-color:${PRIO[R0.prioridad] || '#90a4ae'}"><span>Puntaje MT-2026.7${R0.confianza && R0.confianza !== 'normal' ? `, ${NOMBRE_CONFIANZA[R0.confianza].toLowerCase()}` : ''}</span><b>${number(R0.puntaje, 1)} <small>/ 6.5</small></b><em style="color:${PRIO[R0.prioridad]}">${esc(R0.prioridad)}</em><small>Prioridad de visita: ${esc(v.prioridad_visita)} (${number(v.puntaje_integrado, 2)} pts; corredor +${number(v.aporte_corredor, 2)}), ${esc(R0.consistencia.nivel)}</small></div>
       ${senalesHtml(R0.senales, R0.aportes, { tmf: `Deforestado ${hectares(m.tmf_deforestacion_ha, 2)}, degradado ${hectares(m.tmf_degradacion_ha, 2)}`, hansen: `Pérdida 2021–2025: ${hectares(m.hansen_post_2020_ha, 2)}`, esri: `Árboles → otra clase: ${hectares(m.esri_salida_arboles_ha, 2)} (${pct(m.esri_salida_arboles_pct, 1)})`, gedi: R0.disponibilidad.gedi ? `Altura media ${number(m.gedi_altura_media_m, 1)} m` : 'Sin cobertura GEDI suficiente', ndvi: R0.disponibilidad.ndvi ? `Descenso fuerte ${hectares(m.ndvi_disminucion_ha, 2)}` : 'Cobertura NDVI insuficiente' })}`; },
     cambio: (R0) => { const a = R0.acc, area = R0.metricas.area_ha || 1;
       return `${tabla(['Estado JRC 2025', 'Superficie', '%'], [[1, 'Bosque sin perturbación'], [2, 'Degradado'], [3, 'Deforestado'], [4, 'Regeneración'], [5, 'Agua'], [6, 'Otra cobertura']].map(([k, n]) => [n, hectares(a.jrc[k] || 0, 2), pct((a.jrc[k] || 0) / area * 100, 1)]))}
@@ -919,13 +936,13 @@
     const sinDatos = subs.filter((f) => !st.data.territorios[f.properties.id]?.mapas?.valores?.includes('aux'));
     if (!subs.length) { mostrarError('El polígono está fuera de la Cuenca Hidrográfica del Canal de Panamá.'); return; }
     if (!codec || sinDatos.length === subs.length) { mostrarError(`Los mapas de valores para analizar polígonos se generan ${window.CHCP.pendiente()}.`); return; }
-    // Tolerancia de borde (auditoría D.6): error relativo esperado por rasterización ≈ perímetro × píxel / (2 × área).
-    const pixel = Math.max(...subs.map((f) => st.data.territorios[f.properties.id]?.mapas?.tamano_pixel_m || 0));
-    const perimetro = P.poligonos(pg.geo).flat().reduce((s, anillo) => s + anillo.slice(1).reduce((t, p, i) => { const [x1, y1] = RED.utm17(...anillo[i]); const [x2, y2] = RED.utm17(...p); return t + Math.hypot(x2 - x1, y2 - y1); }, 0), 0);
-    const errorBorde = perimetro * pixel / (2 * P.areaHa(pg.geo) * 10000);
-    if (errorBorde > 0.25) { mostrarError(`Polígono demasiado pequeño o irregular para la malla precalculada (píxel ${number(pixel, 0)} m; error de borde estimado ${number(errorBorde * 100, 0)} %). Para este caso se requiere el análisis directo con Earth Engine en la plataforma completa. Si son varias fincas pequeñas, «Llevar al Simulador» calcula los enlaces entre ellas y sus rutas al Corredor Mesoamericano.`); return; }
+    // Borde: cada píxel cuenta por la fracción que cae dentro del polígono (submuestreo 8 × 8), con
+    // límites por efecto de borde (solo píxeles enteros / todos los que tocan). Ya no se rechaza
+    // ningún polígono: la confianza se gradúa (ver DECISIONES_METODOLOGICAS, «Polígonos pequeños»).
+    const partesGeo = P.poligonos(pg.geo).map((c) => ({ type: 'Polygon', coordinates: c }));
     $('#pg-busy').hidden = false;
-    const acc = P.nuevoAcumulador();
+    const acc = P.nuevoAcumulador(), accMin = P.nuevoAcumulador(), accMax = P.nuevoAcumulador();
+    const porParte = partesGeo.map(() => ({ c: P.nuevoAcumulador(), min: P.nuevoAcumulador(), max: P.nuevoAcumulador(), pixel_m: 0 }));
     const corrColor = (f) => (f.properties?.es_mesoamericano || /mesoamericano/i.test(f.properties?.nombre || '') ? 'rgb(200,0,0)' : 'rgb(100,0,0)');
     const red = { areas: new Map(), aristas: [] };
     const mapaP = { parches: [], brechas: [] };
@@ -942,12 +959,28 @@
       const a = P.transformador(x.mapas.limites, w, h);
       // Máscara = polígono ∩ subcuenca: cada píxel se cuenta una sola vez aunque las mallas de
       // subcuencas vecinas se solapen (fuera de su subcuenca los mapas no tienen datos válidos).
-      const mrgba = rasterizar(pg.geo, a, w, h), srgba = rasterizar(f, a, w, h);
-      const mascara = new Uint8Array(w * h); for (let i = 0; i < mascara.length; i += 1) mascara[i] = mrgba[i * 4 + 3] > 127 && srgba[i * 4 + 3] > 127 ? 1 : 0;
+      const srgba = rasterizar(f, a, w, h);
       const crgba = rasterizar(st.territory.corridors, a, w, h, corrColor);
       const corr = new Uint8Array(w * h); for (let i = 0; i < corr.length; i += 1) { const r = crgba[i * 4]; corr[i] = crgba[i * 4 + 3] > 127 ? (r > 150 ? 2 : 1) : 0; }
-      P.acumular(acc, capas, mascara, corr, (x.mapas.tamano_pixel_m ** 2) / 10000, codec);
-      acc.pixeles_m.push(x.mapas.tamano_pixel_m);
+      const haPix = (x.mapas.tamano_pixel_m ** 2) / 10000;
+      let toca = false;
+      partesGeo.forEach((parte, n) => {
+        const fr = P.fraccionPixeles(parte, a, w, h);
+        if (!fr) return;
+        // Solo la parte dentro de esta subcuenca: cada píxel se cuenta una vez aunque las mallas de
+        // subcuencas vecinas se solapen (fuera de su subcuenca los mapas no tienen datos válidos).
+        for (let yy = 0; yy < fr.h; yy += 1) for (let xx = 0; xx < fr.w; xx += 1) {
+          const g = (fr.y0 + yy) * w + fr.x0 + xx;
+          if (srgba[g * 4 + 3] <= 127) fr.cuenta[yy * fr.w + xx] = 0;
+        }
+        if (!fr.cuenta.some(Boolean)) return;
+        toca = true;
+        const lim = P.mascarasLimite(fr), q = porParte[n];
+        for (const [dst, m, opc] of [[acc, fr.cuenta, { escala: fr.total, ventana: fr }], [q.c, fr.cuenta, { escala: fr.total, ventana: fr }],
+          [accMin, lim.min, { ventana: fr }], [q.min, lim.min, { ventana: fr }], [accMax, lim.max, { ventana: fr }], [q.max, lim.max, { ventana: fr }]]) P.acumular(dst, capas, m, corr, haPix, codec, opc);
+        q.pixel_m = Math.max(q.pixel_m, x.mapas.tamano_pixel_m);
+      });
+      if (toca) acc.pixeles_m.push(x.mapas.tamano_pixel_m);
       try {
         const g = await geometria(x.id);
         if (!g) throw new Error('sin red');
@@ -971,7 +1004,23 @@
     }
     pg.series = {};
     st.vistaPol = pg.vista = { ids: subs.map((f) => f.properties.id), geo: mapaP.parches.length ? { parches: { type: 'FeatureCollection', features: mapaP.parches }, brechas: { type: 'FeatureCollection', features: mapaP.brechas } } : null };
-    pg.resultado = { ...P.evaluar(acc, estructura), acc, estructura, fragmentacion: frag, error_borde: errorBorde, perimetro_m: perimetro, area_dibujada_ha: P.areaHa(pg.geo), subcuencas: subs.map((f) => f.properties.nombre), sin_datos: sinDatos.map((f) => f.properties.nombre), pixel_m: acc.pixeles_m.length ? Math.max(...acc.pixeles_m) : null };
+    // Límites por efecto de borde y confianza, para el conjunto y para cada parte (finca).
+    const resumenParte = (q, k) => {
+      const inc = P.incertidumbreBorde(q.c.area_ha, q.min.area_ha, q.max.area_ha);
+      const pix = q.pixel_m ? q.c.area_ha / (q.pixel_m ** 2 / 10000) : 0;
+      const val = (a) => { const m = P.metricas(a); return { area_ha: a.area_ha, bosque_sinia_ha: a.sinia[1] || 0, hansen_post_2020_ha: m.hansen_post_2020_ha, jrc_def_deg_ha: m.tmf_deforestacion_ha + m.tmf_degradacion_ha }; };
+      return { parte: k + 1, area_dibujada_ha: P.areaHa(partesGeo[k]), pixel_m: q.pixel_m, pixeles: pix, incertidumbre_borde: inc, confianza: P.confianza(inc, pix), central: val(q.c), minimo: val(q.min), maximo: val(q.max) };
+    };
+    const partes = porParte.map(resumenParte).filter((q) => q.central.area_ha > 0);
+    const evMin = P.evaluar(accMin, estructura), evMax = P.evaluar(accMax, estructura), evC = P.evaluar(acc, estructura);
+    const incert = P.incertidumbreBorde(acc.area_ha, accMin.area_ha, accMax.area_ha);
+    // Con varias partes basta que el conjunto tenga 4 píxeles; cada parte lleva su propia confianza en la tabla.
+    const pixTotal = partes.reduce((t, q) => t + q.pixeles, 0);
+    const puntajes = [evC.puntaje, evMin.puntaje, evMax.puntaje];
+    const limite = (e, a) => ({ area_ha: a.area_ha, puntaje: e.puntaje, prioridad: e.prioridad, bosque_sinia_ha: a.sinia[1] || 0, metricas: e.metricas });
+    pg.resultado = { ...evC, acc, estructura, fragmentacion: frag, incertidumbre_borde: incert, error_borde: incert, confianza: P.confianza(incert, pixTotal),
+      limites: { minimo: limite(evMin, accMin), maximo: limite(evMax, accMax), puntaje: [Math.min(...puntajes), Math.max(...puntajes)] }, partes,
+      area_dibujada_ha: P.areaHa(pg.geo), subcuencas: subs.map((f) => f.properties.nombre), sin_datos: sinDatos.map((f) => f.properties.nombre), pixel_m: acc.pixeles_m.length ? Math.max(...acc.pixeles_m) : null, pixeles_m: [...new Set(acc.pixeles_m)] };
     $('#pg-busy').hidden = true;
   }
   // ------------------------------------------------------------ ficha del área dibujada

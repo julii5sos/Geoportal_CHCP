@@ -575,7 +575,7 @@
       <header class="fi-head">
         <img class="fi-logo" src="${window.CHCP_STATIC ? 'static' : '/static'}/img/emblema_blanco.svg" alt="Geoportal CHCP" width="64" height="64">
         <div class="fi-head-txt"><span class="fi-kicker">${t.poligono ? 'Ficha técnica de un área dibujada' : 'Ficha técnica'}</span><h1>${esc(t.nombre)}</h1>
-        <dl class="fi-meta">${t.id === 'chcp' ? '' : `<div><dt>${t.poligono ? 'Subcuencas que toca' : 'Forma parte de'}</dt><dd>${esc(t.grupo)}</dd></div>`}<div><dt>Superficie</dt><dd>${hectares(superficie(t))}</dd></div><div><dt>Datos del</dt><dd>${esc(fechaLarga(st.data.generado))}</dd></div><div><dt>Método</dt><dd>${esc(String(st.data.metodologia || '').split('-').slice(0, 2).join('-'))}</dd></div><div><dt>Proyecto</dt><dd>Clúster Copernicus Centroamérica AFOLU II</dd></div></dl>${t.poligono ? `${window.CHCP.procedencia(st.data, 'C', null, `<span>Malla de ${number(t.poligono.pixel_m, 0)} m</span><span>Error de borde ${number(t.poligono.error_borde * 100, 1)} %</span>`)}${t.poligono.error_borde > 0.10 ? '<p class="fi-aviso-pol"><b>Resultado aproximado:</b> el área es pequeña o irregular para la malla de los mapas: el error de borde es de ${number(t.poligono.error_borde * 100, 1)} %, por encima del 10 % que se acepta, así que la categoría no es concluyente.</p>' : ''}` : window.CHCP.procedencia(st.data, 'B', t)}</div>
+        <dl class="fi-meta">${t.id === 'chcp' ? '' : `<div><dt>${t.poligono ? 'Subcuencas que toca' : 'Forma parte de'}</dt><dd>${esc(t.grupo)}</dd></div>`}<div><dt>Superficie</dt><dd>${hectares(superficie(t))}</dd></div><div><dt>Datos del</dt><dd>${esc(fechaLarga(st.data.generado))}</dd></div><div><dt>Método</dt><dd>${esc(String(st.data.metodologia || '').split('-').slice(0, 2).join('-'))}</dd></div><div><dt>Proyecto</dt><dd>Clúster Copernicus Centroamérica AFOLU II</dd></div></dl>${t.poligono ? `${window.CHCP.procedencia(st.data, 'C', null, `<span>Malla de ${(t.poligono.pixeles_m || [t.poligono.pixel_m]).map((v) => number(v, 0)).join(' y ')} m</span><span>Límites por borde ±${number((t.poligono.incertidumbre_borde ?? t.poligono.error_borde) * 100, 0)} %</span><span>Confianza ${esc((NOMBRE_CONFIANZA[t.poligono.confianza] || '—').toLowerCase())}</span>`)}${bordePoligono(t)}` : window.CHCP.procedencia(st.data, 'B', t)}</div>
         <div class="fi-score" data-tone="${toneP}"><span>Preevaluación</span><b>${number(p.puntaje, 1)}<small>/ ${number(p.puntaje_maximo, 1)}</small></b><em>${esc(p.prioridad)}</em><small class="fi-visita">Visita: ${esc(p.prioridad_visita || '—')}${t.poligono ? '' : `<button type="button" class="fi-info-btn" aria-expanded="false" aria-controls="fi-visita-nota" aria-label="Por qué la visita sale alta" title="Por qué la visita sale alta">!</button>`}</small>${t.poligono ? '' : `<p class="fi-visita-nota" id="fi-visita-nota" hidden>${AVISO_VISITA}</p>`}${((r) => (r ? `<a class="fi-score-rel" href="#fi-relativa">Puesto ${r.pos} de ${r.n} en pérdida reciente</a>` : ''))(t.id === 'chcp' ? null : puesto(t, 'perdida_reciente_pct_anual'))}</div>
       </header>
       <section class="fi-resp" id="fi-respuesta" hidden></section>
@@ -1256,7 +1256,7 @@
       ? '<span><i style="background:#237A4B"></i>Bosque oficial 2021</span><span><i style="background:#D8C49C"></i>Otras tierras</span><span><i style="background:#388FC4"></i>Agua</span><span><i class="borde"></i>Límite de la cuenca</span><span><i class="sub"></i>Subcuencas</span>'
       : `<span><i style="background:#1b5e20"></i>Parche clave</span><span><i style="background:#66bb6a"></i>Importancia media</span><span><i style="background:#c5e1a5"></i>Importancia baja</span><span><i class="dash"></i>Brecha candidata</span>${st.rios ? '<span><i class="rio"></i>Ríos</span>' : ''}<span><i class="borde"></i>${t.poligono ? 'Área dibujada' : 'Límite de la subcuenca'}</span>`;
     const enLinea = t.poligono ? null : `${location.origin}${location.pathname}?id=${encodeURIComponent(t.id)}`;
-    const aviso = t.poligono?.error_borde > 0.10 ? `<p class="fi-rp-aviso"><b>Resultado aproximado:</b> el área es pequeña o irregular para la malla de los mapas: el error de borde es de ${number(t.poligono.error_borde * 100, 1)} %, por encima del 10 % que se acepta.</p>` : '';
+    const aviso = t.poligono && t.poligono.confianza !== 'normal' ? bordePoligono(t, true) : '';
     caja.innerHTML = `
       <section class="fi-rp">
         <header class="fi-rp-banda">${marca(1)}
@@ -1522,6 +1522,26 @@
   const CLASES_ERI = [[0.25, 'Muy baja', '#B42318', 'Condición ecológica muy limitada; requiere revisión detallada.'], [0.40, 'Baja', '#F79009', 'Persisten limitaciones importantes en uno o varios componentes.'],
     [0.60, 'Media', '#F2C94C', 'Condición intermedia; conviene revisar los componentes más débiles.'], [0.75, 'Alta', '#76B72A', 'La mayoría de los componentes conserva una condición favorable.'],
     [1.01, 'Muy alta', '#00544D', 'Condición ecológica comparativamente favorable dentro del modelo.']];
+  // Límites por efecto de borde de un área dibujada: aviso de confianza, límites del conjunto y,
+  // si tiene varias partes (p. ej. fincas), una tabla por parte. `corto`: versión de la hoja PDF.
+  const NOMBRE_CONFIANZA = { normal: 'Normal', orientativo: 'Orientativo', solo_rango: 'Solo rango' };
+  function bordePoligono(t, corto = false) {
+    const q = t.poligono;
+    if (!q) return '';
+    const clase = corto ? 'fi-rp-aviso' : 'fi-aviso-pol';
+    const inc = q.incertidumbre_borde ?? q.error_borde ?? 0;
+    const aviso = q.confianza === 'solo_rango'
+      ? `<p class="${clase}"><b>Solo rango:</b> el área es pequeña para la malla de los mapas (${(q.pixeles_m || [q.pixel_m]).map((v) => number(v, 0)).join(' y ')} m). Las cifras sirven para decidir si conviene visitarla, no para medir: use los límites, no el valor central.</p>`
+      : q.confianza === 'orientativo' ? `<p class="${clase}"><b>Resultado orientativo:</b> el borde del área deja un margen de ±${number(inc * 100, 0)} % en las superficies; la categoría puede cambiar dentro de los límites.</p>` : '';
+    const L = q.limites;
+    if (!L) return aviso;
+    const rg = (c, a, b) => `${hectares(c, 2)} (entre ${number(Math.min(a, b), 2)} y ${number(Math.max(a, b), 2)} ha)`;
+    const cat = [...new Set([L.minimo.prioridad, L.prioridad_central, L.maximo.prioridad])];
+    const lim = `<p class="fi-note"><b>Límites por efecto de borde.</b> Superficie analizada ${rg(q.area_malla_ha, L.minimo.area_ha, L.maximo.area_ha)}; bosque SINIA 2021 ${rg(L.bosque_central_ha, L.minimo.bosque_sinia_ha, L.maximo.bosque_sinia_ha)}; puntaje ${number(L.puntaje_central, 1)} (entre ${number(L.puntaje[0], 1)} y ${number(L.puntaje[1], 1)})${cat.length > 1 ? `, categoría entre ${esc(cat.join(', '))}` : ''}. Cada píxel cuenta por la fracción que cae dentro del área; el mínimo usa solo los píxeles enteros y el máximo todos los que la tocan. No es un intervalo de confianza estadístico.</p>`;
+    if (corto || (q.partes || []).length < 2) return aviso + lim;
+    const filas = q.partes.map((x) => `<tr><td>${x.parte}</td><td>${rg(x.central.area_ha, x.minimo.area_ha, x.maximo.area_ha)}</td><td>${rg(x.central.bosque_sinia_ha, x.minimo.bosque_sinia_ha, x.maximo.bosque_sinia_ha)}</td><td>${hectares(x.central.hansen_post_2020_ha, 2)}</td><td>${hectares(x.central.jrc_def_deg_ha, 2)}</td><td>${number(x.pixel_m, 0)} m</td><td>${NOMBRE_CONFIANZA[x.confianza] || '—'}</td></tr>`).join('');
+    return `${aviso}${lim}<table class="fi-table"><thead><tr><th>Parte</th><th>Superficie</th><th>Bosque SINIA 2021</th><th>Pérdida Hansen 2021–2025</th><th>JRC deforestado + degradado</th><th>Píxel</th><th>Confianza</th></tr></thead><tbody>${filas}</tbody></table>`;
+  }
   function territorioPoligono(p) {
     const R = p.resultado, a = R.acc, m = R.metricas, f = R.fragmentacion, e = R.estructura || {}, v = R.visita;
     const area = m.area_ha || 0;
@@ -1546,7 +1566,10 @@
       // Superficie que se muestra: la del polígono dibujado, que es exacta. La que se mide en la malla
       // de los mapas (area_ha) difiere en el error de borde y solo se usa como denominador de los
       // porcentajes, igual que en la Plataforma. Si el polígono sale de la cuenca, se muestra la medida.
-      poligono: { feature: geo, ids, subcuencas: nombres, pixel_m: R.pixel_m, error_borde: R.error_borde, creado: p.creado, area_malla_ha: area,
+      poligono: { feature: geo, ids, subcuencas: nombres, pixel_m: R.pixel_m, pixeles_m: R.pixeles_m || [R.pixel_m], error_borde: R.error_borde, creado: p.creado, area_malla_ha: area,
+        // Límites por efecto de borde y confianza (análisis anteriores a esta versión no los traen).
+        confianza: R.confianza || (R.error_borde > 0.10 ? 'orientativo' : 'normal'), incertidumbre_borde: R.incertidumbre_borde ?? R.error_borde,
+        limites: R.limites ? { ...R.limites, bosque_central_ha: n(a.sinia, 1), puntaje_central: R.puntaje, prioridad_central: R.prioridad } : null, partes: R.partes || [],
         superficie_ha: R.area_dibujada_ha && Math.abs(area - R.area_dibujada_ha) <= Math.max(0.02, R.error_borde || 0) * R.area_dibujada_ha ? R.area_dibujada_ha : area },
       preevaluacion: { puntaje: R.puntaje, puntaje_maximo: 6.5, prioridad: R.prioridad, prioridad_visita: v.prioridad_visita, puntaje_visita: v.puntaje_integrado,
         senales: R.senales, aportes: R.aportes, fuentes_deterioro: R.consistencia.fuentes_deterioro, consistencia: R.consistencia.nivel },

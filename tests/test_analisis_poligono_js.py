@@ -165,3 +165,76 @@ class FragmentacionYMascaraTests(unittest.TestCase):
         self.assertAlmostEqual(EL.metricas(sin)["hansen_post_2020_ha"], 2.0)
         js = self.node(f"const acc = P.nuevoAcumulador(); acc.hansen = {{0: 40, 23: 2}}; acc.area_ha = 50; console.log(JSON.stringify(P.metricas(acc)));")
         self.assertAlmostEqual(js["hansen_post_2020_ha"], 2.0)
+
+
+@unittest.skipUnless(NODE, "node no disponible")
+class FraccionDeBordeTests(unittest.TestCase):
+    """Cada píxel cuenta por la fracción dentro del polígono, con límites por efecto de borde."""
+
+    def node(self, codigo):
+        salida = subprocess.run([NODE, "-"], input=f"const P = require({MODULO});\n{codigo}", capture_output=True, text=True, check=True)
+        return json.loads(salida.stdout)
+
+    def test_fraccion_de_un_cuadrado_desplazado_medio_pixel(self):
+        r = self.node(
+            "const g = {type:'Polygon', coordinates:[[[0.5,0.5],[2.5,0.5],[2.5,2.5],[0.5,2.5],[0.5,0.5]]]};"
+            "const f = P.fraccionPixeles(g, (x, y) => [x, y], 4, 4); const L = P.mascarasLimite(f);"
+            "console.log(JSON.stringify({v: [f.x0, f.y0, f.w, f.h], c: Array.from(f.cuenta), min: Array.from(L.min), max: Array.from(L.max), total: f.total}));")
+        self.assertEqual(r["v"], [0, 0, 3, 3])
+        self.assertEqual(r["c"], [16, 32, 16, 32, 64, 32, 16, 32, 16])
+        self.assertEqual(sum(r["c"]) / r["total"], 4)  # área exacta: 2 × 2 píxeles
+        self.assertEqual(sum(r["min"]), 1)
+        self.assertEqual(sum(r["max"]), 9)
+
+    def test_area_de_un_triangulo_cercana_a_la_exacta(self):
+        r = self.node(
+            "const g = {type:'Polygon', coordinates:[[[0.2,0.3],[7.7,0.9],[3.1,6.4],[0.2,0.3]]]};"
+            "const f = P.fraccionPixeles(g, (x, y) => [x, y], 10, 10);"
+            "console.log(JSON.stringify(Array.from(f.cuenta).reduce((a, b) => a + b, 0) / f.total));")
+        exacta = abs((7.7 - 0.2) * (6.4 - 0.3) - (3.1 - 0.2) * (0.9 - 0.3)) / 2
+        self.assertAlmostEqual(r, exacta, delta=0.05 * exacta)
+
+    def test_acumular_con_fracciones_y_ventana(self):
+        r = self.node(
+            "const codec = {jrc_2025:{tipo:'categorias'}, hansen:{tipo:'categorias'}, esri_cambio:{tipo:'categorias'}, sinia_2021:{tipo:'categorias'},"
+            " coincidencia:{tipo:'categorias'}, riparia:{tipo:'categorias'}, eri:{tipo:'continuo',minimo:0,paso:0.004}};"
+            "const capas = {aux: new Uint8Array(16), sinia_2021: new Uint8Array(16).fill(2), eri: new Uint8Array(16).fill(125)}; capas.sinia_2021[5] = 1; capas.eri[5] = 250;"
+            "const g = {type:'Polygon', coordinates:[[[0.5,0.5],[2.5,0.5],[2.5,2.5],[0.5,2.5],[0.5,0.5]]]};"
+            "const f = P.fraccionPixeles(g, (x, y) => [x, y], 4, 4); const L = P.mascarasLimite(f);"
+            "const c = P.acumular(P.nuevoAcumulador(), capas, f.cuenta, null, 1, codec, {escala: f.total, ventana: f});"
+            "const mn = P.acumular(P.nuevoAcumulador(), capas, L.min, null, 1, codec, {ventana: f});"
+            "const mx = P.acumular(P.nuevoAcumulador(), capas, L.max, null, 1, codec, {ventana: f});"
+            "console.log(JSON.stringify({c: c.area_ha, bc: c.sinia[1], eri: c.eri_suma / c.eri_n, mn: mn.area_ha, mx: mx.area_ha,"
+            " inc: P.incertidumbreBorde(c.area_ha, mn.area_ha, mx.area_ha)}));")
+        self.assertAlmostEqual(r["c"], 4.0)
+        self.assertAlmostEqual(r["bc"], 1.0)        # el píxel central (5) está entero dentro
+        self.assertAlmostEqual(r["eri"], 0.625)     # (1 × 1.0 + 3 × 0.5) / 4
+        self.assertEqual((r["mn"], r["mx"]), (1.0, 9.0))
+        self.assertAlmostEqual(r["inc"], 1.0)
+
+    def test_confianza(self):
+        r = self.node("console.log(JSON.stringify([P.confianza(0.05, 100), P.confianza(0.2, 100), P.confianza(0.5, 100), P.confianza(0.05, 3)]))")
+        self.assertEqual(r, ["normal", "orientativo", "solo_rango", "solo_rango"])
+
+    def test_python_pondera_igual_que_el_navegador(self):
+        import numpy as np
+        from chcp.gee.mapas_ficha import CODIFICACION_VALORES as codec
+        from chcp.nucleo import estimacion_local as EL
+
+        rnd = np.random.default_rng(5)
+        n = 300
+        capas = {"aux": rnd.choice([0, 1, 3, 7, 15, 255], n).astype("uint8"),
+                 "jrc_2025": rnd.choice([1, 2, 3, 4, 255], n).astype("uint8"),
+                 "hansen": rnd.choice([21, 23, 255], n).astype("uint8"),
+                 "esri_cambio": rnd.choice([1, 2, 3, 255], n).astype("uint8"),
+                 "eri": rnd.integers(0, 256, n).astype("uint8"),
+                 "gedi": rnd.integers(0, 256, n).astype("uint8")}
+        masc = rnd.integers(0, 65, n).astype("uint8")
+        py = EL.metricas(EL.acumular(EL.nuevo_acumulador(), capas, masc, None, 0.09, codec, escala=64))
+        js = self.node(f"const codec = {json.dumps(codec)};"
+                       f"const capas = {json.dumps({k: v.tolist() for k, v in capas.items()})};"
+                       "for (const k in capas) capas[k] = Uint8Array.from(capas[k]);"
+                       f"const acc = P.acumular(P.nuevoAcumulador(), capas, Uint8Array.from({json.dumps(masc.tolist())}), null, 0.09, codec, {{escala: 64}});"
+                       "console.log(JSON.stringify(P.metricas(acc)));")
+        for k, v in py.items():
+            self.assertAlmostEqual(js[k], v, places=6, msg=k)
