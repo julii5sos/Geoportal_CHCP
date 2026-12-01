@@ -6,9 +6,9 @@
  "procesamiento": {
   "tipo": "B",
   "descripcion": "Precalculado con Earth Engine (proceso reproducible)",
-  "fecha_procesamiento": "2026-11-24T13:36:38+00:00",
-  "version_codigo": "40f304b161de",
-  "workflow_run": "45394829280",
+  "fecha_procesamiento": "2026-12-01T16:41:14+00:00",
+  "version_codigo": "b54146c8cb3f",
+  "workflow_run": "46694087927",
   "repositorio": "julii5sos/Geoportal_CHCP",
   "metodologia": "MT-2026.7-DIAGNOSTICO-INTEGRADO",
   "version_datos": 4,
@@ -1271,18 +1271,18 @@
    "mapas": {
     "limites": [
      [
-      9.176549,
+      9.176499,
       -79.628432
      ],
      [
       9.395598,
-      -79.493284
+      -79.493443
      ]
     ],
-    "tamano_pixel_m": 27.1,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     548,
-     900
+     1483,
+     2439
     ],
     "capas": [
      "sinia_2021",
@@ -1300,17 +1300,18 @@
      "hansen",
      "esri_cambio",
      "ndvi_cambio",
-     "eri",
      "coincidencia",
      "riparia",
      "gedi",
      "aux",
      "esri_2024",
-     "sinia_2021_detalle"
+     "sinia_2021_detalle",
+     "eri"
     ],
     "errores": {},
     "rios": 43,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_tamano_pixel_m": 27.1
    },
    "sitios": [
     {
@@ -1959,7 +1960,7 @@
    "mapas": {
     "limites": [
      [
-      8.95872,
+      8.95886,
       -80.106827
      ],
      [
@@ -1967,10 +1968,10 @@
       -79.596373
      ]
     ],
-    "tamano_pixel_m": 62.3,
+    "tamano_pixel_m": 15.6,
     "dimensiones": [
-     900,
-     717
+     3600,
+     2867
     ],
     "capas": [
      "sinia_2021",
@@ -1988,17 +1989,18 @@
      "hansen",
      "esri_cambio",
      "ndvi_cambio",
-     "eri",
      "coincidencia",
      "riparia",
      "gedi",
      "aux",
      "esri_2024",
-     "sinia_2021_detalle"
+     "sinia_2021_detalle",
+     "eri"
     ],
     "errores": {},
     "rios": 111,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_tamano_pixel_m": 62.3
    },
    "sitios": [
     {
@@ -2637,18 +2639,18 @@
    "mapas": {
     "limites": [
      [
-      8.938581,
+      8.938512,
       -79.669581
      ],
      [
       9.117636,
-      -79.558383
+      -79.558521
      ]
     ],
-    "tamano_pixel_m": 22.1,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     552,
-     900
+     1221,
+     1994
     ],
     "capas": [
      "sinia_2021",
@@ -2666,17 +2668,18 @@
      "hansen",
      "esri_cambio",
      "ndvi_cambio",
-     "eri",
      "coincidencia",
      "riparia",
      "gedi",
      "aux",
      "esri_2024",
-     "sinia_2021_detalle"
+     "sinia_2021_detalle",
+     "eri"
     ],
     "errores": {},
     "rios": 30,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_tamano_pixel_m": 22.1
    },
    "sitios": [
     {
@@ -7191,18 +7194,18 @@
    "mapas": {
     "limites": [
      [
-      8.903555,
+      8.903512,
       -79.99288
      ],
      [
       8.996757,
-      -79.942769
+      -79.942773
      ]
     ],
-    "tamano_pixel_m": 11.5,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     478,
-     900
+     551,
+     1038
     ],
     "capas": [
      "sinia_2021",
@@ -7220,17 +7223,18 @@
      "hansen",
      "esri_cambio",
      "ndvi_cambio",
-     "eri",
      "coincidencia",
      "riparia",
      "gedi",
      "aux",
      "esri_2024",
-     "sinia_2021_detalle"
+     "sinia_2021_detalle",
+     "eri"
     ],
     "errores": {},
     "rios": 1,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_tamano_pixel_m": 11.5
    },
    "sitios": [
     {
@@ -9211,18 +9215,18 @@
    "mapas": {
     "limites": [
      [
-      9.287463,
+      9.287488,
       -79.794646
      ],
      [
       9.368336,
-      -79.696559
+      -79.69651
      ]
     ],
-    "tamano_pixel_m": 12.0,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     900,
-     752
+     1078,
+     900
     ],
     "capas": [
      "sinia_2021",
@@ -9240,17 +9244,18 @@
      "hansen",
      "esri_cambio",
      "ndvi_cambio",
-     "eri",
      "coincidencia",
      "riparia",
      "gedi",
      "aux",
      "esri_2024",
-     "sinia_2021_detalle"
+     "sinia_2021_detalle",
+     "eri"
     ],
     "errores": {},
     "rios": 8,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_tamano_pixel_m": 12.0
    },
    "sitios": [
     {
@@ -9890,18 +9895,18 @@
    "mapas": {
     "limites": [
      [
-      9.211178,
+      9.211283,
       -79.767298
      ],
      [
       9.316207,
-      -79.656062
+      -79.655982
      ]
     ],
-    "tamano_pixel_m": 13.6,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     900,
-     861
+     1223,
+     1168
     ],
     "capas": [
      "sinia_2021",
@@ -9919,17 +9924,18 @@
      "hansen",
      "esri_cambio",
      "ndvi_cambio",
-     "eri",
      "coincidencia",
      "riparia",
      "gedi",
      "aux",
      "esri_2024",
-     "sinia_2021_detalle"
+     "sinia_2021_detalle",
+     "eri"
     ],
     "errores": {},
     "rios": 17,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_tamano_pixel_m": 13.6
    },
    "sitios": [
     {
@@ -10564,18 +10570,18 @@
    "mapas": {
     "limites": [
      [
-      9.018268,
+      9.018327,
       -79.766947
      ],
      [
       9.103757,
-      -79.70805
+      -79.708092
      ]
     ],
-    "tamano_pixel_m": 10.6,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     613,
-     901
+     647,
+     951
     ],
     "capas": [
      "sinia_2021",
@@ -11845,18 +11851,18 @@
    "mapas": {
     "limites": [
      [
-      9.342295,
+      9.34221,
       -79.592077
      ],
      [
       9.504626,
-      -79.467566
+      -79.467507
      ]
     ],
-    "tamano_pixel_m": 20.1,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     681,
-     900
+     1368,
+     1808
     ],
     "capas": [
      "sinia_2021",
@@ -11874,17 +11880,18 @@
      "hansen",
      "esri_cambio",
      "ndvi_cambio",
-     "eri",
      "coincidencia",
      "riparia",
      "gedi",
      "aux",
      "esri_2024",
-     "sinia_2021_detalle"
+     "sinia_2021_detalle",
+     "eri"
     ],
     "errores": {},
     "rios": 38,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_tamano_pixel_m": 20.1
    },
    "sitios": [
     {
@@ -14373,18 +14380,18 @@
    "mapas": {
     "limites": [
      [
-      8.925991,
+      8.926032,
       -79.926253
      ],
      [
       9.040297,
-      -79.79719
+      -79.797108
      ]
     ],
-    "tamano_pixel_m": 15.8,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     900,
-     807
+     1420,
+     1272
     ],
     "capas": [
      "sinia_2021",
@@ -14412,7 +14419,8 @@
     ],
     "errores": {},
     "rios": 13,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_tamano_pixel_m": 15.8
    },
    "sitios": [
     {
@@ -15051,18 +15059,18 @@
    "mapas": {
     "limites": [
      [
-      9.213525,
+      9.213843,
       -79.556332
      ],
      [
       9.456028,
-      -79.234378
+      -79.234334
      ]
     ],
-    "tamano_pixel_m": 39.3,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     900,
-     687
+     3537,
+     2696
     ],
     "capas": [
      "sinia_2021",
@@ -15080,17 +15088,18 @@
      "hansen",
      "esri_cambio",
      "ndvi_cambio",
-     "eri",
      "coincidencia",
      "riparia",
      "gedi",
      "aux",
      "esri_2024",
-     "sinia_2021_detalle"
+     "sinia_2021_detalle",
+     "eri"
     ],
     "errores": {},
     "rios": 146,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_tamano_pixel_m": 39.3
    },
    "sitios": [
     {
@@ -15638,18 +15647,18 @@
    "mapas": {
     "limites": [
      [
-      9.26452,
+      9.264432,
       -79.521191
      ],
      [
       9.400526,
-      -79.42425
+      -79.424328
      ]
     ],
-    "tamano_pixel_m": 16.8,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     633,
-     900
+     1064,
+     1515
     ],
     "capas": [
      "sinia_2021",
@@ -15667,17 +15676,18 @@
      "hansen",
      "esri_cambio",
      "ndvi_cambio",
-     "eri",
      "coincidencia",
      "riparia",
      "gedi",
      "aux",
      "esri_2024",
-     "sinia_2021_detalle"
+     "sinia_2021_detalle",
+     "eri"
     ],
     "errores": {},
     "rios": 6,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_tamano_pixel_m": 16.8
    },
    "sitios": [
     {
@@ -16317,18 +16327,18 @@
    "mapas": {
     "limites": [
      [
-      9.074037,
+      9.073959,
       -79.659232
      ],
      [
       9.184362,
-      -79.547741
+      -79.547686
      ]
     ],
-    "tamano_pixel_m": 13.6,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     898,
-     900
+     1226,
+     1229
     ],
     "capas": [
      "sinia_2021",
@@ -17003,18 +17013,18 @@
    "mapas": {
     "limites": [
      [
-      9.100125,
+      9.100154,
       -79.636629
      ],
      [
       9.209838,
-      -79.496747
+      -79.496685
      ]
     ],
-    "tamano_pixel_m": 17.1,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     900,
-     715
+     1538,
+     1221
     ],
     "capas": [
      "sinia_2021",
@@ -17032,17 +17042,18 @@
      "hansen",
      "esri_cambio",
      "ndvi_cambio",
-     "eri",
      "coincidencia",
      "riparia",
      "gedi",
      "aux",
      "esri_2024",
-     "sinia_2021_detalle"
+     "sinia_2021_detalle",
+     "eri"
     ],
     "errores": {},
     "rios": 4,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_tamano_pixel_m": 17.1
    },
    "sitios": [
     {
@@ -17670,18 +17681,18 @@
    "mapas": {
     "limites": [
      [
-      8.917464,
+      8.917401,
       -80.124449
      ],
      [
       9.022235,
-      -80.054209
+      -80.054241
      ]
     ],
-    "tamano_pixel_m": 13.0,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     596,
-     900
+     772,
+     1167
     ],
     "capas": [
      "sinia_2021",
@@ -17709,7 +17720,8 @@
     ],
     "errores": {},
     "rios": 12,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_tamano_pixel_m": 13.0
    },
    "sitios": [
     {
@@ -18348,13 +18360,13 @@
      ],
      [
       9.002449,
-      -80.000064
+      -80.000366
      ]
     ],
-    "tamano_pixel_m": 44.3,
+    "tamano_pixel_m": 11.1,
     "dimensiones": [
-     299,
-     900
+     1193,
+     3600
     ],
     "capas": [
      "sinia_2021",
@@ -18372,17 +18384,18 @@
      "hansen",
      "esri_cambio",
      "ndvi_cambio",
-     "eri",
      "coincidencia",
      "riparia",
      "gedi",
      "aux",
      "esri_2024",
-     "sinia_2021_detalle"
+     "sinia_2021_detalle",
+     "eri"
     ],
     "errores": {},
     "rios": 45,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_tamano_pixel_m": 44.3
    },
    "sitios": [
     {
@@ -19509,18 +19522,18 @@
    "mapas": {
     "limites": [
      [
-      9.131289,
+      9.131247,
       -79.782383
      ],
      [
       9.22,
-      -79.700609
+      -79.700578
      ]
     ],
-    "tamano_pixel_m": 11.0,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     819,
-     900
+     899,
+     988
     ],
     "capas": [
      "sinia_2021",
@@ -20172,18 +20185,18 @@
    "mapas": {
     "limites": [
      [
-      9.133586,
+      9.133522,
       -79.809342
      ],
      [
       9.22003,
-      -79.72119
+      -79.721258
      ]
     ],
-    "tamano_pixel_m": 10.8,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     901,
-     895
+     968,
+     963
     ],
     "capas": [
      "sinia_2021",
@@ -20848,18 +20861,18 @@
    "mapas": {
     "limites": [
      [
-      9.19586,
+      9.195852,
       -79.699068
      ],
      [
       9.379558,
-      -79.592349
+      -79.592478
      ]
     ],
-    "tamano_pixel_m": 22.7,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     516,
-     900
+     1171,
+     2045
     ],
     "capas": [
      "sinia_2021",
@@ -20877,17 +20890,18 @@
      "hansen",
      "esri_cambio",
      "ndvi_cambio",
-     "eri",
      "coincidencia",
      "riparia",
      "gedi",
      "aux",
      "esri_2024",
-     "sinia_2021_detalle"
+     "sinia_2021_detalle",
+     "eri"
     ],
     "errores": {},
     "rios": 4,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_tamano_pixel_m": 22.7
    },
    "sitios": [
     {
@@ -21526,18 +21540,18 @@
    "mapas": {
     "limites": [
      [
-      9.271574,
+      9.271658,
       -79.778275
      ],
      [
       9.466413,
-      -79.566445
+      -79.566411
      ]
     ],
-    "tamano_pixel_m": 25.9,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     900,
-     839
+     2327,
+     2168
     ],
     "capas": [
      "sinia_2021",
@@ -21555,17 +21569,18 @@
      "hansen",
      "esri_cambio",
      "ndvi_cambio",
-     "eri",
      "coincidencia",
      "riparia",
      "gedi",
      "aux",
      "esri_2024",
-     "sinia_2021_detalle"
+     "sinia_2021_detalle",
+     "eri"
     ],
     "errores": {},
     "rios": 62,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_tamano_pixel_m": 25.9
    },
    "sitios": [
     {
@@ -22880,18 +22895,18 @@
    "mapas": {
     "limites": [
      [
-      9.15278,
+      9.152761,
       -79.55873
      ],
      [
       9.205402,
-      -79.455445
+      -79.45554
      ]
     ],
-    "tamano_pixel_m": 12.6,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     901,
-     465
+     1134,
+     586
     ],
     "capas": [
      "sinia_2021",
@@ -23542,18 +23557,18 @@
    "mapas": {
     "limites": [
      [
-      9.168085,
+      9.168147,
       -79.541634
      ],
      [
       9.259326,
-      -79.384966
+      -79.384922
      ]
     ],
-    "tamano_pixel_m": 19.1,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     900,
-     531
+     1722,
+     1015
     ],
     "capas": [
      "sinia_2021",
@@ -24882,18 +24897,18 @@
    "mapas": {
     "limites": [
      [
-      8.927256,
+      8.927254,
       -79.958388
      ],
      [
       9.082842,
-      -79.874723
+      -79.874712
      ]
     ],
-    "tamano_pixel_m": 19.2,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     478,
-     900
+     920,
+     1732
     ],
     "capas": [
      "sinia_2021",
@@ -25526,18 +25541,18 @@
    "mapas": {
     "limites": [
      [
-      8.998402,
+      8.99832,
       -79.730663
      ],
      [
       9.101806,
-      -79.672842
+      -79.67281
      ]
     ],
-    "tamano_pixel_m": 12.8,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     497,
-     900
+     636,
+     1152
     ],
     "capas": [
      "sinia_2021",
@@ -27553,18 +27568,18 @@
    "mapas": {
     "limites": [
      [
-      8.985069,
+      8.984983,
       -79.799526
      ],
      [
       9.082271,
-      -79.709195
+      -79.709202
      ]
     ],
-    "tamano_pixel_m": 12.0,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     826,
-     900
+     993,
+     1083
     ],
     "capas": [
      "sinia_2021",
@@ -30119,18 +30134,18 @@
    "mapas": {
     "limites": [
      [
-      9.323032,
+      9.323009,
       -79.556916
      ],
      [
       9.502403,
-      -79.392471
+      -79.392466
      ]
     ],
-    "tamano_pixel_m": 22.2,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     814,
-     900
+     1806,
+     1997
     ],
     "capas": [
      "sinia_2021",
@@ -31446,18 +31461,18 @@
    "mapas": {
     "limites": [
      [
-      9.238542,
+      9.238537,
       -79.403889
      ],
      [
       9.370859,
-      -79.246353
+      -79.246317
      ]
     ],
-    "tamano_pixel_m": 19.2,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     900,
-     766
+     1731,
+     1473
     ],
     "capas": [
      "sinia_2021",
@@ -32796,18 +32811,18 @@
    "mapas": {
     "limites": [
      [
-      8.915044,
+      8.91499,
       -79.952927
      ],
      [
       9.061864,
-      -79.871502
+      -79.871619
      ]
     ],
-    "tamano_pixel_m": 18.2,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     493,
-     900
+     894,
+     1635
     ],
     "capas": [
      "sinia_2021",
@@ -33472,18 +33487,18 @@
    "mapas": {
     "limites": [
      [
-      8.682086,
+      8.682358,
       -80.057188
      ],
      [
       9.008483,
-      -79.935837
+      -79.936112
      ]
     ],
-    "tamano_pixel_m": 40.3,
+    "tamano_pixel_m": 10.1,
     "dimensiones": [
-     331,
-     901
+     1321,
+     3601
     ],
     "capas": [
      "sinia_2021",
@@ -34153,18 +34168,18 @@
    "mapas": {
     "limites": [
      [
-      9.167725,
+      9.167658,
       -79.630979
      ],
      [
       9.395381,
-      -79.495905
+      -79.4959
      ]
     ],
-    "tamano_pixel_m": 28.2,
+    "tamano_pixel_m": 10.0,
     "dimensiones": [
-     527,
-     900
+     1484,
+     2535
     ],
     "capas": [
      "sinia_2021",
@@ -34852,10 +34867,10 @@
       -79.594585
      ]
     ],
-    "tamano_pixel_m": 64.4,
+    "tamano_pixel_m": 16.1,
     "dimensiones": [
-     900,
-     708
+     3600,
+     2832
     ],
     "capas": [
      "sinia_2021",
@@ -35529,5 +35544,5 @@
   }
  },
  "errores": {},
- "generado": "2026-11-24T13:37:05"
+ "generado": "2026-12-01T18:00:11"
 }
