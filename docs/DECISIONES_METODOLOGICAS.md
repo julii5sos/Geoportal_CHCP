@@ -94,7 +94,7 @@ decisión explícita del equipo.
   - El límite dibujado **no** cuenta como borde: la densidad de borde y el bosque interior (50, 100 y 200 m, como en `metricas_paisaje.py`) se miden contra el no bosque real, también fuera del polígono. Así un trazo arbitrario no crea bordes artificiales.
   - Por eso las cifras no son idénticas a las de la ficha de una subcuenca, donde el límite recorta los parches. La distancia entre parches y la cohesión no se calculan para polígonos porque dependen de ese recorte.
 - **Limitaciones:**
-  - El píxel es de 10 a 30 m según la subcuenca. En polígonos menores de ~20 píxeles las superficies son aproximadas.
+  - El píxel es de 10 m en casi todas las subcuencas (16 m en las dos más grandes desde la malla fina de 2026-12-01; antes, hasta 64 m). En polígonos pequeños para la malla las superficies son aproximadas: ver «Polígonos pequeños: fracción de píxel y límites por efecto de borde».
   - Los resultados corresponden a la fecha del último precálculo.
   - La versión con Earth Engine sigue siendo la referencia para áreas fuera de la CHCP o para parámetros distintos.
 
@@ -222,3 +222,19 @@ Detalle y estado en `docs/auditoria/E_COHERENCIA_ECOLOGICA.md` (tabla de limitac
   - Cada gráfica tiene tooltip, leyenda y tabla equivalente.
 - **Polígonos:** las series se calculan en el navegador contando los píxeles de los mapas por año dentro del polígono ∩ subcuenca (superficie aproximada, como el resto de la estimación local).
 - **Sin series todavía:** cada tema muestra las cifras del período del índice y un aviso de que las series se generan con el flujo «Series anuales».
+
+## Polígonos pequeños: fracción de píxel y límites por efecto de borde (2026-12-01)
+
+Reemplaza la regla D4 de la auditoría (`docs/auditoria/D_PARIDAD_PROCESAMIENTO.md`), que rechazaba el análisis cuando el error de borde estimado, perímetro × píxel / (2 × área), pasaba del 25 %. Con píxeles de 40 a 64 m en las subcuencas grandes, esa regla dejaba sin respuesta fincas de menos de unas 10 ha y conjuntos de fincas pequeñas.
+
+- **Fracción de píxel.** Cada píxel cuenta por la fracción que cae dentro del polígono, medida con 8 × 8 submuestras por píxel (regla par-impar, centro de cada submuestra). Antes contaba entero si su centro caía dentro y nada si caía fuera. Es la ponderación por área de la estadística zonal estándar: `reduceRegion` de Earth Engine pondera por defecto por la fracción del píxel dentro de la región, y exactextract (R, QGIS) hace lo mismo. Las medias (GEDI, ERI, NDVI) se ponderan igual. Elimina el sesgo sistemático del borde; no puede saber en qué parte del píxel está cada clase.
+- **Límites por efecto de borde.** Para cada indicador se dan tres valores: el central (fracciones), el mínimo (solo píxeles enteros dentro) y el máximo (todos los píxeles que tocan el polígono). El puntaje y la categoría se calculan con los tres. Son **cotas**, no un intervalo de confianza estadístico, y no incluyen el error de clasificación de cada mapa, que se informa aparte (sección «Exactitud»).
+- **Incertidumbre de borde:** (máximo − mínimo) / (2 × central) de la superficie analizada.
+- **Confianza (decisión metodológica propia; ninguna norma fija estos umbrales):**
+  - hasta 10 %: **normal**;
+  - más de 10 % y hasta 40 %: **orientativo**, con los límites visibles;
+  - más de 40 %, o menos de 4 píxeles de superficie: **solo rango**, con el aviso de que sirve para decidir la visita y no para medir. Se apoya en la idea de unidad mínima cartografiable: un objeto de pocos píxeles se puede detectar, no medir.
+- **Píxel de cada parte.** Cada parte de un polígono se mide en la malla de la subcuenca donde está, no con el píxel más grueso de las subcuencas que toca el conjunto.
+- **Varias partes (p. ej. fincas).** Se informa el total y una tabla por parte con superficie, bosque SINIA 2021 (con límites), pérdida Hansen 2021–2025, JRC deforestado + degradado, píxel y confianza. Las partes no deben solaparse: una zona común se contaría dos veces.
+- **Ya no se rechaza ningún polígono** dentro de la CHCP. La paridad con Python (`chcp/nucleo/estimacion_local.py`, con pesos) se comprueba en `tests/test_analisis_poligono_js.py`.
+

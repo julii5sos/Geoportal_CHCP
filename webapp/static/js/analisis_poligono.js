@@ -108,33 +108,93 @@
   }
 
   /** Acumula superficies dentro de la máscara del polígono para una subcuenca.
-      capas: {clave: Uint8Array (un byte por píxel)}; mascara: Uint8Array (1 = dentro);
-      corredor: Uint8Array (0 fuera, 1 corredor, 2 mesoamericano) o null. */
-  function acumular(acc, capas, mascara, corredor, haPixel, codec) {
+      capas: {clave: Uint8Array (un byte por píxel)}; corredor: Uint8Array (0 fuera, 1 corredor,
+      2 mesoamericano) o null. La máscara es el peso de cada píxel: 0/1 o, con `escala`, la
+      fracción del píxel dentro del polígono (valor / escala). Con `ventana` {x0, y0, w, h, W}
+      la máscara cubre solo esa ventana de la malla de ancho W (así no se reserva la malla
+      entera para un polígono pequeño). Las medias (GEDI, ERI, NDVI) se ponderan igual. */
+  function acumular(acc, capas, mascara, corredor, haPixel, codec, opciones = {}) {
     const aux = capas.aux;
-    const n = mascara.length;
-    const sumar = (obj, k, v) => { obj[k] = (obj[k] || 0) + v; };
+    const escala = opciones.escala || 1, v = opciones.ventana;
+    const sumar = (obj, k, x) => { obj[k] = (obj[k] || 0) + x; };
     const cont = (clave, q) => (codec[clave].tipo === 'continuo' ? codec[clave].minimo + q * codec[clave].paso : q);
-    for (let i = 0; i < n; i += 1) {
-      if (!mascara[i] || !aux || aux[i] === 255) continue;
-      acc.area_ha += haPixel;
+    const ww = v ? v.w : mascara.length, hh = v ? v.h : 1;
+    for (let yy = 0; yy < hh; yy += 1) for (let xx = 0; xx < ww; xx += 1) {
+      const k = yy * ww + xx;
+      if (!mascara[k] || !aux) continue;
+      const i = v ? (v.y0 + yy) * v.W + v.x0 + xx : k;
+      if (aux[i] === 255) continue;
+      const w = mascara[k] / escala, ha = haPixel * w;
+      acc.area_ha += ha;
       const b = aux[i];
-      if (b & 1) acc.linea_base_ha += haPixel;
-      if (b & 2) acc.ndvi_valido_ha += haPixel;
-      if (b & 4) acc.ndvi_descenso_ha += haPixel;
-      if ((b & 8) && capas.gedi && capas.gedi[i] !== 255) { acc.gedi_valido_ha += haPixel; acc.gedi_suma += cont('gedi', capas.gedi[i]); acc.gedi_n += 1; }
+      if (b & 1) acc.linea_base_ha += ha;
+      if (b & 2) acc.ndvi_valido_ha += ha;
+      if (b & 4) acc.ndvi_descenso_ha += ha;
+      if ((b & 8) && capas.gedi && capas.gedi[i] !== 255) { acc.gedi_valido_ha += ha; acc.gedi_suma += cont('gedi', capas.gedi[i]) * w; acc.gedi_n += w; }
       for (const [clave, destino] of [['jrc_2025', 'jrc'], ['hansen', 'hansen'], ['esri_cambio', 'esri'], ['sinia_2021', 'sinia'], ['coincidencia', 'coincidencia'], ['riparia', 'riparia']]) {
         const c = capas[clave];
-        if (c && c[i] !== 255) sumar(acc[destino], c[i], haPixel);
+        if (c && c[i] !== 255) sumar(acc[destino], c[i], ha);
       }
       for (const [clave, destino] of [['eri', 'eri'], ['ndvi_cambio', 'ndvi']]) {
         const c = capas[clave];
-        if (c && c[i] !== 255) { acc[`${destino}_suma`] += cont(clave, c[i]); acc[`${destino}_n`] += 1; }
+        if (c && c[i] !== 255) { acc[`${destino}_suma`] += cont(clave, c[i]) * w; acc[`${destino}_n`] += w; }
       }
-      if (corredor && corredor[i]) { acc.corredor_ha += haPixel; if (corredor[i] === 2) acc.meso = true; }
+      if (corredor && corredor[i]) { acc.corredor_ha += ha; if (corredor[i] === 2) acc.meso = true; }
     }
     return acc;
   }
+
+  // ------------------------------------------------------------ fracción de cada píxel dentro
+  const SUB = 8;  // submuestras por lado: 64 por píxel
+  /**
+   * Fracción de cada píxel cubierta por el polígono, por submuestreo SUB × SUB (regla par-impar,
+   * centro de cada submuestra). Devuelve la ventana que contiene el polígono y, por píxel, cuántas
+   * de las SUB² submuestras caen dentro (Uint8Array; SUB² = píxel entero), o null si no toca la malla.
+   */
+  function fraccionPixeles(geo, aPixel, w, h, sub = SUB) {
+    const anillos = poligonos(geo).flat().map((a) => a.map(([lon, lat]) => aPixel(lon, lat)));
+    if (!anillos.length) return null;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    anillos.forEach((a) => a.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }));
+    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0));
+    x1 = Math.min(w, Math.ceil(x1)); y1 = Math.min(h, Math.ceil(y1));
+    if (x1 <= x0 || y1 <= y0) return null;
+    const vw = x1 - x0, vh = y1 - y0, cuenta = new Uint8Array(vw * vh);
+    const lados = [];
+    anillos.forEach((a) => { for (let i = 0, j = a.length - 1; i < a.length; j = i, i += 1) lados.push([a[j][0], a[j][1], a[i][0], a[i][1]]); });
+    const xs = [];
+    for (let fila = y0 * sub; fila < y1 * sub; fila += 1) {
+      const yc = (fila + 0.5) / sub, py = Math.floor(fila / sub) - y0;
+      xs.length = 0;
+      for (const [xa, ya, xb, yb] of lados) if ((ya > yc) !== (yb > yc)) xs.push(xa + (yc - ya) / (yb - ya) * (xb - xa));
+      xs.sort((p, q) => p - q);
+      for (let k = 0; k + 1 < xs.length; k += 2) {
+        // Submuestras de columna con centro dentro de [xs[k], xs[k+1]).
+        const c0 = Math.max(x0 * sub, Math.ceil(xs[k] * sub - 0.5)), c1 = Math.min(x1 * sub - 1, Math.ceil(xs[k + 1] * sub - 0.5) - 1);
+        for (let c = c0; c <= c1;) {
+          const px = Math.floor(c / sub), fin = Math.min(c1, (px + 1) * sub - 1);
+          cuenta[py * vw + px - x0] += fin - c + 1;
+          c = fin + 1;
+        }
+      }
+    }
+    return { x0, y0, w: vw, h: vh, W: w, cuenta, total: sub * sub };
+  }
+  /** Máscaras de los límites por efecto de borde: solo píxeles enteros (mínimo) o todos los que tocan (máximo). */
+  function mascarasLimite(f) {
+    const min = new Uint8Array(f.cuenta.length), max = new Uint8Array(f.cuenta.length);
+    for (let i = 0; i < f.cuenta.length; i += 1) { min[i] = f.cuenta[i] >= f.total ? 1 : 0; max[i] = f.cuenta[i] > 0 ? 1 : 0; }
+    return { min, max };
+  }
+  /** Ancho relativo de los límites de superficie: (máximo − mínimo) / (2 × central). */
+  const incertidumbreBorde = (central, min, max) => (central > 0 ? (max - min) / (2 * central) : Infinity);
+  /** Confianza del resultado por efecto de borde (decisión metodológica, ver DECISIONES_METODOLOGICAS). */
+  const CONFIANZA = { normal: 0.10, orientativo: 0.40, pixeles_minimos: 4 };
+  function confianza(incertidumbre, pixeles) {
+    if (incertidumbre > CONFIANZA.orientativo || pixeles < CONFIANZA.pixeles_minimos) return 'solo_rango';
+    return incertidumbre > CONFIANZA.normal ? 'orientativo' : 'normal';
+  }
+
   const nuevoAcumulador = () => ({ area_ha: 0, linea_base_ha: 0, ndvi_valido_ha: 0, ndvi_descenso_ha: 0, gedi_valido_ha: 0, gedi_suma: 0, gedi_n: 0, jrc: {}, hansen: {}, esri: {}, sinia: {}, coincidencia: {}, riparia: {}, eri_suma: 0, eri_n: 0, ndvi_suma: 0, ndvi_n: 0, corredor_ha: 0, meso: false, pixeles_m: [] });
 
   /** Evaluación completa a partir del acumulador y de la red de parches. */
@@ -285,7 +345,7 @@
     return polys.length ? { type: 'MultiPolygon', coordinates: polys } : null;
   }
 
-  const api = { UMBRALES, PESOS, VISITA, PROFUNDIDADES_BORDE_M, clasificar, evaluarSenales, indice, consistencia, prioridadVisita, estructura, metricas, acumular, nuevoAcumulador, evaluar, distanciaCuadrada, fragmentacion, transformador, poligonos, areaHa, caja, leerKml };
+  const api = { UMBRALES, PESOS, VISITA, PROFUNDIDADES_BORDE_M, clasificar, evaluarSenales, indice, consistencia, prioridadVisita, estructura, metricas, acumular, nuevoAcumulador, evaluar, distanciaCuadrada, fragmentacion, transformador, poligonos, areaHa, caja, leerKml, SUB, CONFIANZA, fraccionPixeles, mascarasLimite, incertidumbreBorde, confianza };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else raiz.CHCP_POLIGONO = api;
 })(typeof window !== 'undefined' ? window : globalThis);
