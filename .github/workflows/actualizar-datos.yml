@@ -23,7 +23,7 @@ on:
         # completo: continúa donde quedó la ejecución anterior (los territorios de una versión de
         # datos anterior se recalculan solos). rehacer-todo: empieza de cero los 54 territorios.
         # solo-entorno: rehace solo las capas de la cuenca + 25 km que usan las rutas del simulador.
-        # solo-mapa-eri: genera la imagen del mapa ERI donde falta (en «completo» se omite por lenta).
+        # solo-mapa-eri: rehace a ≈ 30 m la imagen ERI donde falta, es un recorte de la cuenca o es más gruesa (reanudable).
         # solo-mapa-sinia-detalle: rehace solo el mapa SINIA 2021 detallado de la ficha (lectura por moda).
         # solo-capa-ventana: agrega a cada territorio la capa de pérdida 2020–2025 de MT-2026.8 (análisis de polígonos).
         # mapas-finos: rehace a 10 m los mapas de las subcuencas con píxel grueso (> 10.5 m); reanudable.
