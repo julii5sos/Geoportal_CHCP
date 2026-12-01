@@ -11,6 +11,10 @@ from typing import Any
 
 from chcp.nucleo.eri_indicativo import CLASES_ERI, PESOS_ERI, construir_resultado_eri
 
+# Copernicus DEM GLO-30, versión 2024_1 (reemplaza a COPERNICUS/DEM/GLO30, marcado como obsoleto
+# en el catálogo de Earth Engine). Misma banda «DEM» y misma estructura de colección.
+DEM_COPERNICUS = "COPERNICUS/DEM/GLO30_2024_1"
+
 
 GEDI_ASSET = "users/openforisearthmap/World_EarthMap/CanopyHeight_GEDI_V27"
 ANO_ERI_REFERENCIA = 2024
@@ -107,7 +111,7 @@ def construir_imagenes_eri(geometria, ee):
     )
 
     dem_coleccion = (
-        ee.ImageCollection("COPERNICUS/DEM/GLO30")
+        ee.ImageCollection(DEM_COPERNICUS)
         .filterBounds(geometria)
         .select("DEM")
     )
