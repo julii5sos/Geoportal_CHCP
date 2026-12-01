@@ -12,7 +12,7 @@
       <span class="rs-paso-t">¿Qué quiere lograr?</span>
       <div class="rs-modos rs-tareas" role="radiogroup" aria-label="Tarea del simulador">
         <button type="button" class="rs-modo on" id="rs-modo-rest" data-tarea="red" role="radio" aria-checked="true"><b>Reconectar el bosque</b><small>Unir las redes de bosque de la subcuenca y llevar la red principal al corredor</small></button>
-        <button type="button" class="rs-modo" id="rs-rutas-btn" data-tarea="corredor" role="radio" aria-checked="false"><b>Conectar con el Corredor Mesoamericano</b><small>Haga clic en un parche y vea por dónde llegaría al corredor</small></button>
+        <button type="button" class="rs-modo" id="rs-rutas-btn" data-tarea="corredor" role="radio" aria-checked="false"><b>Conectar con el Corredor Mesoamericano</b><small>Ruta desde la red principal, o desde el parche que usted elija</small></button>
         <button type="button" class="rs-modo" id="rs-modo-mio" data-tarea="finca" role="radio" aria-checked="false"><b>Trabajar con mi finca</b><small>Armar mi propio corredor dentro de mi área, hasta el Mesoamericano</small></button>
       </div>
       <p class="rs-hint" id="rs-hint"></p>
@@ -40,9 +40,10 @@
     <div class="rs-block" id="rs-paso3" data-tareas="red finca">
       <span class="rs-paso-t">Sus franjas de restauración <button type="button" class="rs-i" data-def="franja" aria-label="Qué significa">i</button></span>
       <div class="rs-scen" role="tablist" id="rs-scen">
-        <button role="tab" data-s="A" aria-selected="true">Escenario A</button>
-        <button role="tab" data-s="B" aria-selected="false">Escenario B</button>
+        <button role="tab" data-s="A" aria-selected="true">Propuesta A</button>
+        <button role="tab" data-s="B" aria-selected="false">Propuesta B</button>
       </div>
+      <p class="rs-note rs-scen-nota">Dos versiones para comparar en la misma subcuenca <button type="button" class="rs-i" data-def="escenario" aria-label="Qué significa">i</button>. Por ejemplo, A con la sugerencia y B con su propia versión. <button class="rs-link" id="rs-copiar" type="button">Copiar esta propuesta en la otra para variarla</button></p>
       <div class="rs-tools">
         <button class="btn btn-s" id="rs-unir" type="button">Unir dos parches</button>
         <label><span>Ancho de la franja <button type="button" class="rs-i" data-def="ancho" aria-label="Qué significa">i</button></span><select id="rs-ancho"><option value="30">30 m</option><option value="60">60 m</option><option value="100" selected>100 m</option><option value="150">150 m</option><option value="200">200 m</option></select></label>
@@ -62,6 +63,7 @@
     </details>
   </aside>
   <section class="rs-main">
+    <section class="rs-resumen" id="rs-resumen" aria-live="polite"></section>
     <div id="rs-map"></div>
     <div class="rs-capas">
       <span class="rs-capas-t">Capas de contexto</span>
@@ -77,4 +79,4 @@
   </section>
 </main>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/red_conectividad.js') }}"></script><script src="{{ url_for('static', filename='js/analisis_poligono.js') }}"></script><script src="{{ url_for('static', filename='js/rutas_corredor.js') }}"></script><script src="{{ url_for('static', filename='js/restauracion.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/red_conectividad.js') }}"></script><script src="{{ url_for('static', filename='js/analisis_poligono.js') }}"></script><script src="{{ url_for('static', filename='js/rutas_corredor.js') }}"></script><script src="{{ url_for('static', filename='js/franjas_restauracion.js') }}"></script><script src="{{ url_for('static', filename='js/restauracion.js') }}"></script>{% endblock %}
