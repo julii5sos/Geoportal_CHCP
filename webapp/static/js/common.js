@@ -48,6 +48,24 @@
     return `<div class="procedencia" data-tipo="${tipo}"><b>Tipo ${tipo}</b><span>${escapeHtml(TIPOS_PROCESAMIENTO[tipo])}</span><span>Cálculo: ${escapeHtml(fecha || 'sin fecha')}</span>${version}<span>${escapeHtml(p.metodologia || (datos && datos.metodologia) || '')}</span><span>Código ${escapeHtml(String(p.version_codigo || 'no registrado').slice(0, 12))}</span>${extra}${parcial}</div>`;
   }
 
+
+  // Preevaluación vigente. MT-2026.8 (tasa de pérdida 2020–2025 en el mismo píxel) se muestra solo
+  // cuando data/metodologia_activa.json la declara; si no, MT-2026.7 (puntaje de indicios).
+  const COLOR_PRIORIDAD = { 'Muy alta': '#7a1408', Alta: '#c8321e', Media: '#e08214', Preventiva: '#3a7ca5', Baja: '#2e7d32', 'Sin señal': '#2e7d32', 'Con señal': '#e08214' };
+  const ORDEN_PRIORIDAD = ['Muy alta', 'Alta', 'Media', 'Preventiva', 'Baja'];
+  const mt8Activa = (datos) => datos?.metodologia_activa?.version === 'MT-2026.8';
+  function preev(t, datos) {
+    const p8 = t?.mt2026_8;
+    if (mt8Activa(datos) && p8) {
+      return { version: 'MT-2026.8', mt8: true, clase: p8.prioridad, visita: p8.prioridad_visita || p8.prioridad,
+        valor: p8.tasa_anual_pct, orden: p8.tasa_anual_pct ?? -1, fmt: (v) => (v == null ? '—' : `${number(v, 2)} %/año`),
+        nombreValor: 'Pérdida 2020–2025 (% del bosque de 2020 por año)', breaks: [0.1, 0.2, 0.5, 1.0], p: p8 };
+    }
+    const p = t?.preevaluacion || {};
+    return { version: 'MT-2026.7', mt8: false, clase: p.prioridad, visita: p.prioridad_visita, valor: p.puntaje, orden: p.puntaje_visita ?? p.puntaje ?? -1,
+      fmt: (v) => (v == null ? '—' : `${number(v, 1)} pts`), nombreValor: 'Puntaje de preevaluación (0–6.5)', breaks: [1, 2, 3, 4.5], p };
+  }
+
   async function api(path, options = {}) {
     if (window.CHCP_STATIC) {
       // Sitio estático (GitHub Pages): solo datos precalculados, sin Earth Engine.
@@ -247,6 +265,6 @@
 
   // Alcance de la preevaluación: la misma frase en todo el geoportal.
   const ALCANCE_PREEV = 'La preevaluación es una herramienta de priorización por convergencia de evidencia satelital que orienta la verificación de campo. No estima la superficie de pérdida de bosque ni tiene una exactitud validada.';
-  window.CHCP = {ALCANCE_PREEV, $, $$, escapeHtml, number, hectares, api, mapFile, valFile, hidroFile, serieFile, cobFile, consultarActualizacion, pendiente, procedencia, toast, readPortalState, writePortalState, normalizeSearch, mapaBase, BASES_MAPA, divisor};
+  window.CHCP = {ALCANCE_PREEV, preev, mt8Activa, COLOR_PRIORIDAD, ORDEN_PRIORIDAD, $, $$, escapeHtml, number, hectares, api, mapFile, valFile, hidroFile, serieFile, cobFile, consultarActualizacion, pendiente, procedencia, toast, readPortalState, writePortalState, normalizeSearch, mapaBase, BASES_MAPA, divisor};
 })();
 

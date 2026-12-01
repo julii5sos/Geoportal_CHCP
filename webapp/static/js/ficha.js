@@ -148,9 +148,10 @@
     const NOMBRE_FUENTE = { tmf: 'JRC TMF', hansen: 'Hansen GFC', esri: 'ESRI LULC', gedi: 'GEDI', ndvi: 'NDVI Sentinel-2' };
     const suman = Object.keys(NOMBRE_FUENTE).filter((k) => p.senales?.[k]).map((k) => `${NOMBRE_FUENTE[k]} (${number(p.aportes?.[k] ?? 0, 1)})`);
     const lista = suman.length > 1 ? `${suman.slice(0, -1).join(', ')} y ${suman[suman.length - 1]}` : suman[0];
-    frases.push(`<b>Preevaluación.</b> ${number(p.puntaje, 1)} de ${number(p.puntaje_maximo, 1)} puntos (prioridad ${esc(p.prioridad)}); prioridad de visita ${esc(p.prioridad_visita || '—')}. ${suman.length ? `Suman puntos: ${esc(lista)}.` : 'Ninguna fuente supera su umbral.'}`);
+    frases.push(p.mt8 || p.mt8poli ? `<b>Preevaluación.</b> ${frasePreev(p, t.poligono ? 'El área' : esc(t.nombre))}; prioridad de visita ${esc(p.prioridad_visita || '—')}.`
+      : `<b>Preevaluación.</b> ${number(p.puntaje, 1)} de ${number(p.puntaje_maximo, 1)} puntos (prioridad ${esc(p.prioridad)}); prioridad de visita ${esc(p.prioridad_visita || '—')}. ${suman.length ? `Suman puntos: ${esc(lista)}.` : 'Ninguna fuente supera su umbral.'}`);
     const pr = t.id === 'chcp' ? null : puesto(t, 'perdida_reciente_pct_anual');
-    if (pr) frases.push(`<b>Frente a las demás subcuencas.</b> Por pérdida reciente en proporción a su bosque ocupa el puesto ${pr.pos} de ${pr.n}: ${tercio(pr)}. Esta comparación distingue mejor entre subcuencas que la prioridad, que en territorios extensos casi siempre es Alta.`);
+    if (pr) frases.push(`<b>Frente a las demás subcuencas.</b> Por pérdida reciente en proporción a su bosque ocupa el puesto ${pr.pos} de ${pr.n}: ${tercio(pr)}.${window.CHCP.mt8Activa(st.data) ? '' : ' Esta comparación distingue mejor entre subcuencas que la prioridad, que en territorios extensos casi siempre es Alta.'}`);
     return frases;
   }
   function acciones(t) {
@@ -165,7 +166,7 @@
     else if (/ripar/i.test(t.eri?.componente_limitante_etiqueta || '')) out.push({ t: 'Revisar franjas riparias', i: 'sprout', why: 'La cercanía a cursos de agua es el componente más débil del ERI.', how: 'Verificar la cobertura en los márgenes de ríos y quebradas; la restauración riparia aporta a la conectividad y a la protección de suelos.' });
     const nd = t.ndvi;
     if (nd && nd.ndvi_disminucion > 0 && t.area_ha && nd.ndvi_disminucion / t.area_ha > 0.05) out.push({ t: 'Revisar descensos de vigor (NDVI)', i: 'trend', why: `${hectares(nd.ndvi_disminucion)} (${pct(nd.ndvi_disminucion / t.area_ha * 100, 0)} del territorio) perdieron ≥ 0.15 de NDVI entre 2020 y 2025.`, how: 'Contrastar con el mapa de señales coincidentes: si JRC o Hansen no confirman, puede tratarse de cultivos, sequía o nubes.' });
-    if (p.puntaje < 1.5 && (sinia(t, 2021)?.forest_pct || 0) > 60) out.push({ t: 'Conservación y monitoreo preventivo', i: 'leaf', why: 'Bosque extenso y pocas señales de cambio.', how: 'Mantener el seguimiento anual y proteger la continuidad con subcuencas vecinas.' });
+    if ((p.mt8 || p.mt8poli ? ['Preventiva', 'Baja', 'Sin señal'].includes(p.prioridad) : p.puntaje < 1.5) && (sinia(t, 2021)?.forest_pct || 0) > 60) out.push({ t: 'Conservación y monitoreo preventivo', i: 'leaf', why: 'Bosque extenso y pocas señales de cambio.', how: 'Mantener el seguimiento anual y proteger la continuidad con subcuencas vecinas.' });
     if (!out.length) out.push({ t: 'Seguimiento anual', i: 'chart', why: 'No se activan reglas específicas.', how: 'Revisar la ficha tras cada actualización de datos.' });
     return out;
   }
@@ -331,14 +332,15 @@
     if (!b || !b.valores || t.id === 'chcp') return '';
     const nombres = { perdida_reciente_pct_anual: ['Pérdida reciente de cobertura arbórea', '% del bosque por año', 'Hansen 2021–2025 ÷ bosque oficial 2021 ÷ 5'], salida_arboles_pct: ['Salida de árboles', '% de los árboles de 2017', 'ESRI 2017 → 2024'], perturbacion_acumulada_pct: ['Perturbación acumulada (legado)', '% del territorio', 'JRC deforestado + degradado desde 1990'], descenso_vigor_pct: ['Descenso fuerte de vigor', '% del territorio', 'NDVI 2020 → 2025'] };
     const filas = Object.entries(nombres).map(([k, [n, u, f]]) => { const v = b.valores[k], r = b.razon_vs_cuenca?.[k], c = b.valores_cuenca?.[k], ps = puesto(t, k); return `<tr><td><b>${n}</b><small>${f}</small></td><td>${v == null ? '—' : number(v, 2)} <small>${u}</small></td><td>${ps ? `<b>${ps.pos}</b> de ${ps.n}` : '—'}</td><td>${c == null ? '—' : number(c, 2)}</td><td>${r == null ? '—' : `<span class="rel-${r > 1.5 ? 'alto' : r < 0.67 ? 'bajo' : 'medio'}">${number(r, r < 1 ? 2 : 1)} ×</span>`}</td></tr>`; }).join('');
-    const alta = subs().filter((x) => x.preevaluacion?.prioridad === 'Alta').length, total = subs().length;
+    const alta = subs().filter((x) => (x.preevaluacion?.prioridad_mt7 || x.preevaluacion?.prioridad) === 'Alta').length, total = subs().length;
+    const mt8 = window.CHCP.mt8Activa(st.data);
     const pr = puesto(t, 'perdida_reciente_pct_anual');
     const titular = pr ? `<p class="fi-rel-tit">Por pérdida reciente relativa al bosque, ${esc(t.nombre)} ocupa el <b>puesto ${pr.pos} de ${pr.n}</b> subcuencas: ${tercio(pr)}.</p>` : '';
     return `<section class="fi-sec" id="fi-relativa"><h2>${icon('chart', 22)} Intensidad del cambio frente a las demás subcuencas <span class="exp-tag">experimental</span></h2>
       ${titular}
-      <p>La preevaluación MT-2026.7 usa umbrales absolutos pensados para predios (por ejemplo, 0,18 ha de pérdida Hansen); en subcuencas de miles de hectáreas casi siempre se activa (${alta} de ${total} quedan en prioridad Alta). Para comparar subcuencas entre sí, estos indicadores expresan el cambio <b>en proporción</b> al bosque o al territorio y ordenan las ${total} subcuencas de mayor a menor intensidad.</p>
+      <p>${mt8 ? 'La preevaluación vigente (MT-2026.8) ya mide la pérdida en proporción al bosque. Estos indicadores complementarios la contrastan con otras fuentes. Con la versión anterior, ' : ''}La preevaluación MT-2026.7 usa umbrales absolutos pensados para predios (por ejemplo, 0,18 ha de pérdida Hansen); en subcuencas de miles de hectáreas casi siempre se activa (${alta} de ${total} quedan en prioridad Alta). Para comparar subcuencas entre sí, estos indicadores expresan el cambio <b>en proporción</b> al bosque o al territorio y ordenan las ${total} subcuencas de mayor a menor intensidad.</p>
       <table class="fi-table"><thead><tr><th>Indicador</th><th>Esta subcuenca</th><th>Puesto (1 = mayor)</th><th>CHCP completa</th><th>Frente a la CHCP</th></tr></thead><tbody>${filas}</tbody></table>
-      <p class="fi-note">${esc(b.version)}. El puesto es una posición relativa entre las subcuencas, no una categoría de prioridad: no hay umbrales ecológicos calibrados para convertirlo en «alta» o «baja», y no reemplaza MT-2026.7. Los indicadores no se suman entre sí porque JRC y Hansen comparten imágenes Landsat.</p></section>`;
+      <p class="fi-note">${esc(b.version)}. El puesto es una posición relativa entre las subcuencas, no una categoría de prioridad: no hay umbrales ecológicos calibrados para convertirlo en «alta» o «baja», y no reemplaza la preevaluación. Los indicadores no se suman entre sí porque JRC y Hansen comparten imágenes Landsat.</p></section>`;
   }
 
   // ------------------------------------------------------------ respuesta a la pregunta de la portada
@@ -426,7 +428,7 @@
         `Señal de pérdida 2021–2025 de JRC TMF, Hansen GFC y ESRI LULC | malla de ${number(t.mapas?.tamano_pixel_m || t.poligono?.pixel_m || 0, 0)} m | superficies aproximadas`));
       const pesos = Object.entries(PESOS_FUENTE);
       bloques.push(bloqueGfw('Qué fuentes suman en la preevaluación',
-        `<p>${fd.length ? `${esc(enumerar(fd))} ${fd.length === 1 ? 'supera' : 'superan'} su umbral de pérdida.` : 'Ninguna fuente de pérdida supera su umbral.'} En total, ${sujeto(t)} suma <b>${number(p.puntaje, 1)} de ${number(p.puntaje_maximo, 1)} puntos</b> (prioridad ${esc(p.prioridad.toLowerCase())}).</p>`,
+        `<p>${fd.length ? `${esc(enumerar(fd))} ${fd.length === 1 ? 'supera' : 'superan'} su umbral de pérdida.` : 'Ninguna fuente de pérdida supera su umbral.'} ${p.mt8 || p.mt8poli ? `Con el método vigente (MT-2026.8), ${frasePreev(p, sujeto(t))}.` : `En total, ${sujeto(t)} suma <b>${number(p.puntaje, 1)} de ${number(p.puntaje_maximo, 1)} puntos</b> (prioridad ${esc(p.prioridad.toLowerCase())}).`}</p>`,
         bars(pesos.map(([k, [nom, w]]) => ({ l: nom, v: p.aportes?.[k] ?? 0, c: p.senales?.[k] ? '#c62828' : '#cfd8dc', w })), (v) => `${number(v, 1)} pt`),
         'Los umbrales de MT-2026.7 están pensados para predios: en subcuencas grandes casi siempre se activan, por eso conviene mirar también la superficie y el puesto entre subcuencas.',
         'Preevaluación MT-2026.7 | JRC y Hansen 2 puntos, ESRI 1.5, GEDI y NDVI 0.5'));
@@ -564,7 +566,7 @@
   // ------------------------------------------------------------ render
   function render(t) {
     const p = t.preevaluacion, e = t.estructura_2021, mp = e?.metricas_paisaje, serie = t.serie_anual || [];
-    const toneP = { Alta: 'bad', Media: 'mid', Preventiva: 'mid', Baja: 'good' }[p.prioridad] || 'na';
+    const toneP = { 'Muy alta': 'bad', Alta: 'bad', Media: 'mid', Preventiva: 'mid', 'Con señal': 'mid', Baja: 'good', 'Sin señal': 'good' }[p.prioridad] || 'na';
     const indicadores = IND.map((ind) => { const v = ind.get(t), r = rank(ind, t); return `<div class="fi-ind${v == null ? ' fi-ind-vacio' : ''}" data-tone="${tone(r)}"><span>${esc(ind.label)}</span><b>${fmt(ind, v)}</b><small>${r ? `Más favorable que el ${number(r.good, 0)} % de las ${r.n} subcuencas` : t.poligono ? 'No se calcula para un área dibujada' : (window.CHCP.pendiente().includes('en curso') ? 'Se está calculando' : 'Se calculará en la próxima actualización')}</small><p>${esc(ind.lee)}</p></div>`; }).join('');
     // Colores oficiales de JRC TMF; «Otra cobertura» es blanca en JRC y aquí va en gris muy claro para verse sobre fondo blanco.
     const jrc = [{ l: 'Bosque estable', v: t.jrc_ha.tmf_estable, c: '#005a00' }, { l: 'Degradado', v: t.jrc_ha.tmf_degradacion, c: '#649b23' }, { l: 'Deforestado', v: t.jrc_ha.tmf_deforestacion, c: '#ff870f' }, { l: 'Regeneración', v: t.jrc_ha.tmf_recuperacion, c: '#d2fa3c' }, { l: 'Agua', v: t.jrc_ha.tmf_agua, c: '#008cbe' }, { l: 'Otra cobertura', v: t.jrc_ha.tmf_otra_cobertura, c: '#ececec' }];
@@ -576,7 +578,7 @@
         <img class="fi-logo" src="${window.CHCP_STATIC ? 'static' : '/static'}/img/emblema_blanco.svg" alt="Geoportal CHCP" width="64" height="64">
         <div class="fi-head-txt"><span class="fi-kicker">${t.poligono ? 'Ficha técnica de un área dibujada' : 'Ficha técnica'}</span><h1>${esc(t.nombre)}</h1>
         <dl class="fi-meta">${t.id === 'chcp' ? '' : `<div><dt>${t.poligono ? 'Subcuencas que toca' : 'Forma parte de'}</dt><dd>${esc(t.grupo)}</dd></div>`}<div><dt>Superficie</dt><dd>${hectares(superficie(t))}</dd></div><div><dt>Datos del</dt><dd>${esc(fechaLarga(st.data.generado))}</dd></div><div><dt>Método</dt><dd>${esc(String(st.data.metodologia || '').split('-').slice(0, 2).join('-'))}</dd></div><div><dt>Proyecto</dt><dd>Clúster Copernicus Centroamérica AFOLU II</dd></div></dl>${t.poligono ? `${window.CHCP.procedencia(st.data, 'C', null, `<span>Malla de ${(t.poligono.pixeles_m || [t.poligono.pixel_m]).map((v) => number(v, 0)).join(' y ')} m</span><span>Límites por borde ±${number((t.poligono.incertidumbre_borde ?? t.poligono.error_borde) * 100, 0)} %</span><span>Confianza ${esc((NOMBRE_CONFIANZA[t.poligono.confianza] || '—').toLowerCase())}</span>`)}${bordePoligono(t)}` : window.CHCP.procedencia(st.data, 'B', t)}</div>
-        <div class="fi-score" data-tone="${toneP}"><span>Preevaluación</span><b>${number(p.puntaje, 1)}<small>/ ${number(p.puntaje_maximo, 1)}</small></b><em>${esc(p.prioridad)}</em><small class="fi-visita">Visita: ${esc(p.prioridad_visita || '—')}${t.poligono ? '' : `<button type="button" class="fi-info-btn" aria-expanded="false" aria-controls="fi-visita-nota" aria-label="Por qué la visita sale alta" title="Por qué la visita sale alta">!</button>`}</small>${t.poligono ? '' : `<p class="fi-visita-nota" id="fi-visita-nota" hidden>${AVISO_VISITA}</p>`}${((r) => (r ? `<a class="fi-score-rel" href="#fi-relativa">Puesto ${r.pos} de ${r.n} en pérdida reciente</a>` : ''))(t.id === 'chcp' ? null : puesto(t, 'perdida_reciente_pct_anual'))}</div>
+        <div class="fi-score" data-tone="${toneP}"><span>Preevaluación${p.mt8 || p.mt8poli ? ' 2020–2025' : ''}</span>${cifraPreev(p)}<em>${esc(p.prioridad)}</em><small class="fi-visita">Visita: ${esc(p.prioridad_visita || '—')}${t.poligono ? '' : `<button type="button" class="fi-info-btn" aria-expanded="false" aria-controls="fi-visita-nota" aria-label="Por qué la visita sale alta" title="Por qué la visita sale alta">!</button>`}</small>${t.poligono ? '' : `<p class="fi-visita-nota" id="fi-visita-nota" hidden>${AVISO_VISITA}</p>`}${((r) => (r ? `<a class="fi-score-rel" href="#fi-relativa">Puesto ${r.pos} de ${r.n} en pérdida reciente</a>` : ''))(t.id === 'chcp' ? null : puesto(t, 'perdida_reciente_pct_anual'))}</div>
       </header>
       <section class="fi-resp" id="fi-respuesta" hidden></section>
       <section class="fi-sec"><h2>${icon('info', 22)} En pocas palabras</h2>${diagnostico(t).map((f) => `<p>${f}</p>`).join('')}<p class="fi-alcance">${esc(window.CHCP.ALCANCE_PREEV)}</p></section>
@@ -1010,7 +1012,8 @@
     f.push(`Entre 2021 y 2025 desapareció la copa de los árboles en <b>${haCorto(t.hansen_post_2020_ha)}</b> según Hansen (incluye cosecha de plantaciones). Desde 1990, JRC registra <b>${haCorto(t.jrc_ha?.tmf_deforestacion)}</b> que pasaron de bosque a no bosque y ${haCorto(t.jrc_ha?.tmf_degradacion)} de bosque degradado.`);
     if (mc && mr) f.push(`Su bosque está dividido en ${number(mc.numero_parches, 0)} parches que forman ${number(mr.numero_componentes, 0)} ${mr.numero_componentes === 1 ? 'red continua' : 'redes separadas'}${mp?.porcentaje_bosque_nucleo != null ? `, y el ${pct(mp.porcentaje_bosque_nucleo, 0)} es bosque interior` : ''}.`);
     else if (t.corredores?.porcentaje != null) f.push(`El ${pct(t.corredores.porcentaje, 0)} del territorio está dentro de corredores biológicos publicados.`);
-    f.push(`Con ${number(p.puntaje, 1)} de ${number(p.puntaje_maximo, 1)} puntos, la preevaluación le da prioridad <b>${esc(p.prioridad.toLowerCase())}</b>: lo primero es ${fraseAccion(acc[0])}.`);
+    f.push(p.mt8 || p.mt8poli ? `${frasePreev(p, 'El territorio')}: lo primero es ${fraseAccion(acc[0])}.`
+      : `Con ${number(p.puntaje, 1)} de ${number(p.puntaje_maximo, 1)} puntos, la preevaluación le da prioridad <b>${esc(p.prioridad.toLowerCase())}</b>: lo primero es ${fraseAccion(acc[0])}.`);
     return f.join(' ');
   }
   function hallazgos(t) {
@@ -1226,7 +1229,7 @@
     const completa = tipo === 'completa';
     const caja = document.getElementById('fi-resumen');
     const p = t.preevaluacion;
-    const toneP = { Alta: 'bad', Media: 'mid', Preventiva: 'mid', Baja: 'good' }[p.prioridad] || 'na';
+    const toneP = { 'Muy alta': 'bad', Alta: 'bad', Media: 'mid', Preventiva: 'mid', 'Con señal': 'mid', Baja: 'good', 'Sin señal': 'good' }[p.prioridad] || 'na';
     const figs = RESUMEN_MAPAS.map((ids) => ids.map((i) => (i === 'sinia_2021' ? figuraCapa(t, i) : (st.figuras || []).find((f) => f.id === i))).find(Boolean)).filter(Boolean);
     const acc = acciones(t).slice(0, 3);
     const pr = t.id === 'chcp' || t.poligono ? null : puesto(t, 'perdida_reciente_pct_anual');
@@ -1265,7 +1268,7 @@
         <div class="fi-rp-cuerpo">
           <div class="fi-rp-inicio">
             <div class="fi-rp-lead"><h2>En pocas palabras</h2><p>${respuestaCorta(t, acc)}</p>${aviso}</div>
-            <div class="fi-rp-score" data-tone="${toneP}"><span>Preevaluación</span><b>${number(p.puntaje, 1)}<small>de ${number(p.puntaje_maximo, 1)}</small></b><em>Prioridad ${esc(p.prioridad.toLowerCase())}</em>
+            <div class="fi-rp-score" data-tone="${toneP}"><span>Preevaluación${p.mt8 || p.mt8poli ? ' 2020–2025' : ''}</span>${cifraPreev(p, true)}<em>Prioridad ${esc(p.prioridad.toLowerCase())}</em>
               <div class="fi-rp-barra">${barra}</div><small>${suman.length ? `Suman: ${esc(enumerar(suman))}.` : 'Ninguna fuente supera su umbral.'}</small>
               <small>Visita de campo: ${esc((p.prioridad_visita || '—').toLowerCase())}.${pr ? ` Puesto ${pr.pos} de ${pr.n} en pérdida reciente.` : ''}</small>${t.poligono ? '' : '<small class="fi-rp-visita">(!) En áreas tan grandes la visita casi siempre sale alta: basta una parte con señales.</small>'}</div>
           </div>
@@ -1542,6 +1545,18 @@
     const filas = q.partes.map((x) => `<tr><td>${x.parte}</td><td>${rg(x.central.area_ha, x.minimo.area_ha, x.maximo.area_ha)}</td><td>${rg(x.central.bosque_sinia_ha, x.minimo.bosque_sinia_ha, x.maximo.bosque_sinia_ha)}</td><td>${hectares(x.central.hansen_post_2020_ha, 2)}</td><td>${hectares(x.central.jrc_def_deg_ha, 2)}</td><td>${number(x.pixel_m, 0)} m</td><td>${NOMBRE_CONFIANZA[x.confianza] || '—'}</td></tr>`).join('');
     return `${aviso}${lim}<table class="fi-table"><thead><tr><th>Parte</th><th>Superficie</th><th>Bosque SINIA 2021</th><th>Pérdida Hansen 2021–2025</th><th>JRC deforestado + degradado</th><th>Píxel</th><th>Confianza</th></tr></thead><tbody>${filas}</tbody></table>`;
   }
+  // Cifra principal de la preevaluación según la versión vigente.
+  const tasaTxt = (v) => `${number(v ?? 0, 2)} % del bosque por año`;
+  function frasePreev(p, sujeto) {
+    if (p.mt8poli) return `${sujeto} tiene <b>${hectares(p.mt8poli.central.nucleo, 2)}</b> de bosque de 2020 con señal de JRC o Hansen entre 2020 y 2025 (clase <b>${esc(p.prioridad)}</b>)`;
+    if (p.mt8) return `${sujeto} perdió entre 2020 y 2025 <b>${hectares(p.mt8.nucleo_ha, 1)}</b> de su bosque de 2020, <b>${tasaTxt(p.mt8.tasa_anual_pct)}</b> (prioridad ${esc(String(p.prioridad).toLowerCase())})`;
+    return `${sujeto} suma <b>${number(p.puntaje, 1)} de ${number(p.puntaje_maximo, 1)} puntos</b> (prioridad ${esc(String(p.prioridad).toLowerCase())})`;
+  }
+  function cifraPreev(p, pdf = false) {
+    if (p.mt8poli) return `<b>${number(p.mt8poli.central.nucleo, 2)}<small>${pdf ? ' ' : ''}ha con señal</small></b>`;
+    if (p.mt8) return `<b>${number(p.mt8.tasa_anual_pct ?? 0, 2)}<small>${pdf ? ' ' : ''}%/año</small></b>`;
+    return `<b>${number(p.puntaje, 1)}<small>${pdf ? 'de ' : '/ '}${number(p.puntaje_maximo, 1)}</small></b>`;
+  }
   function territorioPoligono(p) {
     const R = p.resultado, a = R.acc, m = R.metricas, f = R.fragmentacion, e = R.estructura || {}, v = R.visita;
     const area = m.area_ha || 0;
@@ -1571,7 +1586,7 @@
         confianza: R.confianza || (R.error_borde > 0.10 ? 'orientativo' : 'normal'), incertidumbre_borde: R.incertidumbre_borde ?? R.error_borde,
         limites: R.limites ? { ...R.limites, bosque_central_ha: n(a.sinia, 1), puntaje_central: R.puntaje, prioridad_central: R.prioridad } : null, partes: R.partes || [],
         superficie_ha: R.area_dibujada_ha && Math.abs(area - R.area_dibujada_ha) <= Math.max(0.02, R.error_borde || 0) * R.area_dibujada_ha ? R.area_dibujada_ha : area },
-      preevaluacion: { puntaje: R.puntaje, puntaje_maximo: 6.5, prioridad: R.prioridad, prioridad_visita: v.prioridad_visita, puntaje_visita: v.puntaje_integrado,
+      preevaluacion: { puntaje: R.puntaje, puntaje_maximo: 6.5, prioridad: R.mt8 ? R.mt8.clase : R.prioridad, prioridad_visita: R.mt8 ? R.mt8.clase : v.prioridad_visita, puntaje_visita: v.puntaje_integrado, mt8poli: R.mt8 || null,
         senales: R.senales, aportes: R.aportes, fuentes_deterioro: R.consistencia.fuentes_deterioro, consistencia: R.consistencia.nivel },
       jrc_ha: { tmf_estable: n(a.jrc, 1), tmf_degradacion: n(a.jrc, 2), tmf_deforestacion: n(a.jrc, 3), tmf_recuperacion: n(a.jrc, 4), tmf_agua: n(a.jrc, 5), tmf_otra_cobertura: n(a.jrc, 6) },
       hansen_post_2020_ha: m.hansen_post_2020_ha, serie_anual: serie,
@@ -1629,6 +1644,12 @@
     $('#fi-doc').innerHTML = `<p class="fi-loading">No se pudieron cargar los datos: ${esc(error.message)}</p>`;
     return;
   }
+  // Con MT-2026.8 vigente, la clase y la prioridad de visita de cada territorio son las de la tasa;
+  // el puntaje MT-2026.7 se conserva como referencia de la versión anterior.
+  if (window.CHCP.mt8Activa(st.data)) Object.values(st.data.territorios).forEach((t) => {
+    if (!t?.mt2026_8 || !t.preevaluacion) return;
+    t.preevaluacion = { ...t.preevaluacion, mt8: t.mt2026_8, prioridad_mt7: t.preevaluacion.prioridad, prioridad: t.mt2026_8.prioridad, prioridad_visita: t.mt2026_8.prioridad_visita };
+  });
   const list = Object.values(st.data.territorios).filter(Boolean).sort((a, b) => (a.id === 'chcp' ? -1 : b.id === 'chcp' ? 1 : a.nombre.localeCompare(b.nombre, 'es')));
   $('#fi-select').innerHTML = list.map((t) => `<option value="${t.id}">${esc(t.nombre)}</option>`).join('');
   $('#fi-select').addEventListener('change', (e) => select(e.target.value));
