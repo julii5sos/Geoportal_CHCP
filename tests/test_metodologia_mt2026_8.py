@@ -137,3 +137,20 @@ def test_la_web_recibe_mt2026_8_solo_si_esta_activa(tmp_path):
     r = enriquecer_estadisticas(datos, tmp_path / "subcuencas")
     assert r["metodologia_activa"]["version"] == "MT-2026.8"
     assert r["metodologia"] == mt.METODOLOGIA_VERSION
+
+
+def test_sitios_de_campo_desde_la_capa():
+    import numpy as np
+
+    m = _script("sitios_mt2026_8")
+    bits = np.zeros((40, 40), dtype=np.uint8)
+    bits[:, :] = 1                      # bosque de 2020 sin señal
+    bits[5:15, 5:15] = 1 | 2 | 4 | 8    # 100 píxeles: JRC, Hansen y corroborada → 3 evidencias
+    bits[25:35, 25:31] = 1 | 4          # 60 píxeles: solo Hansen → 1 evidencia
+    bits[0, 39] = 1 | 2                 # un píxel suelto: menos de 0.5 ha, no es sitio
+    bits[39, 0] = 255                   # fuera del territorio
+    lim = [[9.0, -80.0], [9.004, -79.996]]
+    s = m.sitios_de_capa(bits, lim, 10.0, "s99")
+    assert [x["fuentes"] for x in s] == [3, 1]
+    assert [x["area_ha"] for x in s] == [1.0, 0.6]
+    assert all(9.0 < x["lat"] < 9.004 and -80.0 < x["lon"] < -79.996 for x in s)

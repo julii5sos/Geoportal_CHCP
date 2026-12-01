@@ -156,7 +156,7 @@
   }
   function acciones(t) {
     const p = t.preevaluacion, e = t.estructura_2021, mp = e?.metricas_paisaje, r = e?.metricas_red, out = [];
-    if (['Muy alta', 'Alta'].includes(p.prioridad_visita)) out.push({ t: 'Verificación de campo prioritaria', i: 'clipboard', why: `Prioridad de visita ${p.prioridad_visita}: ${(p.fuentes_deterioro || []).join(' y ') || 'varias fuentes'} muestran señales de cambio${t.corredores?.porcentaje > 10 ? ' dentro o cerca de corredores' : ''}.`, how: 'Visitar los sectores con señales coincidentes, registrar fotografías, coordenadas y causa probable (agricultura, pasto, extracción, regeneración).' });
+    if (['Muy alta', 'Alta'].includes(p.prioridad_visita)) out.push({ t: 'Verificación de campo prioritaria', i: 'clipboard', why: p.mt8 ? `Prioridad de visita ${p.prioridad_visita}: pierde ${tasaTxt(p.mt8.tasa_anual_pct)} entre 2020 y 2025 según JRC y Hansen${t.corredores?.porcentaje > 10 ? ', con parte del territorio en corredores' : ''}.` : `Prioridad de visita ${p.prioridad_visita}: ${(p.fuentes_deterioro || []).join(' y ') || 'varias fuentes'} muestran señales de cambio${t.corredores?.porcentaje > 10 ? ' dentro o cerca de corredores' : ''}.`, how: 'Visitar los sectores con señales coincidentes, registrar fotografías, coordenadas y causa probable (agricultura, pasto, extracción, regeneración).' });
     if (e && (r?.numero_componentes > 1 || brechas(e) > 0 || (mp?.enn_medio_m || 0) > 150)) out.push({ sim: true, t: 'Restauración para reconectar parches', i: 'network', why: `${r.numero_componentes} ${r.numero_componentes === 1 ? 'red' : 'redes separadas'}, ${brechas(e)} ${brechas(e) === 1 ? 'brecha candidata' : 'brechas candidatas'}${mp?.enn_medio_m ? ` y ${number(mp.enn_medio_m, 0)} m de distancia media entre parches` : ''}.`, how: 'Evaluar franjas de restauración en las brechas marcadas en el mapa, priorizando las que unen redes distintas o llevan hacia un corredor.' });
     const puentes = (mp?.diic_principales || []).filter((x) => x.diic_pct > 1).slice(0, 3);
     if (puentes.length) out.push({ t: 'Proteger los parches clave para la red', i: 'shield', why: `Los parches ${puentes.map((x) => `#${x.parche_id}`).join(', ')} sostienen ${puentes.map((x) => pct(x.diic_pct, 0)).join(', ')} de la conectividad integral (dIIC)${puentes.some((x) => x.es_puente) ? '; algunos funcionan como puentes entre grupos de bosque' : ''}.`, how: 'Incluirlos en monitoreo frecuente y en acuerdos de conservación; su pérdida dividiría la red.' });
@@ -427,7 +427,17 @@
         'La alerta es conservadora: en la evaluación preliminar, 7 de cada 10 alertas se confirmaron en las imágenes, pero se escapan cambios pequeños. JRC y Hansen usan las mismas imágenes Landsat, así que no son del todo independientes.',
         `Señal de pérdida 2021–2025 de JRC TMF, Hansen GFC y ESRI LULC | malla de ${number(t.mapas?.tamano_pixel_m || t.poligono?.pixel_m || 0, 0)} m | superficies aproximadas`));
       const pesos = Object.entries(PESOS_FUENTE);
-      bloques.push(bloqueGfw('Qué fuentes suman en la preevaluación',
+      if (p.mt8 || p.mt8poli) {
+        const f = p.mt8 ? { jrc: p.mt8.fuentes_ha?.jrc, hansen: p.mt8.fuentes_ha?.hansen, esri: p.mt8.fuentes_ha?.esri, ndvi: p.mt8.fuentes_ha?.ndvi }
+          : { jrc: p.mt8poli.central.jrc, hansen: p.mt8poli.central.hansen, corroborada: p.mt8poli.central.corroborada };
+        const filasF = [['jrc', 'JRC TMF', '#c62828'], ['hansen', 'Hansen GFC', '#c62828'], ['esri', 'ESRI (corrobora)', '#90a4ae'], ['ndvi', 'NDVI (corrobora)', '#90a4ae'], ['corroborada', 'Corroborada por ESRI o NDVI', '#90a4ae']]
+          .filter(([k]) => f[k] != null).map(([k, nom, c]) => ({ l: nom, v: f[k] || 0, c }));
+        bloques.push(bloqueGfw('Qué fuentes marcan pérdida entre 2020 y 2025',
+          `<p>Con el método vigente (MT-2026.8), ${frasePreev(p, sujeto(t))}. JRC y Hansen se cuentan en el mismo píxel y cada píxel una sola vez; ESRI y NDVI solo corroboran.</p>`,
+          bars(filasF, (v) => hectares(v, 1)),
+          'Las fuentes no se suman entre sí: un píxel marcado por JRC y por Hansen cuenta una vez. Hansen incluye la cosecha de plantaciones.',
+          'Preevaluación MT-2026.8 | bosque de 2020 con señal JRC o Hansen hasta 2025, píxel de 30 m'));
+      } else bloques.push(bloqueGfw('Qué fuentes suman en la preevaluación',
         `<p>${fd.length ? `${esc(enumerar(fd))} ${fd.length === 1 ? 'supera' : 'superan'} su umbral de pérdida.` : 'Ninguna fuente de pérdida supera su umbral.'} ${p.mt8 || p.mt8poli ? `Con el método vigente (MT-2026.8), ${frasePreev(p, sujeto(t))}.` : `En total, ${sujeto(t)} suma <b>${number(p.puntaje, 1)} de ${number(p.puntaje_maximo, 1)} puntos</b> (prioridad ${esc(p.prioridad.toLowerCase())}).`}</p>`,
         bars(pesos.map(([k, [nom, w]]) => ({ l: nom, v: p.aportes?.[k] ?? 0, c: p.senales?.[k] ? '#c62828' : '#cfd8dc', w })), (v) => `${number(v, 1)} pt`),
         'Los umbrales de MT-2026.7 están pensados para predios: en subcuencas grandes casi siempre se activan, por eso conviene mirar también la superficie y el puesto entre subcuencas.',
@@ -522,7 +532,9 @@
     if (parte) p1.push(`En ${sujeto(t)}, ${parte} de la superficie es bosque oficial (${pct(b, 0)}).`);
     p1.push(`Entre 2021 y 2025 desapareció la copa de los árboles en ${haCorto(perd)} según Hansen${s21?.forest_ha ? `, el ${pct(perd / s21.forest_ha * 100, 1)} de ese bosque` : ''}${pr ? ` (puesto ${pr.pos} de ${pr.n} subcuencas por pérdida relativa: ${tercio(pr)})` : ''}; incluye la cosecha de plantaciones, así que no todo es paso de bosque a no bosque.`);
     const fd = t.preevaluacion.fuentes_deterioro || [];
-    p1.push(fd.length >= 2 ? `La señal de pérdida es consistente: ${esc(enumerar(fd))} la detectan.` : fd.length === 1 ? `Solo ${esc(fd[0])} detecta pérdida por encima de su umbral, así que la señal necesita verificarse.` : 'Ninguna fuente detecta pérdida por encima de su umbral.');
+    const q8 = t.preevaluacion.mt8;
+    if (q8) p1.push(q8.nucleo_ha >= 0.18 ? `Entre 2020 y 2025, JRC marca pérdida en ${haCorto(q8.fuentes_ha?.jrc || 0)} y Hansen en ${haCorto(q8.fuentes_ha?.hansen || 0)} del bosque de 2020; juntas, contando cada píxel una vez, ${haCorto(q8.nucleo_ha)}${q8.corroboracion_pct != null ? `, y el ${pct(q8.corroboracion_pct, 0)} lo confirma también ESRI o NDVI` : ''}.` : 'Entre 2020 y 2025 ni JRC ni Hansen marcan pérdida en el bosque de 2020.');
+    else p1.push(fd.length >= 2 ? `La señal de pérdida es consistente: ${esc(enumerar(fd))} la detectan.` : fd.length === 1 ? `Solo ${esc(fd[0])} detecta pérdida por encima de su umbral, así que la señal necesita verificarse.` : 'Ninguna fuente detecta pérdida por encima de su umbral.');
     const p2 = [];
     if (mc && mr) p2.push(`El bosque está dividido en ${number(mc.numero_parches, 0)} parches que forman ${mr.numero_componentes === 1 ? 'una sola red' : `${number(mr.numero_componentes, 0)} redes separadas`}${mp?.porcentaje_bosque_nucleo != null && mp.porcentaje_bosque_nucleo < 50 ? `, y la mayor parte está a menos de 100 m de un borde (solo el ${pct(mp.porcentaje_bosque_nucleo, 0)} es bosque interior)` : ''}.`);
     const nombres = { integridad_estructural: 'la integridad estructural del bosque', conectividad: 'la conectividad local', estabilidad_topografica: 'la estabilidad del relieve', proximidad_riparia: 'la cercanía a ríos' };
@@ -1107,8 +1119,9 @@
         html: `<h2>¿Coinciden las fuentes, y dónde verificar en campo?</h2>
           <p>${mi.coincidencia_varias_fuentes != null ? `Dos o más fuentes coinciden en <b>${haCorto(mi.coincidencia_varias_fuentes)}</b> de ${suj}${mi.coincidencia_3_fuentes ? `, y las tres en ${haCorto(mi.coincidencia_3_fuentes)}` : ''}. ` : ''}La prioridad de visita de ${suj} es <b>${esc((p.prioridad_visita || '—').toLowerCase())}</b>. Estos son los ${sitios.length === 1 ? 'sitio' : `${sitios.length} sitios`} con señal de pérdida 2021–2025 que conviene revisar primero: suman <b>${haCorto(sitios.reduce((s2, x) => s2 + x.area_ha, 0))}</b>${tres ? `, y en ${tres === 1 ? 'uno' : tres} coinciden las tres fuentes` : ''}.</p>
           <table class="fi-rp-tabla"><thead><tr><th>Sitio</th><th>Latitud, longitud</th><th>Superficie</th><th>Fuentes</th></tr></thead><tbody>${sitios.map((x, i) => `<tr><th scope="row">${i + 1}</th><td>${number(x.lat, 5)}, ${number(x.lon, 5)}</td><td>${haCorto(x.area_ha)}</td><td>${x.fuentes} de 3</td></tr>`).join('')}</tbody></table>
-          ${aviso('La alerta es conservadora: en la evaluación preliminar de toda la cuenca, 7 de cada 10 alertas se confirmaron en las imágenes, pero se escaparon cambios pequeños. La pérdida real puede ser mayor que la mapeada.')}
-          <p class="fi-rp-param">Manchas de 0.5 ha o más con señal de JRC, Hansen o ESRI, ordenadas por fuentes coincidentes y superficie | centro de cada mancha en WGS 84</p>`,
+          ${t.sitios_metodo === 'MT-2026.8' ? aviso('La señal es conservadora: en la evaluación de exactitud, cerca de 9 de cada 10 píxeles que marcan JRC o Hansen eran pérdida, pero se escapa más de la mitad de la pérdida real. La pérdida puede ser mayor que la mapeada.')
+            : aviso('La alerta es conservadora: en la evaluación preliminar de toda la cuenca, 7 de cada 10 alertas se confirmaron en las imágenes, pero se escaparon cambios pequeños. La pérdida real puede ser mayor que la mapeada.')}
+          <p class="fi-rp-param">${t.sitios_metodo === 'MT-2026.8' ? 'Manchas de 0.5 ha o más de bosque de 2020 con pérdida JRC o Hansen hasta 2025, ordenadas por evidencias coincidentes (JRC, Hansen y Sentinel-2) y superficie | un punto dentro de cada mancha, WGS 84' : 'Manchas de 0.5 ha o más con señal de JRC, Hansen o ESRI, ordenadas por fuentes coincidentes y superficie | centro de cada mancha en WGS 84'}</p>`,
         mapa: 'Sitios sobre las señales de pérdida coincidentes',
         leyenda: '<span><i style="background:#ffe08a"></i>1 fuente</span><span><i style="background:#f28e2b"></i>2 fuentes</span><span><i style="background:#c62828"></i>3 fuentes</span><span><i class="num">1</i>Sitio</span>',
         dibujar: (div) => {
@@ -1269,7 +1282,7 @@
           <div class="fi-rp-inicio">
             <div class="fi-rp-lead"><h2>En pocas palabras</h2><p>${respuestaCorta(t, acc)}</p>${aviso}</div>
             <div class="fi-rp-score" data-tone="${toneP}"><span>Preevaluación${p.mt8 || p.mt8poli ? ' 2020–2025' : ''}</span>${cifraPreev(p, true)}<em>Prioridad ${esc(p.prioridad.toLowerCase())}</em>
-              <div class="fi-rp-barra">${barra}</div><small>${suman.length ? `Suman: ${esc(enumerar(suman))}.` : 'Ninguna fuente supera su umbral.'}</small>
+              ${p.mt8 ? `<small>JRC ${haCorto(p.mt8.fuentes_ha?.jrc || 0)}, Hansen ${haCorto(p.mt8.fuentes_ha?.hansen || 0)} con pérdida 2020–2025${p.prioridad_visita !== p.prioridad ? `; visita ${esc(p.prioridad_visita.toLowerCase())} por el corredor` : ''}.</small>` : p.mt8poli ? `<small>Bosque de 2020 con señal en el área; clase comparada con su subcuenca.</small>` : `<div class="fi-rp-barra">${barra}</div><small>${suman.length ? `Suman: ${esc(enumerar(suman))}.` : 'Ninguna fuente supera su umbral.'}</small>`}
               <small>Visita de campo: ${esc((p.prioridad_visita || '—').toLowerCase())}.${pr ? ` Puesto ${pr.pos} de ${pr.n} en pérdida reciente.` : ''}</small>${t.poligono ? '' : '<small class="fi-rp-visita">(!) En áreas tan grandes la visita casi siempre sale alta: basta una parte con señales.</small>'}</div>
           </div>
           <div class="fi-rp-hall">${hallazgos(t)}</div>
@@ -1663,7 +1676,7 @@
   // ---------------------------------------------------------------- recorrido guiado
   const PASOS_FICHA = [
     { titulo: 'La ficha técnica', texto: '<p>Resume en una página lo que dicen los datos satelitales sobre una subcuenca: si hay señales de pérdida de bosque, cómo está el que queda y qué tan conectado está. Se puede descargar en PDF de dos formas: un resumen de 2 páginas o la ficha completa.</p>' },
-    { sel: '.fi-score', titulo: 'La preevaluación', texto: 'Puntaje de 0 a 6,5 que suma señales de deterioro de varias fuentes según reglas transparentes. «Alta» significa <b>prioridad para verificar en campo</b>, no daño confirmado.' },
+    { sel: '.fi-score', titulo: 'La preevaluación', texto: window.CHCP.mt8Activa(st.data) ? 'Pérdida de bosque entre 2020 y 2025, en % del bosque de 2020 por año, según JRC y Hansen en el mismo píxel. Alta ≥ 0,5 %; Media ≥ 0,2 %. Indica dónde verificar primero, no confirma deforestación.' : 'Puntaje de 0 a 6,5 que suma señales de deterioro de varias fuentes según reglas transparentes. «Alta» significa <b>prioridad para verificar en campo</b>, no daño confirmado.' },
     { sel: '#fi-map', titulo: 'El mapa', texto: 'Parches de bosque oficial 2021 por importancia para la conectividad, brechas que convendría cerrar y ríos del IGNTG. Los corredores del Almanaque Azul están en su propio mapa, en «Mapas temáticos».' },
     { sel: '.fi-gal-sec', titulo: 'Mapas temáticos', texto: 'Cada mapa muestra una fuente distinta sobre el mismo territorio: cobertura oficial, estado del bosque (JRC), pérdida (Hansen), cambio (ESRI), vigor (NDVI) y dónde coinciden las señales.' },
     { sel: '#fi-indicadores', titulo: 'Comparación con las demás subcuencas', texto: 'Cada indicador dice si esta subcuenca está mejor o peor que las otras. Verde = más favorable; rojo = de las más afectadas.' },

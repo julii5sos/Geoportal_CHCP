@@ -162,5 +162,11 @@ def anadir_mt2026_8(salida: dict[str, Any], dir_datos: Any) -> None:
         # Aporte del corredor de MT-2026.7 (puntaje de visita − puntaje de cambios); no depende de la señal.
         p7 = t.get("preevaluacion") or {}
         aporte = round(p7["puntaje_visita"] - p7["puntaje"], 2) if p7.get("puntaje_visita") is not None and p7.get("puntaje") is not None else None
-        t["mt2026_8"] = {**r, "aporte_corredor": aporte, "prioridad_visita": mt.prioridad_visita(r.get("prioridad"), aporte)}
+        t["mt2026_8"] = {**{k: v for k, v in r.items() if k != "sitios"}, "aporte_corredor": aporte,
+                         "prioridad_visita": mt.prioridad_visita(r.get("prioridad"), aporte)}
+        # Con MT-2026.8 activa, los sitios de campo salen de la pérdida 2020–2025 (scripts/sitios_mt2026_8.py).
+        if activa.get("version") == "MT-2026.8" and r.get("sitios") is not None:
+            t["sitios_mt2026_7"] = t.get("sitios")
+            t["sitios"] = r["sitios"]
+            t["sitios_metodo"] = "MT-2026.8"
 
