@@ -270,7 +270,63 @@
     return mascara;
   }
 
-  const api = { RESISTENCIA, CLASES, C, FUERA_BOSQUE, BANDA_RIBERA, reducir, reducirClases, clasificar, superficie, resistencias, remuestrear, composicion, costoAcumulado, trazar, mejorCelda, franja, resumir, rasterizar };
+
+  /** Ventana [x0, y0, x1, y1) que contiene todas las máscaras, ampliada `margen` celdas. */
+  function ventana(mascaras, w, h, margen) {
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (const m of mascaras) for (let i = 0; i < m.length; i += 1) if (m[i]) {
+      const x = i % w, y = (i - x) / w;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    if (x1 < 0) return null;
+    return [Math.max(0, x0 - margen), Math.max(0, y0 - margen), Math.min(w, x1 + margen + 1), Math.min(h, y1 + margen + 1)];
+  }
+
+  /** Copia la ventana [x0, y0, x1, y1) de una malla de ancho w. */
+  function recortar(v, w, [x0, y0, x1, y1]) {
+    if (!v) return null;
+    const ww = x1 - x0, out = new v.constructor(ww * (y1 - y0));
+    for (let y = y0; y < y1; y += 1) out.set(v.subarray(y * w + x0, y * w + x1), (y - y0) * ww);
+    return out;
+  }
+
+  /**
+   * Enlaces de menor costo que unen todas las máscaras en una sola red (árbol de expansión
+   * mínima de Kruskal sobre el costo acumulado entre cada par). Devuelve las aristas elegidas,
+   * cada una con su ruta de celdas; las máscaras sin ninguna celda transitable quedan fuera.
+   */
+  function enlacesMinimos(res, w, h, mascaras, paso) {
+    const n = mascaras.length;
+    const validas = mascaras.map((m) => m.some((v, i) => v && Number.isFinite(res[i])));
+    const costos = mascaras.map((m, k) => (validas[k] ? costoAcumulado(res, w, h, m, paso) : null));
+    const pares = [];
+    for (let i = 0; i < n; i += 1) for (let j = i + 1; j < n; j += 1) {
+      if (!costos[i] || !validas[j]) continue;
+      const celda = mejorCelda(costos[i].costo, mascaras[j]);
+      if (celda >= 0 && Number.isFinite(costos[i].costo[celda])) pares.push({ i, j, costo: costos[i].costo[celda], celda });
+    }
+    pares.sort((a, b) => a.costo - b.costo);
+    const padre = [...Array(n).keys()];
+    const raiz = (x) => { while (padre[x] !== x) { padre[x] = padre[padre[x]]; x = padre[x]; } return x; };
+    const elegidos = [];
+    for (const p of pares) {
+      const a = raiz(p.i), b = raiz(p.j);
+      if (a === b) continue;
+      padre[a] = b;
+      // La ruta va de la celda de llegada (en j) a la fuente (en i); se quitan las celdas interiores
+      // de ambos extremos, dejando una de borde, para medir solo lo que queda entre las dos partes.
+      let ruta = trazar(costos[p.i].previo, p.celda);
+      let ini = 0, fin = ruta.length - 1;
+      while (ini < fin && mascaras[p.j][ruta[ini + 1]]) ini += 1;
+      while (fin > ini && mascaras[p.i][ruta[fin - 1]]) fin -= 1;
+      ruta = ruta.slice(ini, fin + 1);
+      elegidos.push({ i: p.i, j: p.j, costo: p.costo, ruta, toca: ruta.length <= 2 });
+    }
+    const grupos = new Set(mascaras.map((_, k) => (validas[k] ? raiz(k) : -1 - k)));
+    return { enlaces: elegidos, validas, redes: grupos.size };
+  }
+
+  const api = { RESISTENCIA, CLASES, C, FUERA_BOSQUE, BANDA_RIBERA, reducir, reducirClases, clasificar, superficie, resistencias, remuestrear, composicion, costoAcumulado, trazar, mejorCelda, franja, resumir, rasterizar, ventana, recortar, enlacesMinimos };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else raiz.CHCP_RUTAS = api;
 })(typeof window !== 'undefined' ? window : globalThis);

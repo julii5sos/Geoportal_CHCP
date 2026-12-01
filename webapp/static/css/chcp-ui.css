@@ -1442,3 +1442,6 @@ html.fi-pdf .fi-visita-nota[hidden] { display:block; }
 .an-estado { margin:8px 0 0; font-size:13px; color:#4a5668; min-height:1.2em; }
 .an-acciones { display:flex; gap:10px; justify-content:flex-end; margin-top:12px; }
 @media (max-width:640px) { .an-form { grid-template-columns:1fr 1fr; } }
+/* Simulador: números de las partes de «Mi polígono» */
+.leaflet-tooltip.rs-mio-n { background:#fff; border:1.5px solid #8a6d00; color:#3d3000; font-weight:700; font-size:11px; padding:0 5px; border-radius:9px; box-shadow:none; }
+.leaflet-tooltip.rs-mio-n::before { display:none; }

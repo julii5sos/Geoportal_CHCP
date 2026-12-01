@@ -16,6 +16,20 @@
       </div>
       <p class="rs-hint" id="rs-hint"></p>
     </div>
+    <div class="rs-block" id="rs-mio">
+      <span class="rs-paso-t">Mi polígono (opcional)</span>
+      <p class="rs-note">Traiga el polígono que dibujó o subió en «Mi geometría» de la Plataforma, o suba aquí un KML o GeoJSON (por ejemplo, varias fincas). Se calculan los enlaces entre sus partes y con el bosque principal, y las rutas al Corredor Mesoamericano.</p>
+      <div class="rs-tools">
+        <button class="btn btn-s" id="rs-mio-traer" type="button">Traer de la Plataforma</button>
+        <label class="btn btn-s" for="rs-mio-file">Subir archivo</label>
+        <input id="rs-mio-file" type="file" accept=".geojson,.json,.kml" hidden>
+      </div>
+      <p class="rs-hint" id="rs-mio-info"></p>
+      <div class="rs-tools" id="rs-mio-acciones" hidden>
+        <button class="btn btn-s" id="rs-mio-calc" type="button">Calcular enlaces y rutas</button>
+        <button class="rs-link" id="rs-mio-quitar" type="button">Quitar</button>
+      </div>
+    </div>
     <div class="rs-block" id="rs-paso3">
       <span class="rs-paso-t">3. Arme y compare escenarios</span>
       <div class="rs-scen" role="tablist" id="rs-scen">

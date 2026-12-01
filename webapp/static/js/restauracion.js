@@ -459,6 +459,7 @@
 
   function limpiarRutas() {
     if (st.rutas.capa) st.map.removeLayer(st.rutas.capa);
+    if (mio.capaEnlaces) { st.map.removeLayer(mio.capaEnlaces); mio.capaEnlaces = null; }
     st.rutas.capa = null; st.rutas.ultimo = null;
     $('#rs-rutas').innerHTML = ''; $('#rs-rutas').hidden = true;
   }
@@ -478,6 +479,12 @@
       const [px, py] = b.aPixel(lon, lat).map(Math.floor);
       parche = new Uint8Array(b.w * b.h); if (px >= 0 && py >= 0 && px < b.w && py < b.h) parche[py * b.w + px] = 1;
     }
+    await rutasDesdeMascara(parche, { id, titulo: `del parche #${id}`, etiqueta: `el parche <b>#${id}</b>`, area: st.areas.get(id) ?? feat.properties.area_ha });
+  }
+
+  /** Rutas desde una máscara de la malla de rutas (un parche o el polígono de la persona). */
+  async function rutasDesdeMascara(parche, info) {
+    const b = await baseRutas();
     const desdeParche = RC.costoAcumulado(b.res, b.w, b.h, parche, b.paso);
     const rutas = b.tramos.filter((t) => t.n).map((t) => {
       const dentro = t.celdas.some((v, i) => v && parche[i]);
@@ -487,7 +494,8 @@
       return { tramo: t, alcanzable: true, dentro, ruta, optimo: t.costo[ini], resumen: RC.resumir(ruta, b.clase, b.w, b.paso),
         composicion: RC.composicion(ruta, b.clase, b.codigos, b.w, b.paso) };
     }).sort((x, y) => (x.alcanzable ? x.optimo : Infinity) - (y.alcanzable ? y.optimo : Infinity));
-    st.rutas.ultimo = { id, area: st.areas.get(id) ?? feat.properties.area_ha, rutas, desdeParche };
+    if (!info.mio && mio.capaEnlaces) { st.map.removeLayer(mio.capaEnlaces); mio.capaEnlaces = null; mio.enlaces = null; }
+    st.rutas.ultimo = { ...info, rutas, desdeParche };
     pintarRutas();
   }
 
@@ -532,8 +540,8 @@
     }).join('');
     const r = RC.RESISTENCIA;
     const sinTramos = !u.rutas.length;
-    $('#rs-rutas').innerHTML = `
-      <div class="rs-res-head"><h2>Rutas del parche #${u.id} al Corredor Biológico Mesoamericano</h2><button class="btn btn-s" type="button" id="rs-rutas-cerrar">Quitar rutas</button></div>
+    $('#rs-rutas').innerHTML = `${u.mio ? tablaEnlacesMio() : ''}
+      <div class="rs-res-head"><h2>Rutas ${esc(u.titulo)} al Corredor Biológico Mesoamericano</h2><button class="btn btn-s" type="button" id="rs-rutas-cerrar">Quitar rutas</button></div>
       ${window.CHCP.procedencia(st.data, 'C', st.data.territorios.chcp, '<span>Rutas de menor costo calculadas en su navegador</span>')}
       ${sinTramos ? `<p class="rs-warn">Ningún tramo del Corredor Mesoamericano cae dentro de la cuenca${b.margen ? ` ni a menos de ${number(b.margen / 1000, 0)} km de ella` : ''}.</p>` : `
       <table class="fi-table rs-table rs-rutas-t"><thead><tr><th>Tramo de destino</th><th>Longitud</th><th>Por bosque</th><th>Fuera del bosque<small>a restaurar</small></th><th>Sobre agua</th><th>Zona construida</th></tr></thead><tbody>${filas}</tbody></table>
@@ -552,6 +560,165 @@
     $('#rs-rutas-cerrar').addEventListener('click', limpiarRutas);
     $('#rs-tol')?.addEventListener('change', (e) => { st.rutas.tolerancia = Number(e.target.value); pintarRutas(); });
   }
+
+
+  // ---------------------------------------------------------------- mi polígono
+  // El polígono que la persona dibujó o subió en la Plataforma (o un KML/GeoJSON subido aquí):
+  // rutas desde él al Corredor Mesoamericano y enlaces de menor costo entre sus partes y con
+  // el bosque principal de su entorno. Se calcula en el navegador, sobre la malla fina de la
+  // cobertura (sin reducir), en una ventana alrededor del polígono.
+  const CLAVE_MIO = 'chcp-mi-geometria';
+  const MARGEN_MIO_M = 3000;
+  const mio = { geo: null, capa: null, enlaces: null, capaEnlaces: null };
+  const BOSQUE_CL = new Set([RC.C.bosque, RC.C.bosque_degradado, RC.C.bosque_ribera]);
+  function geoGuardada() {
+    try { return JSON.parse(localStorage.getItem(CLAVE_MIO) || 'null')?.geo || null; } catch (_) { return null; }
+  }
+  const partesMio = () => P.poligonos(mio.geo).map((c) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: c } }));
+  function pintarMio() {
+    if (mio.capa) st.map.removeLayer(mio.capa);
+    mio.capa = null;
+    $('#rs-mio-acciones').hidden = !mio.geo;
+    if (!mio.geo) { $('#rs-mio-info').textContent = ''; return; }
+    const partes = partesMio();
+    mio.capa = L.layerGroup(partes.map((f, k) => L.geoJSON(f, { style: { color: '#8a6d00', weight: 2, fillColor: '#f2c94c', fillOpacity: 0.75 } })
+      .bindTooltip(partes.length > 1 ? String(k + 1) : 'Mi polígono', { permanent: partes.length > 1, direction: 'center', className: 'rs-mio-n' }))).addTo(st.map);
+    $('#rs-mio-info').textContent = `${partes.length > 1 ? `${partes.length} polígonos, ` : ''}${hectares(P.areaHa(mio.geo), 1)} en total.`;
+  }
+  function usarMio(geo, encuadrar = true) {
+    const partes = P.poligonos(geo);
+    if (!partes.length) { $('#rs-mio-info').textContent = 'No se encontró ningún polígono (use GeoJSON en WGS 84 o KML).'; return false; }
+    mio.geo = partes.length === 1 ? { type: 'Polygon', coordinates: partes[0] } : { type: 'MultiPolygon', coordinates: partes };
+    mio.enlaces = null;
+    pintarMio();
+    if (encuadrar && mio.capa) st.map.fitBounds(L.featureGroup(mio.capa.getLayers()).getBounds(), { padding: [40, 40], maxZoom: 15 });
+    return true;
+  }
+  function quitarMio() {
+    mio.geo = null; mio.enlaces = null;
+    if (mio.capaEnlaces) st.map.removeLayer(mio.capaEnlaces);
+    mio.capaEnlaces = null;
+    pintarMio();
+    if (st.rutas.ultimo?.mio) limpiarRutas();
+  }
+  /** Máscara de cada parte en una malla; una parte menor que una celda ocupa la celda de su centro. */
+  function mascarasPartes(aPixel, w, h) {
+    return partesMio().map((f) => {
+      const m = RC.rasterizar(f, aPixel, w, h);
+      if (!m.some(Boolean)) {
+        const anillo = f.geometry.coordinates[0];
+        const c = anillo.reduce((s, p) => [s[0] + p[0] / anillo.length, s[1] + p[1] / anillo.length], [0, 0]);
+        const [px, py] = aPixel(c[0], c[1]).map(Math.floor);
+        if (px >= 0 && py >= 0 && px < w && py < h) m[py * w + px] = 1;
+      }
+      return m;
+    });
+  }
+  /** Mayor parche de bosque (8 vecinos) dentro de la ventana: el bosque principal del entorno. */
+  function bosquePrincipal(clase, w, h) {
+    const etiqueta = new Int32Array(w * h).fill(-1), pila = [];
+    let mejor = -1, tam = 0, k = 0;
+    for (let i = 0; i < clase.length; i += 1) {
+      if (etiqueta[i] >= 0 || !BOSQUE_CL.has(clase[i])) continue;
+      let n = 0; etiqueta[i] = k; pila.push(i);
+      while (pila.length) {
+        const j = pila.pop(); n += 1;
+        const x = j % w, y = (j - x) / w;
+        for (let dy = -1; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const q = ny * w + nx;
+          if (etiqueta[q] < 0 && BOSQUE_CL.has(clase[q])) { etiqueta[q] = k; pila.push(q); }
+        }
+      }
+      if (n > tam) { tam = n; mejor = k; }
+      k += 1;
+    }
+    const m = new Uint8Array(w * h);
+    for (let i = 0; i < m.length; i += 1) m[i] = etiqueta[i] === mejor ? 1 : 0;
+    return { mascara: m, celdas: tam };
+  }
+  async function enlacesMio() {
+    const E = await capasEntorno();
+    const { m } = E, W = E.w, H = E.h;
+    const aPix = P.transformador(m.limites, W, H);
+    const paso = m.tamano_pixel_m || 100;
+    const completas = mascarasPartes(aPix, W, H);
+    const vent = RC.ventana(completas, W, H, Math.ceil(MARGEN_MIO_M / paso));
+    if (!vent) return null;
+    const [x0, y0, x1, y1] = vent, w = x1 - x0, h = y1 - y0;
+    const clase = RC.recortar(E.clase, W, vent), codigos = RC.recortar(E.detalle, W, vent);
+    const res = RC.resistencias(clase);
+    const partes = completas.map((mk) => RC.recortar(mk, W, vent));
+    const principal = bosquePrincipal(clase, w, h);
+    // Toca el bosque principal si alguna celda de la parte está en él o junto a él (8 vecinos).
+    const junto = (i) => { const x = i % w, y = (i - x) / w; for (let dy = -1; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < w && ny < h && principal.mascara[ny * w + nx]) return true; } return false; };
+    const tocan = partes.map((mk) => mk.some((v, i) => v && junto(i)));
+    // Lo que queda dentro de los polígonos de la persona no se cuenta como tramo a restaurar.
+    const claseMedida = clase.slice();
+    partes.forEach((mk) => { for (let i = 0; i < mk.length; i += 1) if (mk[i]) claseMedida[i] = RC.C.bosque; });
+    const r = RC.enlacesMinimos(res, w, h, [...partes, principal.mascara], paso);
+    const [[sur, oeste], [norte, este]] = m.limites;
+    const Rm = 6378137, merc = (lon, lat) => [Rm * lon * Math.PI / 180, Rm * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360))];
+    const [mx0, my0] = merc(oeste, sur), [mx1, my1] = merc(este, norte);
+    const malla = { w, aLonLat: (px, py) => { const x = mx0 + (px + x0) / W * (mx1 - mx0), y = my1 - (py + y0) / H * (my1 - my0); return [x / Rm * 180 / Math.PI, (2 * Math.atan(Math.exp(y / Rm)) - Math.PI / 2) * 180 / Math.PI]; } };
+    const n = partes.length;
+    const enlaces = r.enlaces.map((e) => ({ ...e, resumen: RC.resumir(e.ruta, claseMedida, w, paso), composicion: RC.composicion(e.ruta, claseMedida, codigos, w, paso), linea: lineaRuta(malla, e.ruta) }));
+    return { n, paso, enlaces, tocan, principal_ha: principal.celdas * paso * paso / 10_000, redes: r.redes, nombre: (k) => (k === n ? 'bosque principal' : `${n > 1 ? 'polígono ' : 'su polígono'}${n > 1 ? k + 1 : ''}`) };
+  }
+  async function analizarMio() {
+    if (!mio.geo || !st.areas) return;
+    if (!st.rutas.activo) modo(true);
+    const caja = $('#rs-rutas');
+    caja.hidden = false;
+    caja.innerHTML = '<p class="rs-note">Calculando los enlaces entre sus polígonos y el bosque principal…</p>';
+    await new Promise((ok) => setTimeout(ok, 30));
+    try { mio.enlaces = await enlacesMio(); } catch (error) { mio.enlaces = null; caja.innerHTML = `<p class="rs-warn">${esc(error.message)}</p>`; return; }
+    if (mio.capaEnlaces) st.map.removeLayer(mio.capaEnlaces);
+    const capas = [];
+    (mio.enlaces?.enlaces || []).forEach((e) => {
+      if (e.linea.length < 2) return;
+      const fuera = e.resumen.fuera_bosque_km;
+      capas.push(L.polyline(e.linea, { color: '#fff', weight: 6, opacity: 0.9, interactive: false }));
+      capas.push(L.polyline(e.linea, { color: fuera > 0 ? '#c8321e' : '#2e7d32', weight: 3.5, dashArray: '6 5' })
+        .bindTooltip(`Enlace ${esc(mio.enlaces.nombre(e.i))} con ${esc(mio.enlaces.nombre(e.j))}: ${number(e.resumen.longitud_km, 2)} km, ${fuera > 0 ? `<b>${number(fuera, 2)} km fuera del bosque</b>` : 'todo por bosque'}`));
+    });
+    mio.capaEnlaces = L.layerGroup(capas).addTo(st.map);
+    mio.capa?.eachLayer((l) => l.bringToFront());
+    const b = await baseRutas();
+    const union = mascarasPartes(b.aPixel, b.w, b.h).reduce((u, mk) => { for (let i = 0; i < u.length; i += 1) u[i] = u[i] || mk[i]; return u; }, new Uint8Array(b.w * b.h));
+    await rutasDesdeMascara(union, { mio: true, titulo: 'de su polígono', etiqueta: '<b>su polígono</b>', area: P.areaHa(mio.geo) });
+  }
+  function tablaEnlacesMio() {
+    const x = mio.enlaces;
+    if (!x) return '';
+    const ancho = Number($('#rs-ancho').value || 100);
+    const fuera = x.enlaces.reduce((t, e) => t + e.resumen.fuera_bosque_km, 0);
+    const conFuera = x.enlaces.filter((e) => e.resumen.fuera_bosque_km > 0);
+    const km = (v) => `${number(v, v >= 1 ? 1 : 2)} km`;
+    const filas = x.enlaces.map((e) => `<tr${e.resumen.fuera_bosque_km > 0 ? ' class="on"' : ''}><td>${esc(x.nombre(e.i))} con ${esc(x.nombre(e.j))}</td><td>${km(e.resumen.longitud_km)}</td><td><b>${e.resumen.fuera_bosque_km > 0 ? km(e.resumen.fuera_bosque_km) : 'todo por bosque'}</b></td><td>${e.resumen.fuera_bosque_km > 0 ? textoComposicion(e.composicion, 0, 'km', 3) : ''}</td></tr>`).join('');
+    // Partes ya unidas al bosque principal solo por enlaces que van por bosque.
+    const padre = [...Array(x.n + 1).keys()];
+    const raiz = (k) => { while (padre[k] !== k) k = padre[k]; return k; };
+    x.enlaces.filter((e) => e.resumen.fuera_bosque_km < 0.005).forEach((e) => { padre[raiz(e.i)] = raiz(e.j); });
+    const nUnidas = [...Array(x.n).keys()].filter((k) => x.tocan[k] || raiz(k) === raiz(x.n)).length;
+    return `<h2>Enlaces entre sus polígonos y el bosque principal</h2>
+      <p class="rs-note">${x.n > 1 ? `<b>${nUnidas} de ${x.n}</b> polígonos ya están unidos por bosque continuo con` : nUnidas ? 'Su polígono ya está unido por bosque continuo con' : 'Su polígono no está unido por bosque continuo con'} el bosque principal de su entorno (${hectares(x.principal_ha, 0)} dentro de ${number(MARGEN_MIO_M / 1000, 0)} km alrededor). ${fuera > 0 ? `Para unir ${x.n > 1 ? 'todos en una sola red' : 'su polígono con ese bosque'} hacen falta <b>${km(fuera)} fuera del bosque</b> en ${conFuera.length} enlace${conFuera.length > 1 ? 's' : ''}: unas <b>${hectares(fuera * 1000 * ancho / 10_000, 1)}</b> con una franja de ${ancho} m (cambie el ancho en el paso 3).` : 'Los enlaces de menor costo van todos por bosque: conviene protegerlo.'}</p>
+      ${x.enlaces.length ? `<table class="fi-table rs-table rs-rutas-t"><thead><tr><th>Enlace</th><th>Longitud</th><th>Fuera del bosque<small>a restaurar</small></th><th>Qué corta</th></tr></thead><tbody>${filas}</tbody></table>` : ''}
+      ${x.redes > 1 ? '<p class="rs-warn">Algunas partes no se pudieron unir dentro de la ventana evaluada (sin datos de cobertura o rodeadas de agua).</p>' : ''}
+      <p class="rs-note">Enlaces de menor costo (árbol de expansión mínima) con las mismas resistencias que las rutas, sobre celdas de ${number(x.paso, 0)} m. Las líneas rojas cruzan tierra sin bosque; las verdes van por bosque.</p>`;
+  }
+  $('#rs-mio-traer').addEventListener('click', () => { const g = geoGuardada(); if (g && usarMio(g)) analizarMio(); });
+  $('#rs-mio-file').addEventListener('change', async (e) => {
+    const archivo = e.target.files[0]; if (!archivo) return;
+    let geo = null;
+    try { const texto = await archivo.text(); geo = /\.kml$/i.test(archivo.name) ? P.leerKml(texto) : JSON.parse(texto); } catch (_) { geo = null; }
+    e.target.value = '';
+    if (usarMio(geo)) analizarMio();
+  });
+  $('#rs-mio-calc').addEventListener('click', analizarMio);
+  $('#rs-mio-quitar').addEventListener('click', quitarMio);
+  $('#rs-mio-traer').disabled = !geoGuardada();
 
 
   // ---------------------------------------------------------------- capas de contexto
@@ -786,14 +953,14 @@
     const alc = u.rutas.filter((r) => r.alcanzable);
     const dentro = alc.find((r) => r.dentro), mejor = alc.find((r) => !r.dentro);
     const frases = [];
-    if (dentro) frases.push(`El parche <b>#${u.id}</b> de ${nombre} (${hectares(u.area)}) ya está dentro del tramo <b>${esc(dentro.tramo.nombre)}</b> del Corredor Biológico Mesoamericano.`);
+    if (dentro) frases.push(`${u.etiqueta.replace(/^./, (c) => c.toUpperCase())} (${hectares(u.area)}) ya está dentro del tramo <b>${esc(dentro.tramo.nombre)}</b> del Corredor Biológico Mesoamericano.`);
     if (mejor) {
       const x = mejor.resumen;
-      frases.push(`Desde el parche <b>#${u.id}</b> de ${nombre} (${hectares(u.area)}), la ruta de menor costo llega al tramo <b>${esc(mejor.tramo.nombre)}</b> en <b>${number(x.longitud_km, 1)} km</b>: ${x.fuera_bosque_km >= 0.05 ? `${number(x.por_bosque_km, 1)} km van por bosque y <b>${number(x.fuera_bosque_km, 1)} km</b> están fuera del bosque, que serían los que habría que restaurar.` : 'todo el recorrido va por bosque, así que en ese trayecto no haría falta restaurar: conviene proteger el bosque por donde pasa.'}`);
+      frases.push(`Desde ${u.etiqueta}${u.mio ? '' : ` de ${nombre}`} (${hectares(u.area)}), la ruta de menor costo llega al tramo <b>${esc(mejor.tramo.nombre)}</b> en <b>${number(x.longitud_km, 1)} km</b>: ${x.fuera_bosque_km >= 0.05 ? `${number(x.por_bosque_km, 1)} km van por bosque y <b>${number(x.fuera_bosque_km, 1)} km</b> están fuera del bosque, que serían los que habría que restaurar.` : 'todo el recorrido va por bosque, así que en ese trayecto no haría falta restaurar: conviene proteger el bosque por donde pasa.'}`);
       const otras = alc.filter((r) => !r.dentro && r !== mejor);
       if (otras.length) frases.push(`También hay ruta ${otras.map((r) => `al tramo ${esc(r.tramo.nombre)} (${number(r.resumen.longitud_km, 1)} km)`).join(' y ')}. Haga clic en otro parche del mapa para ver sus rutas.`);
     }
-    if (!dentro && !mejor) frases.push(`No hay ruta posible desde el parche #${u.id} hasta el Corredor Mesoamericano dentro del área evaluada.`);
+    if (!dentro && !mejor) frases.push(`No hay ruta posible desde ${u.etiqueta} hasta el Corredor Mesoamericano dentro del área evaluada.`);
     pintarRespuesta(caja, '¿Cómo conectar un bosque con el Corredor Mesoamericano?', frases,
       'Es una ruta hipotética de menor costo, calculada con resistencias supuestas para cada cobertura: no es un corredor oficial ni garantiza que la fauna la use. Antes de restaurar hay que verificar en campo.',
       'Cobertura SINIA 2021, JRC 2025 y ESRI 2024 | ríos del IGNTG | entorno de 25 km alrededor de la cuenca | tramos del corredor: Almanaque Azul');
@@ -848,6 +1015,8 @@
       ${item(sim('<line x1="3" y1="8" x2="31" y2="8" stroke="#fff" stroke-width="6"/><line x1="3" y1="8" x2="31" y2="8" stroke="#7b1fa2" stroke-width="3.5"/>'), 'Ruta de menor costo', 'evita agua y zonas sin bosque', 'rutas')}
       ${item(sim('<line x1="3" y1="8" x2="31" y2="8" stroke="#fff" stroke-width="5"/><line x1="3" y1="8" x2="31" y2="8" stroke="#7b1fa2" stroke-width="2.6" stroke-dasharray="6 4"/>'), 'Ruta a otro tramo', 'una opción por cada tramo del corredor', 'rutas')}
       ${item(sim('<rect x="2" y="3" width="30" height="10" rx="2" fill="#7b1fa2" fill-opacity="0.38"/>'), 'Franja de alternativas', 'rutas casi igual de buenas', 'rutas')}
+      ${item(sim('<rect x="4" y="2" width="26" height="12" rx="2" fill="#f2c94c" fill-opacity="0.75" stroke="#8a6d00" stroke-width="1.4"/>'), 'Mi polígono', 'traído de la Plataforma o subido aquí')}
+      ${item(sim('<line x1="3" y1="8" x2="31" y2="8" stroke="#fff" stroke-width="5"/><line x1="3" y1="8" x2="31" y2="8" stroke="#c8321e" stroke-width="3" stroke-dasharray="5 4"/>'), 'Enlace entre mis polígonos', 'rojo si cruza tierra sin bosque; verde si va por bosque')}
     </ul></div>
     <div class="rs-lg-grupo"><h3>Referencia</h3><ul>
       ${item(sim('<line x1="3" y1="8" x2="31" y2="8" stroke="#fff" stroke-width="3"/>', '#5b6b5e'), 'Límite de la subcuenca', '', 'borde')}
@@ -904,7 +1073,7 @@
     if (st.areas) dibujar();
   });
   $('#rs-limpiar').addEventListener('click', () => { st.escenarios[st.esc] = []; if (st.areas) actualizar(); });
-  $('#rs-ancho').addEventListener('change', () => { if (st.areas) { prioridades(); actualizar(); responderRestaurar(); } });
+  $('#rs-ancho').addEventListener('change', () => { if (st.rutas.ultimo?.mio) pintarRutas(); if (st.areas) { prioridades(); actualizar(); responderRestaurar(); } });
   $('#rs-cob-chk').addEventListener('change', (e) => alternarCobertura(e.target.checked));
   $('#rs-rib-chk').addEventListener('change', (e) => alternarRibera(e.target.checked));
   $('#rs-umbral-sel').addEventListener('change', (e) => { if (!st.areas) return; st.umbral = Number(e.target.value); construirRed(st.id, false); });
@@ -925,6 +1094,7 @@
     for (const c of candidatas.slice(0, 10)) { st.ejemplo = c.id; await cargar(c.id); if (conBrechas()) break; }
   } else { st.ejemplo = PREGUNTA ? conRed.id : null; await cargar(conRed.id); }
   if (parametros.get('modo') === 'rutas' && !$('#rs-rutas-btn').disabled) { modo(true); rutasDelParcheMayor(); }
+  if (parametros.get('poligono') === '1' && st.areas) { const g = geoGuardada(); if (g && usarMio(g)) analizarMio(); }
 
   // ---------------------------------------------------------------- recorrido guiado
   const PASOS = [
