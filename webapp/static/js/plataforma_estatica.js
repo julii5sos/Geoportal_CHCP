@@ -540,7 +540,7 @@
     const otras = Object.values(st.data.territorios).filter((y) => y.id !== 'chcp' && y.mt2026_8?.tasa_anual_pct != null);
     const puesto = x.id !== 'chcp' && p.tasa_anual_pct != null ? 1 + otras.filter((y) => y.mt2026_8.tasa_anual_pct > p.tasa_anual_pct).length : null;
     const resp = respuesta(p.nucleo_ha >= 0.18
-      ? `<b>Hay pérdida reciente:</b> entre 2020 y 2025, JRC o Hansen marcan <b>${hectares(p.nucleo_ha, 1)}</b> del bosque de 2020 (${hectares(p.bosque_2020_ha, 0)}), es decir <b>${q.fmt(q.valor)}</b>. Prioridad <b>${esc(String(q.clase).toLowerCase())}</b>${q.visita !== q.clase ? `; de visita, <b>${esc(String(q.visita).toLowerCase())}</b> por estar en corredores` : ''}.${puesto ? ` Es la ${puesto}.ª de ${otras.length} subcuencas por tasa de pérdida.` : ''}`
+      ? `<b>Hay pérdida reciente:</b> entre 2020 y 2025 se perdieron <b>${hectares(p.nucleo_ha, 1)}</b> del bosque de 2020 (${hectares(p.bosque_2020_ha, 0)}), es decir <b>${q.fmt(q.valor)}</b>. ${window.CHCP.desgloseFuentes(p)}. Prioridad <b>${esc(String(q.clase).toLowerCase())}</b>${q.visita !== q.clase ? `; de visita, <b>${esc(String(q.visita).toLowerCase())}</b> por estar en corredores` : ''}.${puesto ? ` Es la ${puesto}.ª de ${otras.length} subcuencas por tasa de pérdida.` : ''}`
       : '<b>Sin señal reciente:</b> JRC y Hansen no marcan pérdida de bosque entre 2020 y 2025 (menos de 0.18 ha).');
     const fila = (n, v, nota) => `<div class="mc"><span>${n}</span><b>${v == null ? '—' : hectares(v, 1)}</b>${nota ? `<small>${nota}</small>` : ''}</div>`;
     return `${resp}

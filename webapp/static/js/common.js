@@ -66,6 +66,13 @@
       fmt: (v) => (v == null ? '—' : `${number(v, 1)} pts`), nombreValor: 'Puntaje de preevaluación (0–6.5)', breaks: [1, 2, 3, 4.5], p };
   }
 
+  // Qué fuente marca qué: «JRC o Hansen» dicho con las hectáreas de cada una y las que comparten.
+  function desgloseFuentes(p) {
+    const f = p?.fuentes_ha || {}, jrc = f.jrc || 0, han = f.hansen || 0, n = p?.nucleo_ha || 0;
+    if (!(n > 0)) return '';
+    const ambas = Math.max(0, jrc + han - n), d = (v) => hectares(v, v < 10 ? 1 : 0);
+    return `JRC TMF marca ${d(jrc)} (bosque que pasó a deforestado o degradado) y Hansen GFC ${d(han)} (pérdida de copa, incluida la cosecha de plantaciones)${ambas >= 0.05 ? `; ${d(ambas)} las marcan las dos y se cuentan una sola vez` : ''}`;
+  }
   async function api(path, options = {}) {
     if (window.CHCP_STATIC) {
       // Sitio estático (GitHub Pages): solo datos precalculados, sin Earth Engine.
@@ -265,6 +272,6 @@
 
   // Alcance de la preevaluación: la misma frase en todo el geoportal.
   const ALCANCE_PREEV = 'La preevaluación es una herramienta de priorización por convergencia de evidencia satelital que orienta la verificación de campo. No estima la superficie de pérdida de bosque ni tiene una exactitud validada.';
-  window.CHCP = {ALCANCE_PREEV, preev, mt8Activa, COLOR_PRIORIDAD, ORDEN_PRIORIDAD, $, $$, escapeHtml, number, hectares, api, mapFile, valFile, hidroFile, serieFile, cobFile, consultarActualizacion, pendiente, procedencia, toast, readPortalState, writePortalState, normalizeSearch, mapaBase, BASES_MAPA, divisor};
+  window.CHCP = {ALCANCE_PREEV, preev, desgloseFuentes, mt8Activa, COLOR_PRIORIDAD, ORDEN_PRIORIDAD, $, $$, escapeHtml, number, hectares, api, mapFile, valFile, hidroFile, serieFile, cobFile, consultarActualizacion, pendiente, procedencia, toast, readPortalState, writePortalState, normalizeSearch, mapaBase, BASES_MAPA, divisor};
 })();
 

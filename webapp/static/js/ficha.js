@@ -148,7 +148,7 @@
     const NOMBRE_FUENTE = { tmf: 'JRC TMF', hansen: 'Hansen GFC', esri: 'ESRI LULC', gedi: 'GEDI', ndvi: 'NDVI Sentinel-2' };
     const suman = Object.keys(NOMBRE_FUENTE).filter((k) => p.senales?.[k]).map((k) => `${NOMBRE_FUENTE[k]} (${number(p.aportes?.[k] ?? 0, 1)})`);
     const lista = suman.length > 1 ? `${suman.slice(0, -1).join(', ')} y ${suman[suman.length - 1]}` : suman[0];
-    frases.push(p.mt8 || p.mt8poli ? `<b>Preevaluación.</b> ${frasePreev(p, t.poligono ? 'El área' : esc(t.nombre))}; prioridad de visita ${esc(p.prioridad_visita || '—')}.`
+    frases.push(p.mt8 || p.mt8poli ? `<b>Preevaluación.</b> ${frasePreev(p, t.poligono ? 'El área' : esc(t.nombre))}; prioridad de visita ${esc(p.prioridad_visita || '—')}.${p.mt8 && p.mt8.nucleo_ha > 0 ? ` ${window.CHCP.desgloseFuentes(p.mt8)}.` : ''}`
       : `<b>Preevaluación.</b> ${number(p.puntaje, 1)} de ${number(p.puntaje_maximo, 1)} puntos (prioridad ${esc(p.prioridad)}); prioridad de visita ${esc(p.prioridad_visita || '—')}. ${suman.length ? `Suman puntos: ${esc(lista)}.` : 'Ninguna fuente supera su umbral.'}`);
     const pr = t.id === 'chcp' ? null : puesto(t, 'perdida_reciente_pct_anual');
     if (pr) frases.push(`<b>Frente a las demás subcuencas.</b> Por pérdida reciente en proporción a su bosque ocupa el puesto ${pr.pos} de ${pr.n}: ${tercio(pr)}.${window.CHCP.mt8Activa(st.data) ? '' : ' Esta comparación distingue mejor entre subcuencas que la prioridad, que en territorios extensos casi siempre es Alta.'}`);
