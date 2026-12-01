@@ -37,8 +37,1123 @@
     "jrc_acumulado": 53409.85
    },
    "avisos": []
+  },
+  "s0": {
+   "nombre": "Lago Alajuela",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 584.18,
+   "nucleo_ha": 3.91,
+   "corroborada_ha": 2.87,
+   "corroboracion_pct": 73.4,
+   "tasa_anual_pct": 0.134,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 2.07,
+    "hansen": 1.85,
+    "esri": 232.06,
+    "ndvi": 196.53
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 128.22
+   },
+   "avisos": []
+  },
+  "s1": {
+   "nombre": "Lago Gatún",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 3743.29,
+   "nucleo_ha": 83.98,
+   "corroborada_ha": 31.51,
+   "corroboracion_pct": 37.5,
+   "tasa_anual_pct": 0.449,
+   "prioridad": "Media",
+   "fuentes_ha": {
+    "jrc": 76.71,
+    "hansen": 9.05,
+    "esri": 634.63,
+    "ndvi": 441.46
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 756.65
+   },
+   "avisos": []
+  },
+  "s2": {
+   "nombre": "Lago Miraflores",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 8320.47,
+   "nucleo_ha": 79.43,
+   "corroborada_ha": 22.87,
+   "corroboracion_pct": 28.8,
+   "tasa_anual_pct": 0.191,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 44.46,
+    "hansen": 36.3,
+    "esri": 136.61,
+    "ndvi": 34.16
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 1613.42
+   },
+   "avisos": []
+  },
+  "s3": {
+   "nombre": "Qda. Ancha",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 1267.99,
+   "nucleo_ha": 75.15,
+   "corroborada_ha": 5.28,
+   "corroboracion_pct": 7.0,
+   "tasa_anual_pct": 1.185,
+   "prioridad": "Alta",
+   "fuentes_ha": {
+    "jrc": 19.21,
+    "hansen": 63.59,
+    "esri": 35.06,
+    "ndvi": 6.61
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 618.25
+   },
+   "avisos": []
+  },
+  "s4": {
+   "nombre": "Qda. Bonita",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 403.42,
+   "nucleo_ha": 2.43,
+   "corroborada_ha": 0.09,
+   "corroboracion_pct": 3.6,
+   "tasa_anual_pct": 0.121,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 0.79,
+    "hansen": 1.99,
+    "esri": 13.78,
+    "ndvi": 0.82
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 134.33
+   },
+   "avisos": []
+  },
+  "s5": {
+   "nombre": "Qda. Honda",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 537.25,
+   "nucleo_ha": 6.13,
+   "corroborada_ha": 1.4,
+   "corroboracion_pct": 22.8,
+   "tasa_anual_pct": 0.228,
+   "prioridad": "Media",
+   "fuentes_ha": {
+    "jrc": 6.13,
+    "hansen": 0.0,
+    "esri": 18.65,
+    "ndvi": 6.14
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 132.89
+   },
+   "avisos": []
+  },
+  "s6": {
+   "nombre": "Qda. La Leona",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 451.23,
+   "nucleo_ha": 14.21,
+   "corroborada_ha": 1.15,
+   "corroboracion_pct": 8.1,
+   "tasa_anual_pct": 0.63,
+   "prioridad": "Alta",
+   "fuentes_ha": {
+    "jrc": 1.04,
+    "hansen": 13.34,
+    "esri": 7.87,
+    "ndvi": 2.22
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 145.05
+   },
+   "avisos": []
+  },
+  "s7": {
+   "nombre": "Qda. La Tranquilla",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 677.29,
+   "nucleo_ha": 5.68,
+   "corroborada_ha": 0.0,
+   "corroboracion_pct": 0.0,
+   "tasa_anual_pct": 0.168,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 2.41,
+    "hansen": 4.42,
+    "esri": 1.38,
+    "ndvi": 0.0
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 244.38
+   },
+   "avisos": []
+  },
+  "s8": {
+   "nombre": "Quebrada Aguas Claras",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 1337.36,
+   "nucleo_ha": 27.24,
+   "corroborada_ha": 3.97,
+   "corroboracion_pct": 14.6,
+   "tasa_anual_pct": 0.407,
+   "prioridad": "Media",
+   "fuentes_ha": {
+    "jrc": 3.5,
+    "hansen": 24.45,
+    "esri": 23.84,
+    "ndvi": 2.43
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 253.13
+   },
+   "avisos": []
+  },
+  "s9": {
+   "nombre": "Quebrada Grande",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 813.1,
+   "nucleo_ha": 33.22,
+   "corroborada_ha": 7.75,
+   "corroboracion_pct": 23.3,
+   "tasa_anual_pct": 0.817,
+   "prioridad": "Alta",
+   "fuentes_ha": {
+    "jrc": 4.54,
+    "hansen": 29.34,
+    "esri": 72.2,
+    "ndvi": 11.34
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 316.13
+   },
+   "avisos": []
+  },
+  "s10": {
+   "nombre": "Quebrada del Medio",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 2163.74,
+   "nucleo_ha": 97.87,
+   "corroborada_ha": 37.91,
+   "corroboracion_pct": 38.7,
+   "tasa_anual_pct": 0.905,
+   "prioridad": "Alta",
+   "fuentes_ha": {
+    "jrc": 46.46,
+    "hansen": 71.56,
+    "esri": 84.99,
+    "ndvi": 33.61
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 1017.05
+   },
+   "avisos": []
+  },
+  "s11": {
+   "nombre": "Río Agua Salud",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 1660.08,
+   "nucleo_ha": 10.47,
+   "corroborada_ha": 2.37,
+   "corroboracion_pct": 22.6,
+   "tasa_anual_pct": 0.126,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 2.8,
+    "hansen": 7.76,
+    "esri": 6.32,
+    "ndvi": 2.78
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 328.78
+   },
+   "avisos": []
+  },
+  "s12": {
+   "nombre": "Río Aguas Claras",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 2848.18,
+   "nucleo_ha": 58.64,
+   "corroborada_ha": 7.03,
+   "corroboracion_pct": 12.0,
+   "tasa_anual_pct": 0.412,
+   "prioridad": "Media",
+   "fuentes_ha": {
+    "jrc": 18.42,
+    "hansen": 49.21,
+    "esri": 40.58,
+    "ndvi": 6.16
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 1141.08
+   },
+   "avisos": []
+  },
+  "s13": {
+   "nombre": "Río Aguas Sucias",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 4403.25,
+   "nucleo_ha": 121.51,
+   "corroborada_ha": 24.8,
+   "corroboracion_pct": 20.4,
+   "tasa_anual_pct": 0.552,
+   "prioridad": "Alta",
+   "fuentes_ha": {
+    "jrc": 42.21,
+    "hansen": 90.15,
+    "esri": 262.91,
+    "ndvi": 33.13
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 1920.63
+   },
+   "avisos": []
+  },
+  "s14": {
+   "nombre": "Río Baila Monos",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 2586.39,
+   "nucleo_ha": 44.78,
+   "corroborada_ha": 6.45,
+   "corroboracion_pct": 14.4,
+   "tasa_anual_pct": 0.346,
+   "prioridad": "Media",
+   "fuentes_ha": {
+    "jrc": 4.5,
+    "hansen": 41.07,
+    "esri": 52.12,
+    "ndvi": 3.32
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 543.82
+   },
+   "avisos": []
+  },
+  "s15": {
+   "nombre": "Río Benitez",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 531.01,
+   "nucleo_ha": 16.58,
+   "corroborada_ha": 0.26,
+   "corroboracion_pct": 1.6,
+   "tasa_anual_pct": 0.624,
+   "prioridad": "Alta",
+   "fuentes_ha": {
+    "jrc": 7.13,
+    "hansen": 11.92,
+    "esri": 0.55,
+    "ndvi": 0.35
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 162.26
+   },
+   "avisos": []
+  },
+  "s16": {
+   "nombre": "Río Boquerón",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 9999.02,
+   "nucleo_ha": 106.97,
+   "corroborada_ha": 6.13,
+   "corroboracion_pct": 5.7,
+   "tasa_anual_pct": 0.214,
+   "prioridad": "Media",
+   "fuentes_ha": {
+    "jrc": 35.63,
+    "hansen": 86.25,
+    "esri": 48.76,
+    "ndvi": 16.64
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 1776.87
+   },
+   "avisos": []
+  },
+  "s17": {
+   "nombre": "Río Caraña",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 1090.16,
+   "nucleo_ha": 5.8,
+   "corroborada_ha": 0.17,
+   "corroboracion_pct": 3.0,
+   "tasa_anual_pct": 0.106,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 5.8,
+    "hansen": 0.0,
+    "esri": 10.19,
+    "ndvi": 0.51
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 67.03
+   },
+   "avisos": []
+  },
+  "s18": {
+   "nombre": "Río Casaya",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 980.28,
+   "nucleo_ha": 1.15,
+   "corroborada_ha": 0.0,
+   "corroboracion_pct": 0.0,
+   "tasa_anual_pct": 0.023,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 1.15,
+    "hansen": 0.0,
+    "esri": 0.85,
+    "ndvi": 0.08
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 46.03
+   },
+   "avisos": []
+  },
+  "s19": {
+   "nombre": "Río Cañito",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 659.38,
+   "nucleo_ha": 33.54,
+   "corroborada_ha": 1.89,
+   "corroboracion_pct": 5.6,
+   "tasa_anual_pct": 1.017,
+   "prioridad": "Alta",
+   "fuentes_ha": {
+    "jrc": 0.26,
+    "hansen": 33.28,
+    "esri": 13.34,
+    "ndvi": 1.18
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 167.78
+   },
+   "avisos": []
+  },
+  "s20": {
+   "nombre": "Río Caño Quebrado",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 1856.27,
+   "nucleo_ha": 29.09,
+   "corroborada_ha": 14.06,
+   "corroboracion_pct": 48.3,
+   "tasa_anual_pct": 0.313,
+   "prioridad": "Media",
+   "fuentes_ha": {
+    "jrc": 4.05,
+    "hansen": 25.3,
+    "esri": 197.4,
+    "ndvi": 28.5
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 467.25
+   },
+   "avisos": []
+  },
+  "s21": {
+   "nombre": "Río Chagres",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 31916.53,
+   "nucleo_ha": 43.54,
+   "corroborada_ha": 3.63,
+   "corroboracion_pct": 8.3,
+   "tasa_anual_pct": 0.027,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 19.11,
+    "hansen": 29.72,
+    "esri": 72.81,
+    "ndvi": 43.25
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 812.1
+   },
+   "avisos": []
+  },
+  "s22": {
+   "nombre": "Río Chico",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 4632.59,
+   "nucleo_ha": 8.52,
+   "corroborada_ha": 0.18,
+   "corroboracion_pct": 2.1,
+   "tasa_anual_pct": 0.037,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 4.9,
+    "hansen": 6.8,
+    "esri": 0.0,
+    "ndvi": 1.6
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 160.62
+   },
+   "avisos": []
+  },
+  "s23": {
+   "nombre": "Río Chilibre",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 5585.79,
+   "nucleo_ha": 46.35,
+   "corroborada_ha": 5.17,
+   "corroboracion_pct": 11.2,
+   "tasa_anual_pct": 0.166,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 18.62,
+    "hansen": 29.58,
+    "esri": 264.72,
+    "ndvi": 43.53
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 1193.05
+   },
+   "avisos": []
+  },
+  "s24": {
+   "nombre": "Río Chilibrillo",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 3511.17,
+   "nucleo_ha": 56.65,
+   "corroborada_ha": 24.73,
+   "corroboracion_pct": 43.6,
+   "tasa_anual_pct": 0.323,
+   "prioridad": "Media",
+   "fuentes_ha": {
+    "jrc": 17.77,
+    "hansen": 42.53,
+    "esri": 291.62,
+    "ndvi": 51.37
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 935.02
+   },
+   "avisos": []
+  },
+  "s25": {
+   "nombre": "Río Ciricito",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 2522.29,
+   "nucleo_ha": 137.74,
+   "corroborada_ha": 15.68,
+   "corroboracion_pct": 11.4,
+   "tasa_anual_pct": 1.092,
+   "prioridad": "Alta",
+   "fuentes_ha": {
+    "jrc": 44.37,
+    "hansen": 107.89,
+    "esri": 77.67,
+    "ndvi": 12.02
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 2041.21
+   },
+   "avisos": []
+  },
+  "s26": {
+   "nombre": "Río Cirí Grande",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 13591.34,
+   "nucleo_ha": 543.42,
+   "corroborada_ha": 32.12,
+   "corroboracion_pct": 5.9,
+   "tasa_anual_pct": 0.8,
+   "prioridad": "Alta",
+   "fuentes_ha": {
+    "jrc": 149.65,
+    "hansen": 438.84,
+    "esri": 176.31,
+    "ndvi": 244.78
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 7423.39
+   },
+   "avisos": []
+  },
+  "s27": {
+   "nombre": "Río Culo Seco",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 369.8,
+   "nucleo_ha": 0.09,
+   "corroborada_ha": 0.0,
+   "corroboracion_pct": 0.8,
+   "tasa_anual_pct": 0.005,
+   "prioridad": "Baja",
+   "fuentes_ha": {
+    "jrc": 0.09,
+    "hansen": 0.0,
+    "esri": 5.75,
+    "ndvi": 1.12
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 4.37
+   },
+   "avisos": []
+  },
+  "s28": {
+   "nombre": "Río Frijoles",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 3280.72,
+   "nucleo_ha": 31.27,
+   "corroborada_ha": 5.59,
+   "corroboracion_pct": 17.9,
+   "tasa_anual_pct": 0.191,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 12.26,
+    "hansen": 25.28,
+    "esri": 10.28,
+    "ndvi": 4.51
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 252.05
+   },
+   "avisos": []
+  },
+  "s29": {
+   "nombre": "Río Frijolita",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 2417.42,
+   "nucleo_ha": 7.05,
+   "corroborada_ha": 1.27,
+   "corroboracion_pct": 18.1,
+   "tasa_anual_pct": 0.058,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 3.05,
+    "hansen": 4.18,
+    "esri": 121.36,
+    "ndvi": 5.73
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 172.09
+   },
+   "avisos": []
+  },
+  "s30": {
+   "nombre": "Río Gatuncillo",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 5375.17,
+   "nucleo_ha": 116.69,
+   "corroborada_ha": 30.17,
+   "corroboracion_pct": 25.9,
+   "tasa_anual_pct": 0.434,
+   "prioridad": "Media",
+   "fuentes_ha": {
+    "jrc": 16.87,
+    "hansen": 105.82,
+    "esri": 449.39,
+    "ndvi": 23.5
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 1540.89
+   },
+   "avisos": []
+  },
+  "s31": {
+   "nombre": "Río Gatún",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 10978.63,
+   "nucleo_ha": 578.65,
+   "corroborada_ha": 115.41,
+   "corroboracion_pct": 19.9,
+   "tasa_anual_pct": 1.054,
+   "prioridad": "Alta",
+   "fuentes_ha": {
+    "jrc": 161.07,
+    "hansen": 505.79,
+    "esri": 314.28,
+    "ndvi": 57.95
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 3904.16
+   },
+   "avisos": []
+  },
+  "s32": {
+   "nombre": "Río Gigantito",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 1182.48,
+   "nucleo_ha": 26.36,
+   "corroborada_ha": 10.71,
+   "corroboracion_pct": 40.6,
+   "tasa_anual_pct": 0.446,
+   "prioridad": "Media",
+   "fuentes_ha": {
+    "jrc": 12.47,
+    "hansen": 16.49,
+    "esri": 24.93,
+    "ndvi": 0.79
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 85.11
+   },
+   "avisos": []
+  },
+  "s33": {
+   "nombre": "Río La Puente",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 2548.08,
+   "nucleo_ha": 22.39,
+   "corroborada_ha": 3.37,
+   "corroboracion_pct": 15.0,
+   "tasa_anual_pct": 0.176,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 3.0,
+    "hansen": 19.74,
+    "esri": 26.87,
+    "ndvi": 2.49
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 250.21
+   },
+   "avisos": []
+  },
+  "s34": {
+   "nombre": "Río Las Cascadas",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 8827.14,
+   "nucleo_ha": 15.21,
+   "corroborada_ha": 1.97,
+   "corroboracion_pct": 12.9,
+   "tasa_anual_pct": 0.034,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 9.64,
+    "hansen": 5.75,
+    "esri": 184.89,
+    "ndvi": 5.84
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 543.71
+   },
+   "avisos": []
+  },
+  "s35": {
+   "nombre": "Río Limón",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 417.7,
+   "nucleo_ha": 5.58,
+   "corroborada_ha": 3.11,
+   "corroboracion_pct": 55.8,
+   "tasa_anual_pct": 0.267,
+   "prioridad": "Media",
+   "fuentes_ha": {
+    "jrc": 1.06,
+    "hansen": 4.61,
+    "esri": 32.85,
+    "ndvi": 4.13
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 96.73
+   },
+   "avisos": []
+  },
+  "s36": {
+   "nombre": "Río Los Hules",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 1775.37,
+   "nucleo_ha": 83.72,
+   "corroborada_ha": 23.77,
+   "corroboracion_pct": 28.4,
+   "tasa_anual_pct": 0.943,
+   "prioridad": "Alta",
+   "fuentes_ha": {
+    "jrc": 6.71,
+    "hansen": 80.94,
+    "esri": 164.43,
+    "ndvi": 28.15
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 553.61
+   },
+   "avisos": []
+  },
+  "s37": {
+   "nombre": "Río Mandinga",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 3828.06,
+   "nucleo_ha": 3.39,
+   "corroborada_ha": 0.0,
+   "corroboracion_pct": 0.0,
+   "tasa_anual_pct": 0.018,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 3.39,
+    "hansen": 0.0,
+    "esri": 7.6,
+    "ndvi": 3.18
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 692.22
+   },
+   "avisos": []
+  },
+  "s38": {
+   "nombre": "Río Moja Pollo",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 275.85,
+   "nucleo_ha": 10.11,
+   "corroborada_ha": 4.11,
+   "corroboracion_pct": 40.6,
+   "tasa_anual_pct": 0.733,
+   "prioridad": "Alta",
+   "fuentes_ha": {
+    "jrc": 7.99,
+    "hansen": 2.56,
+    "esri": 25.37,
+    "ndvi": 5.75
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 78.71
+   },
+   "avisos": []
+  },
+  "s39": {
+   "nombre": "Río Obispo",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 1159.16,
+   "nucleo_ha": 25.68,
+   "corroborada_ha": 16.78,
+   "corroboracion_pct": 65.3,
+   "tasa_anual_pct": 0.443,
+   "prioridad": "Media",
+   "fuentes_ha": {
+    "jrc": 12.43,
+    "hansen": 19.25,
+    "esri": 48.93,
+    "ndvi": 23.05
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 248.04
+   },
+   "avisos": []
+  },
+  "s40": {
+   "nombre": "Río Paja",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 2846.18,
+   "nucleo_ha": 138.47,
+   "corroborada_ha": 52.37,
+   "corroboracion_pct": 37.8,
+   "tasa_anual_pct": 0.973,
+   "prioridad": "Alta",
+   "fuentes_ha": {
+    "jrc": 14.48,
+    "hansen": 128.49,
+    "esri": 116.71,
+    "ndvi": 24.53
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 843.46
+   },
+   "avisos": []
+  },
+  "s41": {
+   "nombre": "Río Palenque I",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 426.87,
+   "nucleo_ha": 18.95,
+   "corroborada_ha": 1.47,
+   "corroboracion_pct": 7.8,
+   "tasa_anual_pct": 0.888,
+   "prioridad": "Alta",
+   "fuentes_ha": {
+    "jrc": 12.6,
+    "hansen": 12.82,
+    "esri": 12.23,
+    "ndvi": 3.57
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 126.04
+   },
+   "avisos": []
+  },
+  "s42": {
+   "nombre": "Río Palenque II",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 1131.57,
+   "nucleo_ha": 24.94,
+   "corroborada_ha": 6.33,
+   "corroboracion_pct": 25.4,
+   "tasa_anual_pct": 0.441,
+   "prioridad": "Media",
+   "fuentes_ha": {
+    "jrc": 6.09,
+    "hansen": 19.11,
+    "esri": 113.8,
+    "ndvi": 5.99
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 244.56
+   },
+   "avisos": []
+  },
+  "s43": {
+   "nombre": "Río Pelón",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 770.83,
+   "nucleo_ha": 0.12,
+   "corroborada_ha": 0.03,
+   "corroboracion_pct": 27.8,
+   "tasa_anual_pct": 0.003,
+   "prioridad": "Baja",
+   "fuentes_ha": {
+    "jrc": 0.12,
+    "hansen": 0.0,
+    "esri": 2.33,
+    "ndvi": 1.46
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 11.05
+   },
+   "avisos": []
+  },
+  "s44": {
+   "nombre": "Río Pequení",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 15702.29,
+   "nucleo_ha": 238.43,
+   "corroborada_ha": 9.24,
+   "corroboracion_pct": 3.9,
+   "tasa_anual_pct": 0.304,
+   "prioridad": "Media",
+   "fuentes_ha": {
+    "jrc": 100.69,
+    "hansen": 180.65,
+    "esri": 97.55,
+    "ndvi": 23.81
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 1512.6
+   },
+   "avisos": []
+  },
+  "s45": {
+   "nombre": "Río Pescado",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 1075.23,
+   "nucleo_ha": 9.75,
+   "corroborada_ha": 1.24,
+   "corroboracion_pct": 12.7,
+   "tasa_anual_pct": 0.181,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 1.15,
+    "hansen": 8.61,
+    "esri": 41.0,
+    "ndvi": 6.01
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 215.33
+   },
+   "avisos": []
+  },
+  "s46": {
+   "nombre": "Río Piedras",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 8090.9,
+   "nucleo_ha": 27.5,
+   "corroborada_ha": 1.32,
+   "corroboracion_pct": 4.8,
+   "tasa_anual_pct": 0.068,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 11.67,
+    "hansen": 20.25,
+    "esri": 5.59,
+    "ndvi": 10.53
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 552.86
+   },
+   "avisos": []
+  },
+  "s47": {
+   "nombre": "Río Salamanca",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 894.35,
+   "nucleo_ha": 7.67,
+   "corroborada_ha": 2.08,
+   "corroboracion_pct": 27.1,
+   "tasa_anual_pct": 0.172,
+   "prioridad": "Preventiva",
+   "fuentes_ha": {
+    "jrc": 0.18,
+    "hansen": 7.5,
+    "esri": 36.16,
+    "ndvi": 2.53
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 283.92
+   },
+   "avisos": []
+  },
+  "s48": {
+   "nombre": "Río Tinajones",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 1603.54,
+   "nucleo_ha": 23.53,
+   "corroborada_ha": 6.43,
+   "corroboracion_pct": 27.3,
+   "tasa_anual_pct": 0.294,
+   "prioridad": "Media",
+   "fuentes_ha": {
+    "jrc": 2.76,
+    "hansen": 20.95,
+    "esri": 94.79,
+    "ndvi": 18.81
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 475.49
+   },
+   "avisos": []
+  },
+  "s49": {
+   "nombre": "Río Trinidad",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 11827.12,
+   "nucleo_ha": 327.4,
+   "corroborada_ha": 24.44,
+   "corroboracion_pct": 7.5,
+   "tasa_anual_pct": 0.554,
+   "prioridad": "Alta",
+   "fuentes_ha": {
+    "jrc": 93.44,
+    "hansen": 268.17,
+    "esri": 204.68,
+    "ndvi": 91.23
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 5682.47
+   },
+   "avisos": []
+  },
+  "s50": {
+   "nombre": "Subcuenca L. Alajuela",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 6370.2,
+   "nucleo_ha": 96.62,
+   "corroborada_ha": 18.95,
+   "corroboracion_pct": 19.6,
+   "tasa_anual_pct": 0.303,
+   "prioridad": "Media",
+   "fuentes_ha": {
+    "jrc": 41.5,
+    "hansen": 67.83,
+    "esri": 693.75,
+    "ndvi": 63.95
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 2036.18
+   },
+   "avisos": []
+  },
+  "s51": {
+   "nombre": "Subcuenca L. Gatún",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 35676.36,
+   "nucleo_ha": 1162.96,
+   "corroborada_ha": 438.86,
+   "corroboracion_pct": 37.7,
+   "tasa_anual_pct": 0.652,
+   "prioridad": "Alta",
+   "fuentes_ha": {
+    "jrc": 343.34,
+    "hansen": 919.14,
+    "esri": 3259.5,
+    "ndvi": 335.38
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 8437.41
+   },
+   "avisos": []
+  },
+  "s52": {
+   "nombre": "Subcuenca L. Miraflores",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 3.55,
+   "nucleo_ha": 0.09,
+   "corroborada_ha": 0.0,
+   "corroboracion_pct": 0.0,
+   "tasa_anual_pct": 0.488,
+   "prioridad": "Baja",
+   "fuentes_ha": {
+    "jrc": 0.09,
+    "hansen": 0.0,
+    "esri": 0.53,
+    "ndvi": 0.0
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 0.85
+   },
+   "avisos": [
+    "Hay menos de 5 ha de bosque en 2020: la tasa es poco estable."
+   ]
   }
  },
  "errores": {},
- "generado": "2026-12-01T18:23:17"
+ "generado": "2026-12-01T18:51:43"
 }
