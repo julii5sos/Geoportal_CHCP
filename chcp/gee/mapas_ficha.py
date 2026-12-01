@@ -21,7 +21,7 @@ from typing import Any, Callable
 from chcp.gee.analisis_complementario import _ndvi
 from chcp.gee.analisis_temporal import _estado_y_mascara_valida_ee
 from chcp.gee.coberturas_sinia import COLORES as COLORES_SINIA, _imagen_categorias
-from chcp.gee.eri_gee import AREA_DRENAJE_ERI_KM2, construir_imagenes_eri
+from chcp.gee.eri_gee import AREA_DRENAJE_ERI_KM2, DEM_COPERNICUS, construir_imagenes_eri
 from chcp.gee.evaluacion_ecologica import _coincidence, _hansen
 from chcp.nucleo.eri_indicativo import CLASES_ERI
 from chcp.nucleo.metodologia_indice import PERIODOS_ANALISIS
@@ -136,7 +136,7 @@ def _distancia_cauce_m(ee):
 
 
 def _pendiente_pct(geometria, ee):
-    coleccion = ee.ImageCollection("COPERNICUS/DEM/GLO30").filterBounds(geometria).select("DEM")
+    coleccion = ee.ImageCollection(DEM_COPERNICUS).filterBounds(geometria).select("DEM")
     dem = coleccion.mosaic().setDefaultProjection(ee.Image(coleccion.first()).projection())
     return ee.Terrain.slope(dem).multiply(math.pi / 180).tan().multiply(100).rename("pendiente_pct")
 
