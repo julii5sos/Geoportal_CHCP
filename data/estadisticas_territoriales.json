@@ -6,9 +6,9 @@
  "procesamiento": {
   "tipo": "B",
   "descripcion": "Precalculado con Earth Engine (proceso reproducible)",
-  "fecha_procesamiento": "2026-12-01T18:15:08+00:00",
-  "version_codigo": "62670e73dcd4",
-  "workflow_run": "46712427668",
+  "fecha_procesamiento": "2026-12-01T20:32:41+00:00",
+  "version_codigo": "c78ff442624b",
+  "workflow_run": "46738776160",
   "repositorio": "julii5sos/Geoportal_CHCP",
   "metodologia": "MT-2026.7-DIAGNOSTICO-INTEGRADO",
   "version_datos": 4,
@@ -732,7 +732,8 @@
      "jrc_2025",
      "ndvi_cambio",
      "riparia",
-     "sinia_2021"
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -746,11 +747,10 @@
      "ndvi_cambio",
      "riparia",
      "sinia_2021",
-     "sinia_2021_detalle"
+     "sinia_2021_detalle",
+     "ventana_2026_8"
     ],
-    "errores": {
-     "ventana_2026_8": "EEException: User memory limit exceeded."
-    },
+    "errores": {},
     "rios": 749,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
    },
@@ -7936,28 +7936,30 @@
      749
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "coincidencia",
-     "riparia",
-     "gedi",
      "aux",
+     "coincidencia",
+     "eri",
      "esri_2024",
+     "esri_cambio",
+     "gedi",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "riparia",
+     "sinia_2021",
      "sinia_2021_detalle",
-     "eri"
+     "ventana_2026_8"
     ],
     "errores": {},
     "rios": 6,
@@ -30940,28 +30942,30 @@
      900
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "coincidencia",
-     "riparia",
-     "gedi",
      "aux",
+     "coincidencia",
+     "eri",
      "esri_2024",
+     "esri_cambio",
+     "gedi",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "riparia",
+     "sinia_2021",
      "sinia_2021_detalle",
-     "eri"
+     "ventana_2026_8"
     ],
     "errores": {},
     "rios": 14,
@@ -35680,5 +35684,5 @@
   }
  },
  "errores": {},
- "generado": "2026-12-01T19:56:41"
+ "generado": "2026-12-01T21:32:04"
 }
