@@ -74,12 +74,12 @@ def test_prioridad_de_visita_con_corredor():
 
 
 def test_regla_de_poligonos():
-    assert mt.clasificar_poligono(0.1, 30, 0.4)["clase"] == "Sin señal"
-    assert mt.clasificar_poligono(0.5, 3, 0.4)["clase"] == "Con señal"      # poco bosque: no se compara
+    assert mt.clasificar_poligono(0.1, 30, 0.4)["clase"] == "Baja"
+    assert mt.clasificar_poligono(0.5, 3, 0.4)["clase"] == "Preventiva"     # poco bosque: no se compara
     r = mt.clasificar_poligono(1.8, 30, 0.4)                                # 1.2 %/año frente a 0.4
     assert r["clase"] == "Alta" and r["veces_subcuenca"] == pytest.approx(3.0)
     assert mt.clasificar_poligono(0.6, 30, 0.4)["clase"] == "Media"         # 0.4 %/año: igual que la subcuenca
-    assert mt.clasificar_poligono(0.6, 30, None)["clase"] == "Con señal"
+    assert mt.clasificar_poligono(0.6, 30, None)["clase"] == "Preventiva"
 
 
 def test_el_navegador_usa_los_mismos_parametros_y_bits():

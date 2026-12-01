@@ -166,7 +166,7 @@
     else if (/ripar/i.test(t.eri?.componente_limitante_etiqueta || '')) out.push({ t: 'Revisar franjas riparias', i: 'sprout', why: 'La cercanía a cursos de agua es el componente más débil del ERI.', how: 'Verificar la cobertura en los márgenes de ríos y quebradas; la restauración riparia aporta a la conectividad y a la protección de suelos.' });
     const nd = t.ndvi;
     if (nd && nd.ndvi_disminucion > 0 && t.area_ha && nd.ndvi_disminucion / t.area_ha > 0.05) out.push({ t: 'Revisar descensos de vigor (NDVI)', i: 'trend', why: `${hectares(nd.ndvi_disminucion)} (${pct(nd.ndvi_disminucion / t.area_ha * 100, 0)} del territorio) perdieron ≥ 0.15 de NDVI entre 2020 y 2025.`, how: 'Contrastar con el mapa de señales coincidentes: si JRC o Hansen no confirman, puede tratarse de cultivos, sequía o nubes.' });
-    if ((p.mt8 || p.mt8poli ? ['Preventiva', 'Baja', 'Sin señal'].includes(p.prioridad) : p.puntaje < 1.5) && (sinia(t, 2021)?.forest_pct || 0) > 60) out.push({ t: 'Conservación y monitoreo preventivo', i: 'leaf', why: 'Bosque extenso y pocas señales de cambio.', how: 'Mantener el seguimiento anual y proteger la continuidad con subcuencas vecinas.' });
+    if ((p.mt8 || p.mt8poli ? ['Preventiva', 'Baja'].includes(p.prioridad) : p.puntaje < 1.5) && (sinia(t, 2021)?.forest_pct || 0) > 60) out.push({ t: 'Conservación y monitoreo preventivo', i: 'leaf', why: 'Bosque extenso y pocas señales de cambio.', how: 'Mantener el seguimiento anual y proteger la continuidad con subcuencas vecinas.' });
     if (!out.length) out.push({ t: 'Seguimiento anual', i: 'chart', why: 'No se activan reglas específicas.', how: 'Revisar la ficha tras cada actualización de datos.' });
     return out;
   }
@@ -1561,7 +1561,7 @@
   // Cifra principal de la preevaluación según la versión vigente.
   const tasaTxt = (v) => `${number(v ?? 0, 2)} % del bosque por año`;
   function frasePreev(p, sujeto) {
-    if (p.mt8poli) return `${sujeto} tiene <b>${hectares(p.mt8poli.central.nucleo, 2)}</b> de bosque de 2020 con señal de JRC o Hansen entre 2020 y 2025 (clase <b>${esc(p.prioridad)}</b>)`;
+    if (p.mt8poli) return `${sujeto} tiene <b>${hectares(p.mt8poli.central.nucleo, 2)}</b> de bosque de 2020 con señal de JRC o Hansen entre 2020 y 2025 (prioridad <b>${esc(p.prioridad)}</b>)`;
     if (p.mt8) return `${sujeto} perdió entre 2020 y 2025 <b>${hectares(p.mt8.nucleo_ha, 1)}</b> de su bosque de 2020, <b>${tasaTxt(p.mt8.tasa_anual_pct)}</b> (prioridad ${esc(String(p.prioridad).toLowerCase())})`;
     return `${sujeto} suma <b>${number(p.puntaje, 1)} de ${number(p.puntaje_maximo, 1)} puntos</b> (prioridad ${esc(String(p.prioridad).toLowerCase())})`;
   }
@@ -1599,7 +1599,7 @@
         confianza: R.confianza || (R.error_borde > 0.10 ? 'orientativo' : 'normal'), incertidumbre_borde: R.incertidumbre_borde ?? R.error_borde,
         limites: R.limites ? { ...R.limites, bosque_central_ha: n(a.sinia, 1), puntaje_central: R.puntaje, prioridad_central: R.prioridad } : null, partes: R.partes || [],
         superficie_ha: R.area_dibujada_ha && Math.abs(area - R.area_dibujada_ha) <= Math.max(0.02, R.error_borde || 0) * R.area_dibujada_ha ? R.area_dibujada_ha : area },
-      preevaluacion: { puntaje: R.puntaje, puntaje_maximo: 6.5, prioridad: R.mt8 ? R.mt8.clase : R.prioridad, prioridad_visita: R.mt8 ? R.mt8.clase : v.prioridad_visita, puntaje_visita: v.puntaje_integrado, mt8poli: R.mt8 || null,
+      preevaluacion: { puntaje: R.puntaje, puntaje_maximo: 6.5, prioridad: R.mt8 ? R.mt8.clase : R.prioridad, prioridad_visita: R.mt8 ? (R.mt8.visita || R.mt8.clase) : v.prioridad_visita, puntaje_visita: v.puntaje_integrado, mt8poli: R.mt8 || null,
         senales: R.senales, aportes: R.aportes, fuentes_deterioro: R.consistencia.fuentes_deterioro, consistencia: R.consistencia.nivel },
       jrc_ha: { tmf_estable: n(a.jrc, 1), tmf_degradacion: n(a.jrc, 2), tmf_deforestacion: n(a.jrc, 3), tmf_recuperacion: n(a.jrc, 4), tmf_agua: n(a.jrc, 5), tmf_otra_cobertura: n(a.jrc, 6) },
       hansen_post_2020_ha: m.hansen_post_2020_ha, serie_anual: serie,

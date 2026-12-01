@@ -559,14 +559,15 @@
     const rg = (k, d = 2) => `${hectares(c[k], d)} <small>(entre ${number(Math.min(m.minimo[k], m.maximo[k]), d)} y ${number(Math.max(m.minimo[k], m.maximo[k]), d)} ha)</small>`;
     const comp = m.veces_subcuenca == null ? (c.bosque_2020 < P.MT8.bosque_minimo_ha ? `El área tiene menos de ${number(P.MT8.bosque_minimo_ha, 0)} ha de bosque de 2020: es muy pequeña para comparar su tasa con la de la subcuenca.` : '')
       : `Su área pierde <b>${number(m.tasa_anual_pct, 2)} %</b> de su bosque por año; ${m.subcuencas_ref.length > 1 ? 'sus subcuencas' : `la subcuenca ${esc(m.subcuencas_ref[0])}`}, <b>${number(m.tasa_subcuenca_pct, 2)} %</b>: ${m.veces_subcuenca >= 1.05 ? `<b>${number(m.veces_subcuenca, 1)} veces más rápido</b>` : m.veces_subcuenca <= 0.95 ? (m.veces_subcuenca > 0 ? `unas <b>${number(1 / m.veces_subcuenca, 0)} veces más lento</b>` : 'sin pérdida en el área') : 'al mismo ritmo'}.`;
-    const texto = m.clase === 'Sin señal' ? '<b>Sin señal reciente:</b> JRC y Hansen no marcan pérdida en el bosque de 2020 de esta área entre 2020 y 2025.'
+    const texto = m.clase === 'Baja' ? '<b>Sin señal reciente:</b> JRC y Hansen no marcan pérdida en el bosque de 2020 de esta área entre 2020 y 2025.'
       : `<b>Hay pérdida reciente:</b> ${rg('nucleo')} del bosque de 2020 tienen señal de JRC o Hansen entre 2020 y 2025. ${comp}`;
-    const tablaPartes = m.partes.length > 1 ? `<details ${m.partes.length <= 20 ? 'open' : ''}><summary><b>Por parte (${m.partes.length})</b></summary>${tabla(['Parte', 'Bosque de 2020', 'Con señal 2020–2025', 'Tasa', 'Clase'], m.partes.map((q) => [String(q.parte), `${hectares(q.c.bosque_2020, 2)}`, `${hectares(q.c.nucleo, 2)} <small>(entre ${number(Math.min(q.mn.nucleo, q.mx.nucleo), 2)} y ${number(Math.max(q.mn.nucleo, q.mx.nucleo), 2)})</small>`, q.tasa_anual_pct == null ? '—' : `${number(q.tasa_anual_pct, 2)} %/año`, esc(q.clase)]))}</details>` : '';
+    const tablaPartes = m.partes.length > 1 ? `<details ${m.partes.length <= 20 ? 'open' : ''}><summary><b>Por parte (${m.partes.length})</b></summary>${tabla(['Parte', 'Bosque de 2020', 'Con señal 2020–2025', 'Tasa', 'Prioridad', 'Visita'], m.partes.map((q) => [String(q.parte), `${hectares(q.c.bosque_2020, 2)}`, `${hectares(q.c.nucleo, 2)} <small>(entre ${number(Math.min(q.mn.nucleo, q.mx.nucleo), 2)} y ${number(Math.max(q.mn.nucleo, q.mx.nucleo), 2)})</small>`, q.tasa_anual_pct == null ? '—' : `${number(q.tasa_anual_pct, 2)} %/año`, esc(q.clase), esc(q.visita || q.clase)]))}</details>` : '';
     return `${respuesta(texto)}
       ${card(`<div class="pc-hero"><div><span>Pérdida 2020–2025 en el área (MT-2026.8)</span><b>${hectares(c.nucleo, 2)}</b></div><em class="pc-prio" style="--c:${col}">${esc(m.clase)}</em></div>
-        ${m.clases.length > 1 ? `<p class="hint-p small">Por el borde del área, la clase podría ser ${esc(m.clases.join(' o '))}.</p>` : ''}
+        <p class="pc-lectura">Prioridad del área: <b>${esc(m.clase)}</b>. Prioridad de visita: <b>${esc(m.visita || m.clase)}</b>${m.visita === 'Muy alta' ? ', por estar en corredores' : ''}.</p>
+        ${m.clases.length > 1 ? `<p class="hint-p small">Por el borde del área, la prioridad podría ser ${esc(m.clases.join(' o '))}.</p>` : ''}
         ${tabla(['', 'Valor y límites por borde'], [['Bosque de 2020', rg('bosque_2020')], ['Con señal JRC o Hansen', rg('nucleo')], ['Señal JRC', rg('jrc')], ['Señal Hansen', rg('hansen')], ['Corroborada por ESRI o NDVI', rg('corroborada')]])}
-        <p class="hint-p small">En áreas dibujadas la clase compara el área con su subcuenca: Alta si hay pérdida (≥ ${P.MT8.nucleo_minimo_ha} ha) y su tasa supera la de la subcuenca; Media si la iguala o es menor; «Con señal» si hay pérdida pero menos de ${number(P.MT8.bosque_minimo_ha, 0)} ha de bosque para comparar; Sin señal si no hay pérdida. La medición es la misma que en las subcuencas: píxeles de bosque de 2020 con señal en 2020–2025.</p>
+        <p class="hint-p small">En áreas dibujadas la prioridad compara el área con su subcuenca: Alta si hay pérdida (≥ ${P.MT8.nucleo_minimo_ha} ha) y su tasa supera la de la subcuenca; Media si la iguala o es menor; Preventiva si hay pérdida pero menos de ${number(P.MT8.bosque_minimo_ha, 0)} ha de bosque para comparar; Baja si no hay pérdida. Muy alta (de visita) es Alta dentro de corredores, igual que en las subcuencas. La medición es la misma que en las subcuencas: píxeles de bosque de 2020 con señal en 2020–2025.</p>
         ${m.sin_capa.length ? `<p class="rs-warn">${esc(m.sin_capa.join(', '))} aún no tiene la capa 2020–2025: esa parte del área no entra en estas cifras.</p>` : ''}${tablaPartes}`, 'pc-score')}`;
   }
   function panelPreev() {
@@ -1061,13 +1062,18 @@
       const sb = ref.reduce((t, r) => t + (r.bosque_2020_ha || 0), 0), sn = ref.reduce((t, r) => t + (r.nucleo_ha || 0), 0);
       const tasaSub = P.tasaAnual(sn, sb);
       const V = (a) => P.ventanaHa(a.ventana);
+      // Aporte del corredor (el mismo de las subcuencas) y prioridad de visita: Muy alta = Alta + aporte ≥ 1.
+      const aporteDe = (a) => P.prioridadVisita(0, { intersecta: a.corredor_ha > 0, porcentaje_aoi_en_corredores: a.area_ha ? a.corredor_ha / a.area_ha * 100 : 0, intersecta_mesoamericano: a.meso }, null).aporte_corredor;
+      const visitaDe = (clase, aporte) => (clase === 'Alta' && aporte >= 1 ? 'Muy alta' : clase);
       const c = V(acc), mn = V(accMin), mx = V(accMax);
       const sinCapa = subs.filter((f) => !(st.data.territorios[f.properties.id]?.mapas?.valores || []).includes('ventana_2026_8')).map((f) => f.properties.nombre);
       mt8 = { central: c, minimo: mn, maximo: mx, tasa_subcuenca_pct: tasaSub, subcuencas_ref: subs.map((f) => f.properties.nombre), sin_capa: sinCapa,
         ...P.clasificarPoligono(c.nucleo, c.bosque_2020, tasaSub),
         clases: [...new Set([P.clasificarPoligono(mn.nucleo, mn.bosque_2020, tasaSub).clase, P.clasificarPoligono(c.nucleo, c.bosque_2020, tasaSub).clase, P.clasificarPoligono(mx.nucleo, mx.bosque_2020, tasaSub).clase])],
-        partes: porParte.map((q, k) => ({ parte: k + 1, c: V(q.c), mn: V(q.min), mx: V(q.max) })).filter((q) => q.c.bosque_2020 > 0 || q.c.nucleo > 0)
-          .map((q) => ({ ...q, ...P.clasificarPoligono(q.c.nucleo, q.c.bosque_2020, tasaSub) })) };
+        partes: porParte.map((q, k) => ({ parte: k + 1, c: V(q.c), mn: V(q.min), mx: V(q.max), aporte: aporteDe(q.c) })).filter((q) => q.c.bosque_2020 > 0 || q.c.nucleo > 0)
+          .map((q) => { const r = P.clasificarPoligono(q.c.nucleo, q.c.bosque_2020, tasaSub); return { ...q, ...r, visita: visitaDe(r.clase, q.aporte) }; }) };
+      mt8.aporte_corredor = aporteDe(acc);
+      mt8.visita = visitaDe(mt8.clase, mt8.aporte_corredor);
     }
     const evMin = P.evaluar(accMin, estructura), evMax = P.evaluar(accMax, estructura), evC = P.evaluar(acc, estructura);
     const incert = P.incertidumbreBorde(acc.area_ha, accMin.area_ha, accMax.area_ha);
