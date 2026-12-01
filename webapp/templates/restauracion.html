@@ -6,50 +6,57 @@
     <div class="rs-block" id="rs-paso1">
       <div class="rs-top"><span class="rs-kicker">Simulador, escenarios hipotéticos</span><button type="button" class="ayuda-btn" id="rs-ayuda" aria-label="Cómo se usa: recorrido guiado" title="Cómo se usa">?</button></div>
       <h1>¿Dónde restaurar para reconectar el bosque?</h1>
-      <label class="rs-field">1. Elija la subcuenca<select id="rs-select"></select></label>
+      <label class="rs-field">Subcuenca<select id="rs-select"></select></label>
     </div>
     <div class="rs-block" id="rs-paso2">
-      <span class="rs-paso-t">2. ¿Qué quiere hacer?</span>
-      <div class="rs-modos" role="radiogroup" aria-label="Modo del simulador">
-        <button type="button" class="rs-modo on" id="rs-modo-rest" role="radio" aria-checked="true"><b>Restaurar brechas</b><small>Haga clic en una línea roja del mapa o una dos parches</small></button>
-        <button type="button" class="rs-modo" id="rs-rutas-btn" role="radio" aria-checked="false"><b>Rutas al Corredor Mesoamericano</b><small>Haga clic en un parche para ver por dónde conectaría</small></button>
+      <span class="rs-paso-t">¿Qué quiere lograr?</span>
+      <div class="rs-modos rs-tareas" role="radiogroup" aria-label="Tarea del simulador">
+        <button type="button" class="rs-modo on" id="rs-modo-rest" data-tarea="red" role="radio" aria-checked="true"><b>Reconectar el bosque</b><small>Unir las redes de bosque de la subcuenca y llevar la red principal al corredor</small></button>
+        <button type="button" class="rs-modo" id="rs-rutas-btn" data-tarea="corredor" role="radio" aria-checked="false"><b>Conectar con el Corredor Mesoamericano</b><small>Haga clic en un parche y vea por dónde llegaría al corredor</small></button>
+        <button type="button" class="rs-modo" id="rs-modo-mio" data-tarea="finca" role="radio" aria-checked="false"><b>Trabajar con mi finca</b><small>Armar mi propio corredor dentro de mi área, hasta el Mesoamericano</small></button>
       </div>
       <p class="rs-hint" id="rs-hint"></p>
     </div>
-    <div class="rs-block" id="rs-mio">
-      <span class="rs-paso-t">Mi polígono (opcional)</span>
-      <p class="rs-note">Traiga el polígono que dibujó o subió en «Mi geometría» de la Plataforma, o suba aquí un KML o GeoJSON (por ejemplo, varias fincas). Se calculan los enlaces entre sus partes y con el bosque principal, y las rutas al Corredor Mesoamericano.</p>
+    <div class="rs-block" id="rs-mio" data-tareas="finca" hidden>
+      <span class="rs-paso-t">Mi finca o polígono</span>
+      <p class="rs-note">Traiga el polígono que dibujó o subió en «Mi geometría» de la Plataforma, o suba aquí un KML o GeoJSON (por ejemplo, varias fincas). El simulador abre la subcuenca donde está y calcula los enlaces entre sus partes, con el bosque principal y con el Corredor Mesoamericano.</p>
       <div class="rs-tools">
         <button class="btn btn-s" id="rs-mio-traer" type="button">Traer de la Plataforma</button>
         <label class="btn btn-s" for="rs-mio-file">Subir archivo</label>
         <input id="rs-mio-file" type="file" accept=".geojson,.json,.kml" hidden>
       </div>
       <p class="rs-hint" id="rs-mio-info"></p>
+      <label class="rs-check" id="rs-dentro-l" hidden><input type="checkbox" id="rs-dentro" checked> Sugerir solo brechas que tocan mi polígono <button type="button" class="rs-i" data-def="dentro" aria-label="Qué significa">i</button></label>
       <div class="rs-tools" id="rs-mio-acciones" hidden>
         <button class="btn btn-s" id="rs-mio-calc" type="button">Calcular enlaces y rutas</button>
         <button class="rs-link" id="rs-mio-quitar" type="button">Quitar</button>
       </div>
     </div>
-    <div class="rs-block" id="rs-paso3">
-      <span class="rs-paso-t">3. Arme y compare escenarios</span>
+    <div class="rs-block rs-accion" id="rs-accion" data-tareas="red finca">
+      <button class="btn rs-sugerir" id="rs-sugerir" type="button">Sugerirme dónde restaurar</button>
+      <p class="rs-note" id="rs-sugerir-nota">Elige, una tras otra, las franjas que más mejoran la conectividad por hectárea y las pone en el mapa. También puede hacer clic en una <b class="rs-rojo">línea roja</b> <button type="button" class="rs-i" data-def="brecha" aria-label="Qué significa">i</button> del mapa para añadir una brecha a mano.</p>
+      <label class="rs-check"><input type="checkbox" id="rs-rios" checked> Dar preferencia a franjas junto a ríos y quebradas <button type="button" class="rs-i" data-def="rios" aria-label="Qué significa">i</button></label>
+    </div>
+    <div class="rs-block" id="rs-paso3" data-tareas="red finca">
+      <span class="rs-paso-t">Sus franjas de restauración <button type="button" class="rs-i" data-def="franja" aria-label="Qué significa">i</button></span>
       <div class="rs-scen" role="tablist" id="rs-scen">
         <button role="tab" data-s="A" aria-selected="true">Escenario A</button>
         <button role="tab" data-s="B" aria-selected="false">Escenario B</button>
       </div>
       <div class="rs-tools">
         <button class="btn btn-s" id="rs-unir" type="button">Unir dos parches</button>
-        <label>Ancho de la franja<select id="rs-ancho"><option value="30">30 m</option><option value="60">60 m</option><option value="100" selected>100 m</option><option value="150">150 m</option><option value="200">200 m</option></select></label>
+        <label><span>Ancho de la franja <button type="button" class="rs-i" data-def="ancho" aria-label="Qué significa">i</button></span><select id="rs-ancho"><option value="30">30 m</option><option value="60">60 m</option><option value="100" selected>100 m</option><option value="150">150 m</option><option value="200">200 m</option></select></label>
       </div>
       <ul class="rs-list" id="rs-list"></ul>
-      <button class="rs-link" id="rs-limpiar" type="button">Vaciar este escenario</button>
+      <button class="rs-link" id="rs-limpiar" type="button">Quitar todas las franjas</button>
     </div>
-    <div class="rs-block" id="rs-paso4"><h2>Sugerencias</h2>
+    <div class="rs-block" id="rs-paso4" data-tareas="red finca"><h2>Las mejores brechas</h2>
       <p class="rs-note" id="rs-prior-nota"></p><ol class="rs-prior" id="rs-prior"></ol>
-      <button class="btn btn-s" type="button" id="rs-plan-btn">Proponer un plan de 8 enlaces</button><div id="rs-plan"></div></div>
+      <button class="btn btn-s" type="button" id="rs-plan-btn">Ver el plan de 8 enlaces paso a paso</button><div id="rs-plan"></div></div>
     <details class="rs-help rs-avanzado" id="rs-avanzado">
-      <summary>Opciones avanzadas</summary>
-      <label class="rs-field" title="Distancia máxima entre parches para considerarlos conectados. 500 m es el umbral del método original.">Umbral de análisis<select id="rs-umbral-sel"><option value="500">500 m (original)</option></select></label>
-      <label class="rs-field" title="Ancho a partir del cual se supone que un enlace funciona plenamente; por debajo rinde en proporción a su ancho.">Ancho funcional de referencia<select id="rs-ref"><option value="60">60 m</option><option value="100" selected>100 m</option><option value="200">200 m</option></select></label>
+      <summary>Supuestos del análisis</summary>
+      <label class="rs-field"><span>Distancia de análisis <button type="button" class="rs-i" data-def="umbral" aria-label="Qué significa">i</button></span><select id="rs-umbral-sel"><option value="500">500 m (original)</option></select></label>
+      <label class="rs-field"><span>Ancho funcional de referencia <button type="button" class="rs-i" data-def="efectividad" aria-label="Qué significa">i</button></span><select id="rs-ref"><option value="60">60 m</option><option value="100" selected>100 m</option><option value="200">200 m</option></select></label>
       <label class="rs-check"><input type="checkbox" id="rs-excluir" checked> Excluir brechas que cruzan agua o zonas construidas</label>
       <p class="rs-note">Parches a menos de <b id="rs-umbral">500 m</b> forman una misma red. El bosque con borde punteado está fuera de la subcuenca (hasta 1 km) y se incluye para no partir la red en la divisoria.</p>
     </details>
@@ -65,6 +72,7 @@
     </div>
     <div class="rs-legend" id="rs-legend"></div>
     <div class="rs-results rs-rutas" id="rs-rutas" aria-live="polite" hidden></div>
+    <div class="rs-pop" id="rs-pop" role="tooltip" hidden></div>
     <div class="rs-results" id="rs-results" aria-live="polite"></div>
   </section>
 </main>
