@@ -418,9 +418,13 @@ def _reintentable(exc: Exception) -> bool:
 
 MAX_NIVELES_DIVISION = 2  # malla completa → 3×3 bloques → 3×3 sub-bloques; no más
 LADO_BLOQUE = 1200  # píxeles por lado de cada bloque en mallas finas
+# Capas que agotan la memoria de Earth Engine con bloques grandes (ventana_2026_8 reduce ESRI 10 m y
+# NDVI a 30 m): en la cuenca completa fallaba con «User memory limit exceeded».
+LADO_BLOQUE_CAPA = {"ventana_2026_8": 400}
 
 
-def descargar_valores(imagen, geometria, malla: dict[str, Any], ee, partes: int = 1, nivel: int = 0):
+def descargar_valores(imagen, geometria, malla: dict[str, Any], ee, partes: int = 1, nivel: int = 0,
+                      lado_bloque: int | None = None):
     """Matriz float de la capa en la malla (fuera del territorio = SIN_DATO).
 
     Si Earth Engine rechaza la reproyección por tamaño (capas con reproyección
@@ -435,10 +439,11 @@ def descargar_valores(imagen, geometria, malla: dict[str, Any], ee, partes: int 
     expresion = imagen.toFloat().clip(geometria).unmask(SIN_DATO, False).rename("v")
     grid = malla["grid"]
     lado = max(grid["dimensions"]["width"], grid["dimensions"]["height"])
-    if partes == 1 and nivel == 0 and lado > LADO_BLOQUE:
+    bloque_max = lado_bloque or LADO_BLOQUE
+    if partes == 1 and nivel == 0 and lado > bloque_max:
         # Mallas finas: se piden por bloques desde el principio (un solo bloque de 3000 × 3000
         # supera con facilidad el tiempo de Earth Engine); queda un nivel de división de reserva.
-        partes, nivel = math.ceil(lado / LADO_BLOQUE), 1
+        partes, nivel = math.ceil(lado / bloque_max), 1
     if partes == 1:
         try:
             return ee.data.computePixels({"expression": expresion, "fileFormat": "NUMPY_NDARRAY", "grid": grid})["v"]
@@ -478,7 +483,8 @@ def generar_mapas(geojson: dict[str, Any], destino, *, ee_module, capas: list[st
     claves = capas or [c["clave"] for c in CAPAS] + list(CAPAS_SOLO_VALOR)
 
     def una_capa(clave: str) -> None:
-        valores = descargar_valores(_imagen_capa(clave, geometria, ee), geometria, malla, ee)
+        valores = descargar_valores(_imagen_capa(clave, geometria, ee), geometria, malla, ee,
+                                    lado_bloque=LADO_BLOQUE_CAPA.get(clave))
         if clave in CAPAS_POR_CLAVE:
             (destino / f"{clave}.png").write_bytes(png(colorear(valores_para_color(clave, valores), CAPAS_POR_CLAVE[clave])))
         if clave in CODIFICACION_VALORES:

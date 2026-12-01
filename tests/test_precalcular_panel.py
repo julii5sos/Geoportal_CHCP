@@ -64,6 +64,9 @@ class MallaFinaTests(unittest.TestCase):
         self.assertIn("objetivo_m", modulo._malla({"id": "s49"}))
         # Rehacer una capa suelta en una subcuenca aún gruesa conserva su malla.
         self.assertEqual(modulo._malla({"id": "s49"}, {"tamano_pixel_m": 40.3, "dimensiones": [331, 901]}), {"max_pixeles": 900})
+        # Subcuenca no migrada que ya estaba cerca de 10 m (Quebrada del Medio, 900 × 749 a 10.1 m).
+        self.assertEqual(modulo._malla({"id": "s10"}, {"tamano_pixel_m": 10.1, "dimensiones": [900, 749]}), {"max_pixeles": 900})
+        self.assertIn("objetivo_m", modulo._malla({"id": "s49"}, {"tamano_pixel_m": 10.1, "dimensiones": [1321, 3601]}))
 
     def test_remuestreo_vecino_mas_cercano(self):
         import numpy as np

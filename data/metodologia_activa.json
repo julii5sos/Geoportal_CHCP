@@ -1,0 +1,6 @@
+{
+ "version": "MT-2026.8",
+ "activada": "2026-12-01",
+ "cortes": {"alta": 0.5, "media": 0.2},
+ "nota": "Cortes revisados con los datos de diciembre de 2026: caen en huecos naturales de las tasas (Alta más baja 0.552, Media más alta 0.449; Media más baja 0.214, Preventiva más alta 0.191)."
+}
