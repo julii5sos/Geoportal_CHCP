@@ -106,14 +106,18 @@
         ...ll.map((p) => L.circleMarker(p, { radius: 4.5, color: '#fff', weight: 1, fillColor: color, fillOpacity: 1 })),
       ]);
       const corta = cr?.fuera_m > 0 ? `<br>Corta el bosque: ${textoComposicion(cr.composicion)}` : '';
-      g.eachLayer((l) => { l.bindTooltip(`Brecha de ${number(c.d, 0)} m entre parches #${c.a} y #${c.b}.${malo ? ` <b>Cruza ${esc(textoCruce(cr))}</b>: excluida de las prioridades.` : ''}${corta} <br>Clic para restaurar en el escenario ${st.esc}.`); l.on('click', () => agregar(c)); });
+      g.eachLayer((l) => { l.bindTooltip(`Brecha de ${number(c.d, 0)} m entre parches #${c.a} y #${c.b}.${malo ? ` <b>Cruza ${esc(textoCruce(cr))}</b>: excluida de las prioridades.` : ''}${corta} <br>Clic para añadirla a la propuesta ${st.esc}.`); l.on('click', () => agregar(c)); });
       return g;
     })).addTo(map);
     st.capas.restaurado = L.layerGroup(st.escenarios[st.esc].map((x) => {
       const ll = x.linea.map(([a, b]) => [b, a]);
       const ancho = Math.max(6, Math.min(16, x.ancho / 6));
       const g = L.layerGroup([L.polyline(ll, { color: '#7cb342', weight: ancho + 4, opacity: 0.95 }), L.polyline(ll, { color: '#fff', weight: 2, dashArray: '6 5' })]);
-      g.eachLayer((l) => { l.bindTooltip(`Enlace propuesto (franja hipotética) de ${number(x.d, 0)} m × ${x.ancho} m (${hectares(x.d * x.ancho / 10_000, 2)} hipotéticas), efectividad supuesta ${number(efectividad(x.ancho) * 100, 0)} %. Clic para quitar.`); l.on('click', () => agregar(x)); });
+      const k = st.escenarios[st.esc].indexOf(x) + 1;
+      const medio = [(ll[0][0] + ll[1][0]) / 2, (ll[0][1] + ll[1][1]) / 2];
+      g.addLayer(L.marker(medio, { icon: L.divIcon({ className: 'rs-num-mapa', html: String(k), iconSize: [24, 24] }), keyboard: false })
+        .bindTooltip(`<b>Franja ${k}: por qué aquí</b><br>${porQue(x).join('<br>')}`, { direction: 'top' }));
+      g.eachLayer((l) => { if (l instanceof L.Marker) return; l.bindTooltip(`Enlace propuesto (franja hipotética) de ${number(x.d, 0)} m × ${x.ancho} m (${hectares(x.d * x.ancho / 10_000, 2)} hipotéticas), efectividad supuesta ${number(efectividad(x.ancho) * 100, 0)} %. Clic para quitar.`); l.on('click', () => agregar(x)); });
       return g;
     })).addTo(map);
     // Los ríos van sobre los parches (se ven dentro del bosque) y bajo brechas y enlaces.
@@ -164,13 +168,13 @@
   }
   const gananciaPct = (x, base) => (base.r.ec_ha ? ((x.r.ec_ha / base.r.ec_ha) ** 2 - 1) * 100 : 0);
   function lectura(nombre, base, x) {
-    if (!x.n) return `<p class="rs-note">El escenario ${nombre} aún no tiene franjas. Haga clic en una brecha roja o use «Unir dos parches».</p>`;
+    if (!x.n) return `<p class="rs-note">La propuesta ${nombre} aún no tiene franjas. Haga clic en una brecha roja o use «Unir dos parches».</p>`;
     const unidas = base.r.redes - x.r.redes;
     const iic = gananciaPct(x, base);
     const aviso = [];
     if (x.ef < 0.999) aviso.push(`Con los anchos elegidos, la efectividad supuesta de los enlaces es del ${number(x.ef * 100, 0)} %; la ganancia ajustada sería de ${number(iic * x.ef, 1)} %.`);
     if (x.cruzan) aviso.push(`${x.cruzan} enlace(s) cruzan agua o zonas construidas: revise si son viables.`);
-    return `${aviso.length ? `<p class="rs-warn">${aviso.join(' ')}</p>` : ''}<p><b>Escenario ${nombre}:</b> si ${x.n} enlace(s) propuesto(s) (${hectares(x.ha, 2)} hipotéticas) llegaran a existir como bosque, la red estructural ${unidas > 0 ? `uniría ${unidas + 1} redes en una (de ${base.r.redes} a ${x.r.redes} redes)` : 'no uniría redes distintas, pero acortaría caminos dentro de una red'}; la red principal pasaría de ${hectares(base.r.red_mayor_ha, 0)} a ${hectares(x.r.red_mayor_ha, 0)} de bosque conectado y el índice de conectividad integral (IIC) ${iic >= 0 ? 'aumentaría' : 'cambiaría'} un ${number(iic, 1)} %${x.ha > 0 ? ` (${number(iic / x.ha, 2)} % por hectárea restaurada)` : ''}.</p>`;
+    return `${aviso.length ? `<p class="rs-warn">${aviso.join(' ')}</p>` : ''}<p><b>Propuesta ${nombre}:</b> si ${x.n} enlace(s) propuesto(s) (${hectares(x.ha, 2)} hipotéticas) llegaran a existir como bosque, la red estructural ${unidas > 0 ? `uniría ${unidas + 1} redes en una (de ${base.r.redes} a ${x.r.redes} redes)` : 'no uniría redes distintas, pero acortaría caminos dentro de una red'}; la red principal pasaría de ${hectares(base.r.red_mayor_ha, 0)} a ${hectares(x.r.red_mayor_ha, 0)} de bosque conectado y el índice de conectividad integral (IIC) ${iic >= 0 ? 'aumentaría' : 'cambiaría'} un ${number(iic, 1)} %${x.ha > 0 ? ` (${number(iic / x.ha, 2)} % por hectárea restaurada)` : ''}.</p>`;
   }
   function resultados() {
     const base = filaEscenario('actual'), A = filaEscenario('A'), B = filaEscenario('B');
@@ -190,11 +194,9 @@
     const abierto = st.detalleAbierto;
     $('#rs-results').innerHTML = `
       ${window.CHCP.procedencia(st.data, 'C', st.data.territorios[st.id], '<span>Red precalculada (tipo B) recalculada en su navegador</span>')}
-      <div class="rs-res-head"><h2>Qué cambiaría con sus franjas${st.escenarios.B.length ? ` (escenario ${st.esc})` : ''}</h2><button class="btn btn-s" id="rs-export" type="button">Descargar franjas (GeoJSON)</button></div>
-      ${titular(base, X)}
-      ${kpis(base, X)}
-      <details class="rs-tecnico" id="rs-tecnico"${abierto ? ' open' : ''}><summary>Indicadores técnicos, escenarios A y B <button type="button" class="rs-i" data-def="escenario" aria-label="Qué significa">i</button> y alcance del simulador</summary>
-      <table class="fi-table rs-table"><thead><tr><th>Indicador</th><th>Actual</th><th${st.esc === 'A' ? ' class="on"' : ''}>Escenario A</th><th${st.esc === 'B' ? ' class="on"' : ''}>Escenario B</th></tr></thead><tbody>
+      <div class="rs-res-head"><h2>Detalle de la propuesta ${st.esc}</h2><button class="btn btn-s" id="rs-export" type="button">Descargar franjas (GeoJSON)</button></div>
+      <details class="rs-tecnico" id="rs-tecnico"${abierto ? ' open' : ''}><summary>Indicadores técnicos, propuestas A y B <button type="button" class="rs-i" data-def="escenario" aria-label="Qué significa">i</button> y alcance del simulador</summary>
+      <table class="fi-table rs-table"><thead><tr><th>Indicador</th><th>Actual</th><th${st.esc === 'A' ? ' class="on"' : ''}>Propuesta A</th><th${st.esc === 'B' ? ' class="on"' : ''}>Propuesta B</th></tr></thead><tbody>
       ${filas.map(([n, v, d, h]) => `<tr><td>${n}<small>${h}</small></td><td>${v(base)}</td><td>${v(A)} ${A.n ? d(A) : ''}</td><td>${v(B)} ${B.n ? d(B) : ''}</td></tr>`).join('')}
       </tbody></table>
       ${umbralesDisponibles().length < UMBRALES.length ? `<p class="rs-note">La sensibilidad con umbral de 1 km y el margen exterior estarán disponibles ${window.CHCP.pendiente('tras')}.</p>` : ''}
@@ -213,24 +215,26 @@
         <li><span class="mid">Supuesto</span> <b>Preferencia ribereña:</b> ${$('#rs-rios').checked ? `activa; ordena las sugerencias multiplicando su puntaje por (1 + ${PESO_RIBERA} × fracción ribereña). No cambia el IIC ni la EC de esta tabla.` : 'desactivada; las sugerencias se ordenan solo por ganancia de IIC por hectárea.'}</li></ul></div>
       </details>`;
     $('#rs-export').addEventListener('click', exportar);
-    $('#rs-al-corredor')?.addEventListener('click', async () => {
-      const id = parcheMayorRedPrincipal();
-      if (id == null) return;
-      await rutasDesde(id);
-      $('#rs-rutas').scrollIntoView?.({ block: 'start' });
-    });
     $('#rs-tecnico').addEventListener('toggle', (e) => { st.detalleAbierto = e.target.open; });
+    resumen(base, X, B.n && A.n ? (st.esc === 'B' ? A : B) : null);
+  }
+  /** Banda de arriba del mapa: lo primero que se lee. Frase, cifras grandes y el siguiente paso hacia el corredor. */
+  function resumen(base, x, otra) {
+    if (!base) { base = filaEscenario('actual'); x = filaEscenario(st.esc); const o = filaEscenario(st.esc === 'B' ? 'A' : 'B'); otra = x.n && o.n ? o : null; }
+    const siguiente = st.tarea === 'red' && x.n
+      ? '<button class="btn rs-siguiente" type="button" id="rs-siguiente">Siguiente: llevar esta red al Corredor Mesoamericano</button>' : '';
+    const comparar = otra ? `<p class="rs-comparar">Propuesta ${st.esc === 'B' ? 'A' : 'B'}: ${number(otra.r.redes, 0)} redes, conectividad +${gpct(gananciaPct(otra, base))}, ${hectares(otra.ha, 1)}. Cambie de propuesta en «Sus franjas» para verla en el mapa.</p>` : '';
+    $('#rs-resumen').innerHTML = `<div class="rs-res-top"><span class="rs-res-et">Propuesta ${st.esc}${st.tarea === 'finca' ? ' en su finca' : ''}</span>${siguiente}</div>
+      ${titular(base, x)}${kpis(base, x)}${comparar}
+      <p class="rs-partida">Es un punto de partida, no un diseño final: ajústelo con lo que usted sabe del terreno (tenencia, uso, acceso). Puede quitar franjas, añadir otras con un clic en una línea roja o cambiar su ancho.</p>`;
+    $('#rs-siguiente')?.addEventListener('click', () => { tarea('corredor'); document.getElementById('rs-map').scrollIntoView?.({ block: 'center' }); });
     animarKpis();
   }
   /** Una frase que responde «¿qué gano?» con las cifras del escenario activo. */
   function titular(base, x) {
-    if (!x.n) return `${botonCorredor()}<p class="rs-titular">Hoy el bosque de la subcuenca forma <b>${number(base.r.redes, 0)} ${base.r.redes === 1 ? 'red' : 'redes separadas'}</b> y la red principal reúne el <b>${pct(base.r.red_mayor_pct, 0)}</b> del bosque. ${st.tarea === 'corredor' ? 'Haga clic en un parche del mapa para ver sus rutas al corredor.' : 'Pulse «Sugerirme dónde restaurar» o haga clic en una línea roja del mapa.'}</p>`;
+    if (!x.n) return `<p class="rs-titular">Hoy el bosque de la subcuenca forma <b>${number(base.r.redes, 0)} ${base.r.redes === 1 ? 'red' : 'redes separadas'}</b> y la red principal reúne el <b>${pct(base.r.red_mayor_pct, 0)}</b> del bosque. ${st.tarea === 'corredor' ? 'Haga clic en un parche del mapa para ver sus rutas al corredor.' : 'Pulse «Sugerirme dónde restaurar» o haga clic en una línea roja del mapa.'}</p>`;
     const unidas = base.r.redes - x.r.redes, g = gananciaPct(x, base);
-    return `${botonCorredor()}<p class="rs-titular">Con <b>${x.n} franja${x.n > 1 ? 's' : ''}</b> (${hectares(x.ha, 1)}), ${unidas > 0 ? `<b>${unidas + 1} redes de bosque quedarían unidas en una</b>` : 'no se unirían redes distintas, pero se acortarían caminos dentro de una red'} y la conectividad del bosque subiría un <b>${gpct(g)}</b>${x.ef < 0.999 ? ` (${gpct(g * x.ef)} ajustada por el ancho)` : ''}.${x.cruzan ? ` <span class="rs-down">${x.cruzan} franja(s) cruzan agua o zona construida.</span>` : ''}</p>`;
-  }
-  /** Siguiente paso del hilo: de la red de bosque reconectada hasta el Corredor Mesoamericano. */
-  function botonCorredor() {
-    return st.tarea === 'red' ? '<button class="btn btn-s rs-al-corredor" type="button" id="rs-al-corredor">Llevar la red principal al Corredor Mesoamericano</button>' : '';
+    return `<p class="rs-titular">Con <b>${x.n} franja${x.n > 1 ? 's' : ''}</b> (${hectares(x.ha, 1)}), ${unidas > 0 ? `<b>${unidas + 1} redes de bosque quedarían unidas en una</b>` : 'no se unirían redes distintas, pero se acortarían caminos dentro de una red'} y la conectividad del bosque subiría un <b>${gpct(g)}</b>${x.ef < 0.999 ? ` (${gpct(g * x.ef)} ajustada por el ancho)` : ''}.${x.cruzan ? ` <span class="rs-down">${x.cruzan} franja(s) cruzan agua o zona construida.</span>` : ''}</p>`;
   }
   /** Parche mayor de la red principal dentro de la subcuenca, con el escenario activo aplicado. */
   function parcheMayorRedPrincipal() {
@@ -239,7 +243,37 @@
     const pool = ids.length ? ids : [...st.objetivo].filter((id) => st.areas.has(id));
     return pool.length ? pool.reduce((a, b) => (st.areas.get(b) > st.areas.get(a) ? b : a)) : null;
   }
-  /** Cifras grandes del escenario activo frente al estado actual. */
+  /** Redes del estado actual (sin franjas) y superficie de bosque de cada una, para explicar cada franja. */
+  function redesActuales() {
+    if (st.redesBase?.aristas === st.aristas) return st.redesBase;
+    const r = R.analizar(st.areas, st.aristas, st.paisaje), ha = new Map();
+    for (const [id, red] of r.red) ha.set(red, (ha.get(red) || 0) + (st.areas.get(id) || 0));
+    st.redesBase = { aristas: st.aristas, red: r.red, ha };
+    return st.redesBase;
+  }
+  /** «Por qué aquí»: razones en palabras simples para una brecha o franja. */
+  function porQue(c) {
+    const b = redesActuales(), ra = b.red.get(c.a), rb = b.red.get(c.b), out = [];
+    if (ra !== rb) {
+      const [m, n] = [ra, rb].sort((x, y) => b.ha.get(y) - b.ha.get(x));
+      out.push(m === 0 ? `suma <b>${hectares(b.ha.get(n), 0)}</b> de bosque aislado a la red principal` : `une dos redes de bosque de ${hectares(b.ha.get(m), 0)} y ${hectares(b.ha.get(n), 0)}`);
+    } else out.push('acorta el camino entre dos partes de una misma red');
+    out.push(`solo ${number(c.d, 0)} m sin bosque que cerrar`);
+    const cr = st.cruces.get(clave(c.a, c.b));
+    if (cr?.fuera_m > 0) out.push(`pasa por ${textoComposicion(cr.composicion, 0, '%', 2)} (cobertura 2021)`);
+    const rio = textoRio(c.rio || riberena(c, cr));
+    if (rio) out.push(rio);
+    const ev = c.robustez ? c : st.evaluados.find((e) => clave(e.a, e.b) === clave(c.a, c.b));
+    if (ev?.robustez === 'robusta') out.push('sigue entre las mejores con 250 m, 500 m y 1 km de distancia');
+    if (cr?.problema) out.push(`<b class="rs-down">ojo: cruza ${esc(textoCruce(cr))}</b>`);
+    return out;
+  }
+  /** Ruta al corredor desde el parche mayor de la red principal (con las franjas de la propuesta activa). */
+  function rutasDeLaRedPrincipal() {
+    const id = parcheMayorRedPrincipal();
+    if (id != null) rutasDesde(id, { titulo: 'de la red principal', etiqueta: `<b>la red principal</b> (parche #${id})` });
+  }
+  /** Cifras grandes de la propuesta activa frente al estado actual, y del tramo hasta el corredor si ya se calculó. */
   function kpis(base, x) {
     const k = (id, titulo, v, d, suf, nota, mejora, def) => `<div class="rs-kpi${mejora ? ' mejora' : ''}"><span>${titulo}${def ? ` <button type="button" class="rs-i" data-def="${def}" aria-label="Qué significa">i</button>` : ''}</span><strong data-k="${id}" data-v="${v}" data-d="${d}" data-suf="${suf}">${number(v, d)}${suf}</strong><small>${nota}</small></div>`;
     const g = x.n ? gananciaPct(x, base) : 0;
@@ -248,14 +282,25 @@
       ${k('principal', 'Bosque en la red principal', x.r.red_mayor_pct, 1, ' %', x.n ? `hoy ${pct(base.r.red_mayor_pct, 1)}` : hectares(base.r.red_mayor_ha, 0), x.n && x.r.red_mayor_pct > base.r.red_mayor_pct + 0.05, null)}
       ${k('iic', 'Mejora de la conectividad', g, Math.abs(g) >= 0.1 || !g ? 1 : 2, ' %', 'índice integral (IIC)', g > 0, 'iic')}
       ${k('ha', 'Superficie a restaurar', x.ha, x.ha >= 10 ? 0 : 1, ' ha', x.n ? `${x.n} franja${x.n > 1 ? 's' : ''}, hipotética${x.n > 1 ? 's' : ''}` : 'sin franjas', false, 'franja')}
+      ${kpiRuta(k)}
     </div>`;
+  }
+  function kpiRuta(k) {
+    const u = st.rutas.ultimo;
+    if (!u || st.tarea === 'red') return '';
+    const alc = u.rutas.filter((r) => r.alcanzable), dentro = alc.find((r) => r.dentro), mejor = alc.find((r) => !r.dentro);
+    if (dentro) return `<div class="rs-kpi rs-kpi-ruta"><span>Hasta el Mesoamericano</span><strong>0 km</strong><small>ya dentro del tramo ${esc(dentro.tramo.nombre)}</small></div>`;
+    if (!mejor) return '<div class="rs-kpi rs-kpi-ruta"><span>Hasta el Mesoamericano</span><strong>—</strong><small>sin ruta en el área evaluada</small></div>';
+    const fuera = mejor.resumen.fuera_bosque_km, ancho = Number($('#rs-ancho').value || 100);
+    if (fuera < 0.005) return `<div class="rs-kpi rs-kpi-ruta"><span>Hasta el Mesoamericano, fuera del bosque</span><strong>0 km</strong><small>la ruta de ${number(mejor.resumen.longitud_km, 1)} km al tramo ${esc(mejor.tramo.nombre)} va toda por bosque: conviene protegerla</small></div>`;
+    return k('ruta', 'Hasta el Mesoamericano, fuera del bosque', fuera, fuera >= 1 ? 1 : 2, ' km', `unas ${hectares(fuera * 1000 * ancho / 10_000, 1)} con franjas de ${ancho} m; ruta de ${number(mejor.resumen.longitud_km, 1)} km al tramo ${esc(mejor.tramo.nombre)}`, false, null).replace('rs-kpi"', 'rs-kpi rs-kpi-ruta"');
   }
   /** Las cifras cuentan desde el valor anterior: el cambio se ve, no solo se lee. */
   function animarKpis() {
     const prev = st.kpiPrev || {};
     const nuevos = {};
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    $$('#rs-results [data-k]').forEach((el) => {
+    $$('#rs-resumen [data-k]').forEach((el) => {
       const v = Number(el.dataset.v), d = Number(el.dataset.d), suf = el.dataset.suf, k = el.dataset.k;
       nuevos[k] = v;
       const v0 = prev[k];
@@ -272,7 +317,7 @@
   }
   function lista() {
     const s = st.escenarios[st.esc];
-    $('#rs-list').innerHTML = s.length ? s.map((x, i) => { const cr = st.cruces.get(clave(x.a, x.b)); const ef = efectividad(x.ancho); return `<li><span>#${x.a} ↔ #${x.b}</span><small>${number(x.d, 0)} m × ${x.ancho} m, ${hectares(x.d * x.ancho / 10_000, 2)}${ef < 0.999 ? `, efectividad ${number(ef * 100, 0)} %` : ''}${cr?.problema ? `, <b class="rs-down">cruza ${esc(textoCruce(cr))}</b>` : ''}${cr?.fuera_m > 0 ? `<br>Corta: ${textoComposicion(cr.composicion, 0, '%', 2)}` : ''}${((t) => (t ? `<br>${t.replace(/^./, (m) => m.toUpperCase())}` : ''))(textoRio(riberena(x, cr)))}</small><button type="button" data-i="${i}" aria-label="Quitar">×</button></li>`; }).join('') + `<li class="rs-total"><span>Total</span><small>${hectares(haRestaurada(st.esc), 2)}</small></li>` : `<li class="rs-empty">Aún no hay franjas en el escenario ${st.esc}.</li>`;
+    $('#rs-list').innerHTML = s.length ? s.map((x, i) => { const ef = efectividad(x.ancho); return `<li class="rs-franja"><span class="rs-num">${i + 1}</span><div><b>Franja ${i + 1}</b> <small>${number(x.d, 0)} m × ${x.ancho} m, ${hectares(x.d * x.ancho / 10_000, 2)}${ef < 0.999 ? `, efectividad ${number(ef * 100, 0)} %` : ''}, parches #${x.a} y #${x.b}</small><span class="rs-porque-t">Por qué aquí</span><ul class="rs-porque">${porQue(x).map((t) => `<li>${t}</li>`).join('')}</ul></div><button type="button" data-i="${i}" aria-label="Quitar la franja ${i + 1}">×</button></li>`; }).join('') + `<li class="rs-total"><span>Total</span><small>${hectares(haRestaurada(st.esc), 2)}</small></li>` : `<li class="rs-empty">Aún no hay franjas en la propuesta ${st.esc}.</li>`;
     $$('#rs-list [data-i]').forEach((b) => b.addEventListener('click', () => { st.escenarios[st.esc].splice(Number(b.dataset.i), 1); actualizar(); }));
   }
   function textoCruce(cr) {
@@ -355,7 +400,7 @@
       if (enCorr) etiquetas.push(`corredor ${enCorr.properties.categoria_etiqueta || ''}`.trim());
       if (!st.objetivo.has(c.a) || !st.objetivo.has(c.b)) etiquetas.push('enlaza con el margen exterior');
       const rangos = ts.map((t) => `<span title="Puesto con umbral ${t} m">${t >= 1000 ? '1 km' : `${t} m`}: ${c.rango?.[t] ? `${c.rango[t]}º` : '—'}</span>`).join('');
-      return `<li><button type="button" data-a="${c.a}" data-b="${c.b}"><b>#${c.a} ↔ #${c.b} <small>${number(c.d, 0)} m, ${hectares(c.ha, 2)}</small></b><span>Conectividad +${gpct(c.ganancia[st.umbral])}, ${number(c.por_ha, c.por_ha >= 0.1 ? 2 : 3)} % por ha${c.peso > 1.001 ? `, preferencia ribereña ×${number(c.peso, 2)}` : ''} <i class="rs-rob rs-rob-${c.robustez === 'robusta' ? 'ok' : c.robustez === 'baja' ? 'no' : 'mid'}">${c.robustez}</i></span><span class="rs-rangos">${rangos}</span>${textoRio(c.rio) ? `<span class="rs-pista">${textoRio(c.rio)}</span>` : ''}${etiquetas.length ? `<em>${etiquetas.map(esc).join(', ')}</em>` : ''}${c.cruce?.fuera_m > 0 ? `<small class="rs-corta">Corta: ${textoComposicion(c.cruce.composicion)}</small>` : ''}</button></li>`;
+      return `<li><button type="button" data-a="${c.a}" data-b="${c.b}"><b>#${c.a} ↔ #${c.b} <small>${number(c.d, 0)} m, ${hectares(c.ha, 2)}</small></b><span>Conectividad +${gpct(c.ganancia[st.umbral])}, ${number(c.por_ha, c.por_ha >= 0.1 ? 2 : 3)} % por ha${c.peso > 1.001 ? `, preferencia ribereña ×${number(c.peso, 2)}` : ''} <i class="rs-rob rs-rob-${c.robustez === 'robusta' ? 'ok' : c.robustez === 'baja' ? 'no' : 'mid'}">${c.robustez}</i></span><span class="rs-rangos">${rangos}</span><span class="rs-porque-c">${porQue(c).slice(0, 1).join('')}</span>${textoRio(c.rio) ? `<span class="rs-pista">${textoRio(c.rio)}</span>` : ''}${etiquetas.length ? `<em>${etiquetas.map(esc).join(', ')}</em>` : ''}${c.cruce?.fuera_m > 0 ? `<small class="rs-corta">Corta: ${textoComposicion(c.cruce.composicion)}</small>` : ''}</button></li>`;
     }).join('') : `<li class="rs-empty">${filtroFinca() ? 'Ninguna brecha candidata toca su polígono. Desmarque «Sugerir solo brechas que tocan mi polígono» para ver las de toda la subcuenca.' : 'No hay brechas candidatas válidas: el bosque ya forma una sola red, los parches están demasiado lejos o las brechas cruzan agua o zonas construidas.'}</li>`;
     $('#rs-sugerir').disabled = !lista.length;
     if (!lista.length && filtroFinca()) $('#rs-sugerir-nota').innerHTML = 'Ninguna brecha de la red de la subcuenca toca su polígono. Los enlaces de menor costo entre sus polígonos y con el bosque principal están en la tabla bajo el mapa, con los metros que habría que restaurar.';
@@ -372,7 +417,7 @@
     if (!pasos.length) { $('#rs-plan').innerHTML = '<p class="rs-note">No hay enlaces que mejoren la red.</p>'; return; }
     $('#rs-plan').innerHTML = `<ol class="rs-plan-l">${pasos.map((x) => `<li><b>#${x.a} ↔ #${x.b}</b><small>${number(x.d, 0)} m, +${gpct(x.ganancia_pct)} IIC, acumulado +${gpct(x.acumulado_pct)} con ${hectares(x.ha_acumuladas, 2)}</small></li>`).join('')}</ol>
       <p class="rs-note">Cada paso elige el mejor enlace dado lo ya restaurado, así que tiene en cuenta que dos enlaces pueden reforzarse o volverse redundantes. Es una heurística voraz: no garantiza la combinación óptima.${$('#rs-rios').checked ? ' Con la preferencia ribereña, el orden pondera la orilla restaurada; las ganancias mostradas son las de IIC sin ponderar.' : ''}</p>
-      <button class="btn btn-s" type="button" id="rs-plan-usar">Usar este plan en el escenario ${st.esc}</button>`;
+      <button class="btn btn-s" type="button" id="rs-plan-usar">Usar este plan en la propuesta ${st.esc}</button>`;
     $('#rs-plan-usar').addEventListener('click', () => {
       st.escenarios[st.esc] = pasos.map((x) => ({ a: x.a, b: x.b, d: x.d, linea: x.linea, tipo: x.tipo, ancho }));
       actualizar();
@@ -588,9 +633,10 @@
     if (mio.capaEnlaces) { st.map.removeLayer(mio.capaEnlaces); mio.capaEnlaces = null; }
     st.rutas.capa = null; st.rutas.ultimo = null;
     $('#rs-rutas').innerHTML = ''; $('#rs-rutas').hidden = true;
+    if (st.areas && st.geo) resumen();
   }
 
-  async function rutasDesde(id) {
+  async function rutasDesde(id, nombre = null) {
     const caja = $('#rs-rutas');
     caja.hidden = false;
     caja.innerHTML = '<p class="rs-note">Calculando rutas de menor costo hacia el Corredor Biológico Mesoamericano…</p>';
@@ -605,7 +651,7 @@
       const [px, py] = b.aPixel(lon, lat).map(Math.floor);
       parche = new Uint8Array(b.w * b.h); if (px >= 0 && py >= 0 && px < b.w && py < b.h) parche[py * b.w + px] = 1;
     }
-    await rutasDesdeMascara(parche, { id, titulo: `del parche #${id}`, etiqueta: `el parche <b>#${id}</b>`, area: st.areas.get(id) ?? feat.properties.area_ha });
+    await rutasDesdeMascara(parche, { id, titulo: nombre?.titulo || `del parche #${id}`, etiqueta: nombre?.etiqueta || `el parche <b>#${id}</b>`, area: st.areas.get(id) ?? feat.properties.area_ha });
   }
 
   /** Rutas desde una máscara de la malla de rutas (un parche o el polígono de la persona). */
@@ -671,7 +717,8 @@
       ${window.CHCP.procedencia(st.data, 'C', st.data.territorios.chcp, '<span>Rutas de menor costo calculadas en su navegador</span>')}
       ${sinTramos ? `<p class="rs-warn">Ningún tramo del Corredor Mesoamericano cae dentro de la cuenca${b.margen ? ` ni a menos de ${number(b.margen / 1000, 0)} km de ella` : ''}.</p>` : `
       <table class="fi-table rs-table rs-rutas-t"><thead><tr><th>Tramo de destino</th><th>Longitud</th><th>Por bosque</th><th>Fuera del bosque<small>a restaurar</small></th><th>Sobre agua</th><th>Zona construida</th></tr></thead><tbody>${filas}</tbody></table>
-      <label class="rs-field rs-tol">Franja de alternativas<select id="rs-tol">${[0.05, 0.1, 0.2].map((t) => `<option value="${t}"${t === st.rutas.tolerancia ? ' selected' : ''}>hasta ${t * 100} % más costosas que la mejor ruta</option>`).join('')}</select></label>`}
+      <p class="rs-note">La <b>zona morada clara</b> bajo la línea es la zona de rutas alternativas: el corredor podría ir por cualquier parte de ella con un costo parecido. Donde se estrecha, el paso es casi obligado.</p>
+      <label class="rs-field rs-tol">Zona de rutas alternativas<select id="rs-tol">${[0.05, 0.1, 0.2].map((t) => `<option value="${t}"${t === st.rutas.tolerancia ? ' selected' : ''}>hasta ${t * 100} % más costosas que la mejor ruta</option>`).join('')}</select></label>`}
       <details class="rs-supuestos"><summary>Cómo se calculan y qué no dicen</summary>
         <ul>
           <li>Ruta de <b>menor costo</b> sobre la cobertura de toda la cuenca${b.margen ? ` y de ${number(b.margen / 1000, 0)} km a su alrededor` : ''} (SINIA 2021 general${b.detalle ? ' y detallada' : ''}, JRC 2025${b.ribera ? ', red hidrográfica del IGNTG' : ''}${b.construido && !b.detalle ? ', zonas construidas de ESRI 2024' : ''}), con celdas de unos ${number(b.paso, 0)} m.</li>
@@ -684,6 +731,7 @@
         <p class="rs-note">Tramos del corredor: capa del Almanaque Azul de Panamá.</p>
       </details>`;
     $('#rs-rutas-cerrar').addEventListener('click', limpiarRutas);
+    if (st.areas) resumen();
     $('#rs-tol')?.addEventListener('change', (e) => { st.rutas.tolerancia = Number(e.target.value); pintarRutas(); });
   }
 
@@ -1166,14 +1214,14 @@
       <li data-si="ampliada" hidden><button type="button" class="rs-lg-btn" data-capa="contexto" aria-pressed="true" title="Mostrar u ocultar en el mapa">${sim('<rect x="4" y="2" width="26" height="12" rx="2" fill="#1b7837" fill-opacity="0.3" stroke="#455a64" stroke-width="1" stroke-dasharray="3 2"/>')}<span><b>Bosque del margen exterior</b><small>hasta 1 km fuera de la subcuenca</small></span></button></li>
     </ul></div>
     <div class="rs-lg-grupo" data-modo="restaurar"><h3>Restauración</h3><ul>
-      ${item(sim('<line x1="5" y1="8" x2="29" y2="8" stroke="#e53935" stroke-width="3" stroke-dasharray="5 4"/><circle cx="5" cy="8" r="3.2" fill="#e53935" stroke="#fff"/><circle cx="29" cy="8" r="3.2" fill="#e53935" stroke="#fff"/>'), 'Brecha candidata', 'haga clic para añadirla al escenario', 'candidatos')}
+      ${item(sim('<line x1="5" y1="8" x2="29" y2="8" stroke="#e53935" stroke-width="3" stroke-dasharray="5 4"/><circle cx="5" cy="8" r="3.2" fill="#e53935" stroke="#fff"/><circle cx="29" cy="8" r="3.2" fill="#e53935" stroke="#fff"/>'), 'Brecha candidata', 'haga clic para añadirla a su propuesta', 'candidatos')}
       ${item(sim('<line x1="5" y1="8" x2="29" y2="8" stroke="#78909c" stroke-width="3" stroke-dasharray="1.5 4"/><circle cx="5" cy="8" r="3.2" fill="#78909c" stroke="#fff"/><circle cx="29" cy="8" r="3.2" fill="#78909c" stroke="#fff"/>'), 'Brecha que cruza agua o zona construida', 'excluida de las prioridades', 'candidatos')}
       ${item(sim('<line x1="3" y1="8" x2="31" y2="8" stroke="#7cb342" stroke-width="8" stroke-linecap="round"/><line x1="3" y1="8" x2="31" y2="8" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3"/>'), 'Enlace propuesto', 'hipotético: aún no es bosque', 'restaurado')}
     </ul></div>
     <div class="rs-lg-grupo" data-modo="rutas" hidden><h3>Rutas al corredor</h3><ul>
       ${item(sim('<line x1="3" y1="8" x2="31" y2="8" stroke="#fff" stroke-width="6"/><line x1="3" y1="8" x2="31" y2="8" stroke="#7b1fa2" stroke-width="3.5"/>'), 'Ruta de menor costo', 'evita agua y zonas sin bosque', 'rutas')}
       ${item(sim('<line x1="3" y1="8" x2="31" y2="8" stroke="#fff" stroke-width="5"/><line x1="3" y1="8" x2="31" y2="8" stroke="#7b1fa2" stroke-width="2.6" stroke-dasharray="6 4"/>'), 'Ruta a otro tramo', 'una opción por cada tramo del corredor', 'rutas')}
-      ${item(sim('<rect x="2" y="3" width="30" height="10" rx="2" fill="#7b1fa2" fill-opacity="0.38"/>'), 'Franja de alternativas', 'rutas casi igual de buenas', 'rutas')}
+      ${item(sim('<rect x="2" y="3" width="30" height="10" rx="2" fill="#7b1fa2" fill-opacity="0.38"/>'), 'Zona de rutas alternativas', 'el corredor podría ir por cualquier parte de esta zona con un costo parecido', 'rutas')}
       ${item(sim('<rect x="4" y="2" width="26" height="12" rx="2" fill="#f2c94c" fill-opacity="0.75" stroke="#8a6d00" stroke-width="1.4"/>'), 'Mi polígono', 'traído de la Plataforma o subido aquí')}
       ${item(sim('<line x1="3" y1="8" x2="31" y2="8" stroke="#fff" stroke-width="5"/><line x1="3" y1="8" x2="31" y2="8" stroke="#c8321e" stroke-width="3" stroke-dasharray="5 4"/>'), 'Enlace entre mis polígonos', 'rojo si cruza tierra sin bosque; verde si va por bosque')}
     </ul></div>
@@ -1202,6 +1250,13 @@
     ? `<optgroup label="Con red de parches">${listas.map(opcion).join('')}</optgroup><optgroup label="Pendientes de cálculo">${faltan.map(opcion).join('')}</optgroup>`
     : subs.map(opcion).join('');
   $('#rs-select').addEventListener('change', (e) => elegir(e.target.value));
+  $('#rs-copiar').addEventListener('click', () => {
+    const otra = st.esc === 'A' ? 'B' : 'A';
+    st.escenarios[otra] = st.escenarios[st.esc].map((x) => ({ ...x }));
+    st.esc = otra;
+    $$('#rs-scen button').forEach((x) => x.setAttribute('aria-selected', String(x.dataset.s === otra)));
+    if (st.areas) actualizar();
+  });
   $$('#rs-scen button').forEach((b) => b.addEventListener('click', () => {
     st.esc = b.dataset.s;
     $$('#rs-scen button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
@@ -1216,7 +1271,7 @@
   function modo(rutas) {
     st.rutas.activo = rutas;
     if (rutas) { st.unir = null; $('#rs-unir').classList.remove('on'); }
-    $('#rs-hint').textContent = rutas ? 'Haga clic en un parche del mapa para ver sus rutas al Corredor Mesoamericano.' : '';
+    $('#rs-hint').textContent = rutas ? 'La ruta sale de la red principal, con sus franjas ya puestas. Para cambiar el origen, haga clic en otro parche del mapa.' : '';
     leyendaVisible();
     if (st.areas) dibujar();
   }
@@ -1228,8 +1283,10 @@
     $('#rs-dentro-l').hidden = !(t === 'finca' && mio.geo);
     modo(t === 'corredor');
     if (t === 'finca' && !mio.geo) $('#rs-hint').textContent = 'Traiga su polígono de la Plataforma o suba un KML o GeoJSON.';
+    if (t === 'corredor' && st.areas && !(st.rutas.ultimo && !st.rutas.ultimo.mio)) rutasDeLaRedPrincipal();
     if (st.areas) { prioridades(); actualizar(); }
   }
+  $$('.rs-tareas [data-tarea]').forEach((b) => b.addEventListener('click', () => tarea(b.dataset.tarea)));
   // Definiciones breves de cada término (botones «i»). Un clic abre; otro clic, Escape o clic fuera cierra.
   const DEF = {
     red: '<b>Red de bosque:</b> parches de bosque separados por menos de la distancia de análisis (500 m por defecto). Cada color del mapa es una red; menos redes significa un bosque más unido.',
@@ -1238,7 +1295,7 @@
     ancho: '<b>Ancho de la franja:</b> más ancha tiene menos efecto de borde y funciona mejor como paso, pero necesita más hectáreas. Por debajo del ancho de referencia (100 m) se supone que rinde en proporción a su ancho.',
     iic: '<b>Índice integral de conectividad (IIC):</b> mide cuánto del bosque está al alcance de otro bosque a través de la red (Pascual-Hortal y Saura, 2006). Aquí importa cuánto sube en porcentaje, no su valor absoluto.',
     ec: '<b>Conectividad equivalente (EC):</b> el IIC expresado en hectáreas: el tamaño de un solo parche que daría la misma conectividad. Sirve para comparar subcuencas.',
-    escenario: '<b>Escenarios A y B:</b> dos conjuntos de franjas que se comparan con el estado actual, por ejemplo pocas franjas anchas frente a muchas angostas.',
+    escenario: '<b>Propuestas A y B:</b> dos versiones de restauración para la misma subcuenca, para compararlas antes de decidir. Por ejemplo, A con la sugerencia del simulador y B con su propia versión (otras franjas, más anchas o solo las de orilla). El mapa muestra la propuesta activa; las cifras de arriba la comparan con la otra.',
     robusta: '<b>Robusta:</b> la brecha sigue entre las mejores con distancias de 250 m, 500 m y 1 km. Si solo destaca con una, el resultado depende de ese supuesto.',
     umbral: '<b>Distancia de análisis:</b> dos parches a menos de esta distancia se consideran conectados. 500 m es la del método original; 250 m y 1 km sirven para medir la sensibilidad.',
     efectividad: '<b>Ancho funcional de referencia:</b> ancho desde el cual se supone que un enlace funciona plenamente. Una franja más angosta rinde en proporción a su ancho, porque buena parte sería borde.',
@@ -1306,8 +1363,8 @@
     { sel: '#rs-map', titulo: 'El mapa', texto: '<p>Cada color es una <b>red de bosque</b>: parches lo bastante cerca para considerarse conectados. Las <b>líneas rojas discontinuas</b> son brechas que convendría cerrar; las grises cruzan agua o zonas urbanas.</p><p>En azul, los ríos del IGNTG.</p>' },
     { sel: '#rs-paso2', titulo: '¿Qué quiere lograr?', texto: '<b>Reconectar el bosque</b>: cerrar brechas entre redes de la subcuenca. <b>Llegar al Corredor Mesoamericano</b>: haga clic en un parche y verá por dónde conectaría. <b>Trabajar con mi finca</b>: traiga su polígono y vea cómo unirlo con el bosque.' },
     { sel: '#rs-accion', titulo: 'Sugerirme dónde restaurar', texto: 'Elige las franjas que más mejoran la conectividad por hectárea, una tras otra, y las pone en el mapa. Con la casilla de <b>ríos y quebradas</b>, entre opciones parecidas prefiere las que restauran orilla.', prueba: 'pulse «Sugerirme dónde restaurar».', accion: { sel: '#rs-sugerir', evento: 'click' } },
-    { sel: '#rs-paso3', titulo: 'Sus franjas', texto: 'Aquí quedan las franjas propuestas; quite las que no le convengan con la ×. El ancho cambia la superficie que habría que restaurar.' },
-    { sel: '#rs-results', titulo: 'Resultados', texto: 'Arriba, cuánto cambia: redes de bosque, bosque en la red principal, mejora de la conectividad y hectáreas. Debajo, en «Indicadores técnicos», la tabla completa (IIC, EC, sensibilidad al umbral, escenarios A y B) y lo que el simulador mide y no mide. Los botones <b>i</b> explican cada término.' },
+    { sel: '#rs-paso3', titulo: 'Sus franjas', texto: 'Cada franja lleva un número en el mapa y su <b>por qué aquí</b>. Quite las que no le convengan con la ×. Con <b>Propuesta A y B</b> puede comparar dos versiones, por ejemplo la sugerencia y la suya.' },
+    { sel: '#rs-resumen', titulo: 'Resultados', texto: 'Encima del mapa, cuánto cambia: redes de bosque, bosque en la red principal, mejora de la conectividad y hectáreas. Debajo, en «Indicadores técnicos», la tabla completa (IIC, EC, sensibilidad al umbral, escenarios A y B) y lo que el simulador mide y no mide. Los botones <b>i</b> explican cada término.' },
     { sel: '.rs-capas', titulo: 'Capas de contexto', texto: 'Active la <b>cobertura y uso del suelo 2021</b> para ver qué hay en las brechas (pasto, cultivos, poblados…) o los <b>ríos y su franja ribereña</b>.', prueba: 'marque una de las dos casillas.', accion: { sel: '.rs-capas', evento: 'change' } },
     { titulo: 'Recuerde', texto: '<p>El simulador mide <b>conectividad estructural</b> (la disposición del bosque), no comprueba que la fauna se desplace. Antes de restaurar hay que verificar en campo, la tenencia de la tierra y el uso actual.</p>' },
   ];
