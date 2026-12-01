@@ -248,3 +248,23 @@ Reemplaza la regla D4 de la auditoría (`docs/auditoria/D_PARIDAD_PROCESAMIENTO.
 - **Finca.** Las sugerencias pueden limitarse a brechas que tocan el polígono (muestreo de 11 puntos a lo largo de la brecha). Al traer o subir un polígono, el simulador abre la subcuenca donde cae su centro.
 
 **Ajuste del mismo día.** Las cifras clave pasan a una banda encima del mapa. «Conectar con el Corredor Mesoamericano» calcula sola la ruta desde el parche mayor de la red principal, con las franjas de la propuesta activa, y un clic en otro parche cambia el origen. El botón «Siguiente: llevar esta red al Corredor Mesoamericano» solo lleva a esa tarjeta, así que hay un único camino al corredor. Cada franja lleva un número en el mapa y su «por qué aquí»: qué redes une y cuánto bosque suma, la longitud sin bosque, lo que corta según la cobertura SINIA 2021 (detallada donde existe), la orilla que restaura y si es robusta a 250 m, 500 m y 1 km. Los escenarios se llaman ahora «Propuesta A y B» y se pueden copiar de una a otra. La franja morada clara de las rutas se llama «Zona de rutas alternativas».
+
+### Franjas que siguen el terreno, con el mapa 2023 como segunda revisión
+
+Una franja ya no es la línea recta entre dos parches. Es el camino de **menor costo de restauración** entre ellos sobre la malla de cobertura de la cuenca (SINIA 2021 general y detallado, ribera IGNTG de 50 m, JRC 2025 y ESRI 2024; celdas de unos 43 m), calculado en una ventana alrededor de la brecha (margen de 600 m o 0.6 veces la distancia recta). Se calcula en el navegador (`franjas_restauracion.js`).
+
+- **Costos relativos (supuesto de diseño, no un costo económico):**
+  - bosque y bosque de ribera: 0.02 (se aprovechan, no se restauran);
+  - bosque degradado: 0.3 (enriquecimiento);
+  - plantación: 0.8;
+  - orilla sin bosque: 0.8 (prioridad legal y ecológica);
+  - rastrojo: 1 (regeneración natural asistida, la opción más barata);
+  - pasto, cultivo u otras tierras: 2.5;
+  - camino o zona construida: 40;
+  - agua: 60;
+  - sin dato: no se pasa.
+- **Ríos y caminos:** se pueden atravesar pero no cuentan como superficie a restaurar. Una franja que cruzaría más de 150 m de agua (un lago) o más de 100 m de zona construida se considera inviable y se excluye.
+- **Segunda revisión con el mapa oficial 2023:** se usa el ráster «bosque 2021 frente a 2023» de MiAMBIENTE (código 1). Donde una celda sin bosque en 2021 figura como bosque en 2023, su costo se multiplica por 0.4: posible regeneración, que se informa como «a confirmar en campo». Donde el bosque de 2021 que usa la franja no figura en 2023, se avisa. Como los dos mapas se hicieron con métodos distintos, no se presenta como cambio medido.
+- **Superficie:** metros fuera del bosque del trazado × ancho elegido. Con eso se ordena por ganancia de IIC por hectárea y se arma el plan; el enlace del grafo sigue siendo el mismo par de parches.
+- **Dibujo:** la franja se dibuja con su ancho real según el zoom: gruesa donde hay que restaurar y punteada donde pasa por bosque existente.
+- **Exportación GeoJSON:** la línea del trazado, con distancia recta, recorrido, metros a restaurar, metros por bosque, orilla, rastrojo y metros que ya figuran como bosque en 2023.
