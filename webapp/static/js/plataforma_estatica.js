@@ -37,7 +37,7 @@
   // años (si tiene serie anual) y sus gráficas en el panel de la derecha.
   const TEMAS = [
     { grupo: 'Cambio de cobertura', items: [
-      { k: 'preev', q: '¿Hay señales de pérdida de bosque en esta zona?', t: 'Preevaluación MT-2026.7', i: 'shield', capas: ['r:coincidencia'], d: 'Las cinco fuentes juntas: dónde coinciden las señales de pérdida de JRC, Hansen y ESRI, con NDVI y GEDI como apoyo. Puntaje 0–6,5.' },
+      { k: 'preev', q: '¿Hay señales de pérdida de bosque en esta zona?', t: 'Preevaluación', i: 'shield', capas: ['r:coincidencia'], d: 'Dónde y cuánto bosque se perdió según las fuentes satelitales, y la prioridad de visita que resulta.' },
       { k: 'jrc', q: '¿Cómo ha cambiado el bosque desde 1990?', t: 'Bosque tropical (JRC TMF)', i: 'forest', prod: 'jrc', capas: ['r:jrc_2025'], d: 'Estado del bosque húmedo cada año desde 1990: sin perturbación, degradado, deforestado o en regeneración (Landsat, 30 m).' },
       { k: 'hansen', q: '¿Cuándo se perdió la cobertura arbórea?', t: 'Pérdida arbórea (Hansen)', i: 'loss', prod: 'hansen', capas: ['r:hansen'], d: 'Año en que se perdió la cobertura arbórea, 2001–2025 (Landsat, 30 m). El índice usa solo 2021–2025.' },
       { k: 'esri', q: '¿Qué reemplazó a los árboles?', t: 'Cobertura y uso (ESRI)', i: 'layers', prod: 'esri', capas: ['r:esri_cambio'], d: 'Clase de cobertura de cada año, 2017–2025 (Sentinel-2, 10 m): árboles, pastizal, cultivos, área construida, agua…' },
@@ -87,6 +87,8 @@
     const s = new Set(['cuenca', ...st.aux]);
     if (T.prod && haySerie(T.prod)) s.add(`s:${T.prod}`);
     else (T.capas || []).forEach((c) => s.add(c));
+    // Con MT-2026.8 vigente, la preevaluación se dibuja con la capa de pérdida 2020–2025 si el territorio ya la tiene.
+    if (st.tema === 'preev' && window.CHCP.mt8Activa(st.data) && fuentesMapa().some((f) => f?.mapas?.capas?.includes('ventana_2026_8'))) { s.delete('r:coincidencia'); s.add('r:ventana_2026_8'); }
     return s;
   }
   const cacheBytes = new Map();
@@ -236,7 +238,7 @@
   }
   function clicSubcuenca(f, l) {
     const x = st.data.territorios[f.properties.id];
-    l.bindTooltip(`${esc(f.properties.nombre)}${x ? `, ${number(x.preevaluacion.puntaje, 1)} pts (${esc(x.preevaluacion.prioridad)})` : ''}`, { sticky: true });
+    l.bindTooltip(() => { const q = x ? window.CHCP.preev(x, st.data) : null; return `${esc(f.properties.nombre)}${q ? `, ${q.fmt(q.valor)} (${esc(q.clase)})` : ''}`; }, { sticky: true });
     l.on('click', () => { if (!pg.dibujando) seleccionar(f.properties.id); });
   }
 
@@ -532,8 +534,45 @@
   }
 
   // ---- preevaluación: las cinco fuentes con el mismo peso visual
+  // Preevaluación MT-2026.8 de una cuenca o subcuenca: tasa de pérdida 2020–2025 en el mismo píxel.
+  function panelPreevMt8(x) {
+    const q = window.CHCP.preev(x, st.data), p = q.p, f = p.fuentes_ha || {}, c = window.CHCP.COLOR_PRIORIDAD[q.clase] || '#90a4ae';
+    const otras = Object.values(st.data.territorios).filter((y) => y.id !== 'chcp' && y.mt2026_8?.tasa_anual_pct != null);
+    const puesto = x.id !== 'chcp' && p.tasa_anual_pct != null ? 1 + otras.filter((y) => y.mt2026_8.tasa_anual_pct > p.tasa_anual_pct).length : null;
+    const resp = respuesta(p.nucleo_ha >= 0.18
+      ? `<b>Hay pérdida reciente:</b> entre 2020 y 2025, JRC o Hansen marcan <b>${hectares(p.nucleo_ha, 1)}</b> del bosque de 2020 (${hectares(p.bosque_2020_ha, 0)}), es decir <b>${q.fmt(q.valor)}</b>. Prioridad <b>${esc(String(q.clase).toLowerCase())}</b>${q.visita !== q.clase ? `; de visita, <b>${esc(String(q.visita).toLowerCase())}</b> por estar en corredores` : ''}.${puesto ? ` Es la ${puesto}.ª de ${otras.length} subcuencas por tasa de pérdida.` : ''}`
+      : '<b>Sin señal reciente:</b> JRC y Hansen no marcan pérdida de bosque entre 2020 y 2025 (menos de 0.18 ha).');
+    const fila = (n, v, nota) => `<div class="mc"><span>${n}</span><b>${v == null ? '—' : hectares(v, 1)}</b>${nota ? `<small>${nota}</small>` : ''}</div>`;
+    return `${resp}
+      ${card(`<div class="pc-hero"><div><span>Pérdida 2020–2025 (${esc(q.version)})</span><b>${number(q.valor ?? 0, 2)}<small> % del bosque por año</small></b></div><em class="pc-prio" style="--c:${c}">${esc(q.clase)}</em></div>
+        <div class="score"><div class="score-track"><i style="width:${Math.min(100, (q.valor || 0) / 1.5 * 100)}%;background:${c}"></i></div><div class="score-scale"><span>0</span><span>0.2 Media</span><span>0.5 Alta</span><span>1.5 %/año</span></div></div>
+        <p class="pc-lectura">Prioridad de visita: <b>${esc(q.visita)}</b>. ${p.corroboracion_pct == null ? '' : `El ${number(p.corroboracion_pct, 0)} % de la superficie con señal también la marca ESRI o NDVI (Sentinel-2).`}</p>`, 'pc-score')}
+      ${card(`<h3 class="pc-t">De dónde sale la cifra</h3><div class="cards2">${fila('Bosque de 2020', p.bosque_2020_ha, 'JRC 2020 sin perturbar o degradado, o copa Hansen ≥ 30 %')}${fila('Con señal en el mismo píxel', p.nucleo_ha, 'JRC o Hansen, 2020–2025')}</div>
+        <div class="cards2">${fila('JRC TMF', f.jrc, 'bosque 2020 → deforestado o degradado en 2025')}${fila('Hansen GFC', f.hansen, 'pérdida de copa 2021–2025')}${fila('ESRI', f.esri, 'corrobora: árboles 2020 → otra clase 2025')}${fila('NDVI Sentinel-2', f.ndvi, 'corrobora: caída fuerte de vigor')}</div>
+        ${(p.avisos || []).map((a) => `<p class="hint-p small">${esc(a)}</p>`).join('')}
+        <p class="hint-p small">Las fuentes se cuentan en el mismo píxel de 30 m y no se suman entre sí. Alta ≥ 0.5 % del bosque por año; Media ≥ 0.2 %; Preventiva con señal y menos de 0.2 %; Baja sin señal. «Muy alta» es Alta dentro de corredores publicados. JRC acumulado desde 1990 y GEDI quedan como contexto.</p>`)}
+      ${p.contexto_ha?.jrc_acumulado != null ? card(`<h3 class="pc-t">Contexto: historia del territorio</h3><p class="pc-dato">JRC marca <b>${hectares(p.contexto_ha.jrc_acumulado, 0)}</b> deforestadas o degradadas desde 1990. No cuenta para la prioridad: mide el legado, no la urgencia.</p>`) : ''}`;
+  }
+  // MT-2026.8 en un área dibujada: hectáreas con señal (con límites por borde) y comparación con su subcuenca.
+  function panelPreevPoligonoMt8(R0) {
+    const m = R0.mt8, c = m.central, col = window.CHCP.COLOR_PRIORIDAD[m.clase] || '#90a4ae';
+    const rg = (k, d = 2) => `${hectares(c[k], d)} <small>(entre ${number(Math.min(m.minimo[k], m.maximo[k]), d)} y ${number(Math.max(m.minimo[k], m.maximo[k]), d)} ha)</small>`;
+    const comp = m.veces_subcuenca == null ? (c.bosque_2020 < P.MT8.bosque_minimo_ha ? `El área tiene menos de ${number(P.MT8.bosque_minimo_ha, 0)} ha de bosque de 2020: es muy pequeña para comparar su tasa con la de la subcuenca.` : '')
+      : `Su área pierde <b>${number(m.tasa_anual_pct, 2)} %</b> de su bosque por año; ${m.subcuencas_ref.length > 1 ? 'sus subcuencas' : `la subcuenca ${esc(m.subcuencas_ref[0])}`}, <b>${number(m.tasa_subcuenca_pct, 2)} %</b>: ${m.veces_subcuenca >= 1.05 ? `<b>${number(m.veces_subcuenca, 1)} veces más rápido</b>` : m.veces_subcuenca <= 0.95 ? `más lento (${number(m.veces_subcuenca, 1)} veces)` : 'al mismo ritmo'}.`;
+    const texto = m.clase === 'Sin señal' ? '<b>Sin señal reciente:</b> JRC y Hansen no marcan pérdida en el bosque de 2020 de esta área entre 2020 y 2025.'
+      : `<b>Hay pérdida reciente:</b> ${rg('nucleo')} del bosque de 2020 tienen señal de JRC o Hansen entre 2020 y 2025. ${comp}`;
+    const tablaPartes = m.partes.length > 1 ? `<details ${m.partes.length <= 20 ? 'open' : ''}><summary><b>Por parte (${m.partes.length})</b></summary>${tabla(['Parte', 'Bosque de 2020', 'Con señal 2020–2025', 'Tasa', 'Clase'], m.partes.map((q) => [String(q.parte), `${hectares(q.c.bosque_2020, 2)}`, `${hectares(q.c.nucleo, 2)} <small>(entre ${number(Math.min(q.mn.nucleo, q.mx.nucleo), 2)} y ${number(Math.max(q.mn.nucleo, q.mx.nucleo), 2)})</small>`, q.tasa_anual_pct == null ? '—' : `${number(q.tasa_anual_pct, 2)} %/año`, esc(q.clase)]))}</details>` : '';
+    return `${respuesta(texto)}
+      ${card(`<div class="pc-hero"><div><span>Pérdida 2020–2025 en el área (MT-2026.8)</span><b>${hectares(c.nucleo, 2)}</b></div><em class="pc-prio" style="--c:${col}">${esc(m.clase)}</em></div>
+        ${m.clases.length > 1 ? `<p class="hint-p small">Por el borde del área, la clase podría ser ${esc(m.clases.join(' o '))}.</p>` : ''}
+        ${tabla(['', 'Valor y límites por borde'], [['Bosque de 2020', rg('bosque_2020')], ['Con señal JRC o Hansen', rg('nucleo')], ['Señal JRC', rg('jrc')], ['Señal Hansen', rg('hansen')], ['Corroborada por ESRI o NDVI', rg('corroborada')]])}
+        <p class="hint-p small">En áreas dibujadas la clase compara el área con su subcuenca: Alta si hay pérdida (≥ ${P.MT8.nucleo_minimo_ha} ha) y su tasa supera la de la subcuenca; Media si la iguala o es menor; «Con señal» si hay pérdida pero menos de ${number(P.MT8.bosque_minimo_ha, 0)} ha de bosque para comparar; Sin señal si no hay pérdida. La medición es la misma que en las subcuencas: píxeles de bosque de 2020 con señal en 2020–2025.</p>
+        ${m.sin_capa.length ? `<p class="rs-warn">${esc(m.sin_capa.join(', '))} aún no tiene la capa 2020–2025: esa parte del área no entra en estas cifras.</p>` : ''}${tablaPartes}`, 'pc-score')}`;
+  }
   function panelPreev() {
     const poli = !!st.vistaPol, R0 = pg.resultado, x = t(), U = P.UMBRALES;
+    if (!poli && window.CHCP.preev(x, st.data).mt8) return panelPreevMt8(x);
+    if (poli && R0?.mt8) return panelPreevPoligonoMt8(R0);
     let p, d;
     if (poli && R0) {
       const m = R0.metricas, a = R0.acc;
@@ -568,6 +607,7 @@
         ${fuente('gedi', 'GEDI', 'altura del dosel, 100 m', `altura media < ${U.gedi_dosel_bajo_m} m (con ≥ ${U.gedi_cobertura_minima_pct} % de datos válidos)`, d.gedi.altura == null ? '<p class="pc-dato">Sin cobertura GEDI suficiente.</p>' : `<div class="pc-meter" title="Altura media ${number(d.gedi.altura, 1)} m; umbral ${U.gedi_dosel_bajo_m} m"><i style="width:${Math.min(d.gedi.altura / 30 * 100, 100)}%"></i><b style="left:${U.gedi_dosel_bajo_m / 30 * 100}%"></b></div><p class="pc-dato"><b>${number(d.gedi.altura, 1)} m</b> de altura media, umbral ${U.gedi_dosel_bajo_m} m</p>`, 'gedi')}
       </div>
       ${!poli && x.id !== 'chcp' && x.indicadores_relativos?.valores ? card(`<details><summary><b>Intensidad relativa del cambio</b> <span class="exp-tag">experimental</span></summary>${SECCIONES_T.relativa(x)}</details>`) : ''}`;
+    if (poli && window.CHCP.mt8Activa(st.data)) return `<p class="rs-warn">Las subcuencas que toca esta área aún no tienen la capa de pérdida 2020–2025: se muestra la preevaluación anterior (MT-2026.7), cuyos umbrales en hectáreas sí se pensaron para fincas.</p>${html}`;
     return html;
   }
 
@@ -599,7 +639,7 @@
   // Cada tipo responde una pregunta. Se pueden elegir varios a la vez: el panel muestra una
   // pestaña por cada uno y el mapa cambia con la pestaña.
   const TIPOS = {
-    preev: { q: '¿Hay señales de pérdida de bosque en esta zona?', t: 'Preevaluación del cambio', i: 'shield', d: 'Las cinco fuentes (JRC, Hansen, ESRI, NDVI y GEDI), su puntaje MT-2026.7 y la prioridad de visita.' },
+    preev: { q: '¿Hay señales de pérdida de bosque en esta zona?', t: 'Preevaluación del cambio', i: 'shield', d: 'Las fuentes satelitales de pérdida de bosque, la clase de prioridad y la prioridad de visita.' },
     comparar: { q: '¿Cómo cambió entre dos años?', t: 'Comparar dos años', i: 'trend', d: 'Elija una fuente y dos años: cuánto cambió cada clase, con su serie completa.' },
     frag: { q: '¿Qué tan fragmentado y conectado está el bosque?', t: 'Fragmentación y conectividad', i: 'network', d: 'Parches del bosque oficial, borde, bosque interior y red de conectividad.' },
     corr: { q: '¿Se conecta con los corredores y los ríos?', t: 'Corredores y ríos', i: 'route', d: 'Corredores biológicos, Corredor Mesoamericano, puntos críticos y franjas riparias.' },
@@ -787,7 +827,7 @@
 
   // ------------------------------------------------------------ polígono propio
   const P = window.CHCP_POLIGONO, RED = window.CHCP_RED;
-  const CAPAS_VALOR = ['aux', 'jrc_2025', 'hansen', 'esri_cambio', 'sinia_2021', 'coincidencia', 'riparia', 'eri', 'ndvi_cambio', 'gedi'];
+  const CAPAS_VALOR = ['aux', 'jrc_2025', 'hansen', 'esri_cambio', 'sinia_2021', 'coincidencia', 'riparia', 'eri', 'ndvi_cambio', 'gedi', 'ventana_2026_8'];
   const pg = { vertices: [], dibujando: false, linea: null, capa: null, geo: null, resultado: null };
   function infoPoligono() {
     const ha = pg.geo ? P.areaHa(pg.geo) : 0;
@@ -1012,6 +1052,22 @@
       return { parte: k + 1, area_dibujada_ha: P.areaHa(partesGeo[k]), pixel_m: q.pixel_m, pixeles: pix, incertidumbre_borde: inc, confianza: P.confianza(inc, pix), central: val(q.c), minimo: val(q.min), maximo: val(q.max) };
     };
     const partes = porParte.map(resumenParte).filter((q) => q.central.area_ha > 0);
+    // MT-2026.8 en el polígono: solo si está activa y las subcuencas ya tienen la capa 2020–2025.
+    let mt8 = null;
+    const conVentana = (a) => Object.keys(a.ventana || {}).length > 0;
+    if (window.CHCP.mt8Activa(st.data) && conVentana(acc)) {
+      const ref = subs.map((f) => st.data.territorios[f.properties.id]?.mt2026_8).filter(Boolean);
+      const sb = ref.reduce((t, r) => t + (r.bosque_2020_ha || 0), 0), sn = ref.reduce((t, r) => t + (r.nucleo_ha || 0), 0);
+      const tasaSub = P.tasaAnual(sn, sb);
+      const V = (a) => P.ventanaHa(a.ventana);
+      const c = V(acc), mn = V(accMin), mx = V(accMax);
+      const sinCapa = subs.filter((f) => !(st.data.territorios[f.properties.id]?.mapas?.valores || []).includes('ventana_2026_8')).map((f) => f.properties.nombre);
+      mt8 = { central: c, minimo: mn, maximo: mx, tasa_subcuenca_pct: tasaSub, subcuencas_ref: subs.map((f) => f.properties.nombre), sin_capa: sinCapa,
+        ...P.clasificarPoligono(c.nucleo, c.bosque_2020, tasaSub),
+        clases: [...new Set([P.clasificarPoligono(mn.nucleo, mn.bosque_2020, tasaSub).clase, P.clasificarPoligono(c.nucleo, c.bosque_2020, tasaSub).clase, P.clasificarPoligono(mx.nucleo, mx.bosque_2020, tasaSub).clase])],
+        partes: porParte.map((q, k) => ({ parte: k + 1, c: V(q.c), mn: V(q.min), mx: V(q.max) })).filter((q) => q.c.bosque_2020 > 0 || q.c.nucleo > 0)
+          .map((q) => ({ ...q, ...P.clasificarPoligono(q.c.nucleo, q.c.bosque_2020, tasaSub) })) };
+    }
     const evMin = P.evaluar(accMin, estructura), evMax = P.evaluar(accMax, estructura), evC = P.evaluar(acc, estructura);
     const incert = P.incertidumbreBorde(acc.area_ha, accMin.area_ha, accMax.area_ha);
     // Con varias partes basta que el conjunto tenga 4 píxeles; cada parte lleva su propia confianza en la tabla.
@@ -1019,7 +1075,7 @@
     const puntajes = [evC.puntaje, evMin.puntaje, evMax.puntaje];
     const limite = (e, a) => ({ area_ha: a.area_ha, puntaje: e.puntaje, prioridad: e.prioridad, bosque_sinia_ha: a.sinia[1] || 0, metricas: e.metricas });
     pg.resultado = { ...evC, acc, estructura, fragmentacion: frag, incertidumbre_borde: incert, error_borde: incert, confianza: P.confianza(incert, pixTotal),
-      limites: { minimo: limite(evMin, accMin), maximo: limite(evMax, accMax), puntaje: [Math.min(...puntajes), Math.max(...puntajes)] }, partes,
+      limites: { minimo: limite(evMin, accMin), maximo: limite(evMax, accMax), puntaje: [Math.min(...puntajes), Math.max(...puntajes)] }, partes, mt8,
       area_dibujada_ha: P.areaHa(pg.geo), subcuencas: subs.map((f) => f.properties.nombre), sin_datos: sinDatos.map((f) => f.properties.nombre), pixel_m: acc.pixeles_m.length ? Math.max(...acc.pixeles_m) : null, pixeles_m: [...new Set(acc.pixeles_m)] };
     $('#pg-busy').hidden = true;
   }

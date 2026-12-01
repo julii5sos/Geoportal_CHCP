@@ -119,5 +119,48 @@ def enriquecer_estadisticas(datos: dict[str, Any], dir_subcuencas: Any = None) -
             t2["indicadores_relativos"] = None
         territorios[clave] = t2
     salida["territorios"] = territorios
+    anadir_mt2026_8(salida, Path(dir_subcuencas).parent if dir_subcuencas is not None else None)
     salida.setdefault("leyendas_valores", {})["sinia_2021_detalle"] = leyenda_sinia_2021_detalle()
     return salida
+
+
+def anadir_mt2026_8(salida: dict[str, Any], dir_datos: Any) -> None:
+    """Añade a cada territorio el resultado MT-2026.8 (``data/preevaluacion_mt2026_8.json``) y la
+    versión activa de la preevaluación (``data/metodologia_activa.json``; MT-2026.7 si no existe).
+
+    La web muestra MT-2026.8 solo cuando la versión activa lo dice: los resultados se pueden
+    calcular y revisar antes de cambiar lo que ve el público."""
+    import json
+
+    from chcp.nucleo import metodologia_mt2026_8 as mt
+
+    activa = {"version": "MT-2026.7"}
+    if dir_datos is None:
+        salida["metodologia_activa"] = activa
+        return
+    base = Path(dir_datos)
+    try:
+        activa = json.loads((base / "metodologia_activa.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        pass
+    salida["metodologia_activa"] = activa
+    if activa.get("version") == "MT-2026.8":
+        # La preevaluación que se muestra es MT-2026.8; el resto de indicadores no depende de la versión.
+        salida["metodologia_anterior"] = salida.get("metodologia")
+        salida["metodologia"] = mt.METODOLOGIA_VERSION
+        salida["procesamiento"] = {**(salida.get("procesamiento") or {}), "metodologia": mt.METODOLOGIA_VERSION}
+    try:
+        mt8 = json.loads((base / "preevaluacion_mt2026_8.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    salida["mt2026_8"] = {k: mt8.get(k) for k in ("metodologia", "ventana", "bosque_2020", "regla_nucleo", "regla_corroborada",
+                                                   "reglas_prioridad", "alcance", "generado")}
+    for clave, t in salida["territorios"].items():
+        r = (mt8.get("territorios") or {}).get(clave)
+        if not r:
+            continue
+        # Aporte del corredor de MT-2026.7 (puntaje de visita − puntaje de cambios); no depende de la señal.
+        p7 = t.get("preevaluacion") or {}
+        aporte = round(p7["puntaje_visita"] - p7["puntaje"], 2) if p7.get("puntaje_visita") is not None and p7.get("puntaje") is not None else None
+        t["mt2026_8"] = {**r, "aporte_corredor": aporte, "prioridad_visita": mt.prioridad_visita(r.get("prioridad"), aporte)}
+

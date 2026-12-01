@@ -92,13 +92,20 @@
   let subLayer = null, basinLayer = null, corridorLayer = null;
 
   const THEMES = {
-    resumen: { name: 'Puntaje de preevaluación (0–6.5)', value: (t) => t.preevaluacion?.puntaje, palette: SEQ.red, breaks: [1, 2, 3, 4.5], fmt: (v) => number(v, 1) },
-    prioridades: { name: 'Puntaje de preevaluación (0–6.5)', value: (t) => t.preevaluacion?.puntaje, palette: SEQ.red, breaks: [1, 2, 3, 4.5], fmt: (v) => number(v, 1) },
+    resumen: null, prioridades: null,  // dependen de la preevaluación vigente: ver temaPreev()
     sinia: { name: 'Bosques y otras tierras boscosas, SINIA 2021 (%)', value: (t) => sinia(t, 2021)?.forest_pct, palette: SEQ.green, breaks: [40, 55, 70, 85], fmt: (v) => pct(v, 0) },
     cambio: { name: 'Deforestación + degradación JRC 2025 (% del área)', value: (t) => (t.area_ha ? ((t.jrc_ha.tmf_deforestacion || 0) + (t.jrc_ha.tmf_degradacion || 0)) / t.area_ha * 100 : null), palette: SEQ.red, breaks: [5, 10, 20, 30], fmt: (v) => pct(v, 0) },
     conectividad: { name: 'Densidad de borde del bosque 2021 (m/ha), mayor = más fragmentado', value: (t) => t.estructura_2021?.metricas_clase?.densidad_borde_m_ha, palette: SEQ.purple, breaks: [35, 50, 75, 90], fmt: (v) => number(v, 0) },
     corredores: { name: 'Área dentro de corredores (%)', value: (t) => t.corredores?.porcentaje, palette: SEQ.blue, breaks: [5, 15, 30, 60], fmt: (v) => pct(v, 0) },
   };
+  // Tema del mapa para la preevaluación vigente (MT-2026.8: tasa de pérdida; MT-2026.7: puntaje).
+  function temaPreev() {
+    const muestra = window.CHCP.preev(subs()[0], st.data);
+    return muestra.mt8
+      ? { name: muestra.nombreValor, value: (t) => window.CHCP.preev(t, st.data).valor, palette: SEQ.red, breaks: muestra.breaks, fmt: (v) => (v == null ? '—' : `${number(v, 2)} %/año`) }
+      : { name: muestra.nombreValor, value: (t) => t.preevaluacion?.puntaje, palette: SEQ.red, breaks: muestra.breaks, fmt: (v) => number(v, 1) };
+  }
+  const tema = (k) => THEMES[k] || temaPreev();
   function colorFor(theme, value) {
     if (value == null || Number.isNaN(value)) return '#e5e9f0';
     const i = theme.breaks.findIndex((b) => value < b);
@@ -106,7 +113,7 @@
   }
   function styleMap() {
     if (!subLayer) return;
-    const theme = THEMES[st.tab];
+    const theme = tema(st.tab);
     subLayer.setStyle((feature) => {
       const t = st.data?.territorios?.[feature.properties.id];
       const selected = feature.properties.id === st.sel;
@@ -128,9 +135,31 @@
     const p = u.preevaluacion;
     const s21 = sinia(u, 2021);
     const forest = s21 ? `<b>${pct(s21.forest_pct, 0)}</b> de bosques y otras tierras boscosas según SINIA 2021` : 'cobertura SINIA no disponible';
+    const q = window.CHCP.preev(u, st.data);
+    if (q.mt8) return `${esc(u.nombre)} (${hectares(u.area_ha)}) tiene ${forest}. Entre 2020 y 2025, JRC o Hansen marcan pérdida en <b>${hectares(q.p.nucleo_ha, 1)}</b> de su bosque de 2020 (${hectares(q.p.bosque_2020_ha, 0)}): <b>${q.fmt(q.valor)}</b>, prioridad <b>${esc(q.clase)}</b>${q.visita !== q.clase ? ` (de visita: <b>${esc(q.visita)}</b>, por el corredor)` : ''}.`;
     return `${esc(u.nombre)} (${hectares(u.area_ha)}) tiene ${forest}. Su preevaluación MT-2026.7 suma <b>${number(p.puntaje, 1)} de ${number(p.puntaje_maximo, 1)} puntos</b> (prioridad <b>${esc(p.prioridad)}</b>), con <b>${hectares(u.jrc_ha.tmf_deforestacion)}</b> de deforestación JRC y <b>${hectares(u.hansen_post_2020_ha)}</b> de pérdida Hansen posterior a 2020.`;
   }
+  // Bloque de prioridad con MT-2026.8: tasa, clase, fuentes por separado y corroboración.
+  function prioridadMt8(u) {
+    const q = window.CHCP.preev(u, st.data), p = q.p, tone = window.CHCP.COLOR_PRIORIDAD[q.clase] || '#0a4393';
+    const escala = Math.min(100, (q.valor || 0) / 1.5 * 100);
+    const f = p.fuentes_ha || {};
+    const fuentes = [['jrc', 'JRC TMF'], ['hansen', 'Hansen'], ['esri', 'ESRI'], ['ndvi', 'NDVI']].map(([k, n]) => `<div class="mc"><span>${n}${k === 'esri' || k === 'ndvi' ? ' <small>(corrobora)</small>' : ''}</span><b>${f[k] == null ? '—' : hectares(f[k], 1)}</b></div>`).join('');
+    return wg('prio', 'Prioridad territorial', `<div class="cards2"><div class="mc" style="border-left:5px solid ${tone}"><span>Pérdida 2020–2025</span><b>${q.fmt(q.valor)}</b><small style="color:${tone};font-weight:700">${esc(q.clase)}</small></div><div class="mc"><span>Prioridad de visita</span><b>${esc(q.visita || '—')}</b><small>${q.visita === 'Muy alta' ? 'Alta y dentro de corredores' : 'con el aporte del corredor'}</small></div></div>
+      <div class="score"><div class="score-track"><i style="width:${escala}%;background:${tone}"></i></div><div class="score-scale"><span>0</span><span>0.2 Media</span><span>0.5 Alta</span><span>1.5 %/año</span></div></div>
+      <div class="cards2"><div class="mc"><span>Bosque de 2020</span><b>${hectares(p.bosque_2020_ha, 0)}</b></div><div class="mc"><span>Con señal en el mismo píxel</span><b>${hectares(p.nucleo_ha, 1)}</b><small>${p.corroboracion_pct == null ? '' : `${number(p.corroboracion_pct, 0)} % corroborado por ESRI o NDVI`}</small></div></div>
+      <div class="cards2">${fuentes}</div>${(p.avisos || []).map((a) => `<p class="note">${esc(a)}</p>`).join('')}<p class="note">Preevaluación indicativa: orienta la visita de campo; no estima la superficie de pérdida ni predice deforestación.</p>`,
+    `${esc(window.CHCP.preev(u, st.data).version)}: píxeles de 30 m que eran bosque en 2020 y donde JRC o Hansen marcan pérdida hasta 2025, divididos por el bosque de 2020 y por 5 años. Alta ≥ 0.5 %/año; Media ≥ 0.2 %/año. ESRI y NDVI no cambian la clase: indican qué parte está corroborada por Sentinel-2.`);
+  }
   function viewResumen(u) {
+    if (window.CHCP.preev(u, st.data).mt8) {
+      const rows = jrcRows(u);
+      let html = prioridadMt8(u);
+      html += wg('jrc', 'Dinámica del bosque (JRC TMF 2025)', `<div class="wg-row">${kv(rows)}${donut(rows, hectares(u.area_ha), 'área analizada')}</div>`,
+        'Clases excluyentes del producto JRC Tropical Moist Forest para 2025, acumuladas desde 1990. Es contexto: la prioridad usa solo los cambios de 2020 a 2025.');
+      const prods = (u.sinia || []).map((s) => `<div class="mc"><span>SINIA ${s.year}</span><b>${pct(s.forest_pct)}</b><small>${hectares(s.forest_ha)}</small></div>`).join('');
+      return html + wg('sinia-res', 'Bosques y otras tierras boscosas (SINIA)', `<div class="cards3">${prods}</div><p class="note">Productos institucionales independientes; las diferencias entre años no son una medición de pérdida o ganancia.</p>`);
+    }
     const p = u.preevaluacion;
     const tone = PRIORITY_COLORS[p.prioridad] || '#0a4393';
     const signals = Object.entries(p.senales || {}).map(([k, on]) => `<span class="chip ${on ? 'on' : ''}">${{ tmf: 'JRC TMF', hansen: 'Hansen', esri: 'ESRI', gedi: 'GEDI', ndvi: 'NDVI' }[k] || k}${on ? `, +${number(p.aportes?.[k] || 0, 1)}` : ''}</span>`).join('');
@@ -170,6 +199,17 @@
     return html;
   }
   function viewPrioridades(u) {
+    if (window.CHCP.preev(u, st.data).mt8) {
+      const P = (t) => window.CHCP.preev(t, st.data);
+      const counts = {};
+      subs().forEach((t) => { const k = P(t).visita || '—'; counts[k] = (counts[k] || 0) + 1; });
+      const colors = window.CHCP.COLOR_PRIORIDAD;
+      let html = wg('rank-prio', 'Ranking por pérdida de bosque 2020–2025', ranking(u, (t) => P(t).valor, (v) => `${number(v, 2)} %/año`, 'pérdida 2020–2025 en % del bosque de 2020 por año'), 'Píxeles de bosque de 2020 con señal JRC o Hansen hasta 2025, por año y en proporción del bosque de cada subcuenca. Así se comparan subcuencas de distinto tamaño.');
+      html += wg('dist-prio', 'Subcuencas por prioridad de visita', bars(VISIT_ORDER.filter((k) => counts[k]).map((k) => ({ label: k, value: counts[k], color: colors[k], me: k === P(u).visita })), (v) => `${number(v, 0)}`));
+      const top = subs().slice().sort((a, b) => VISIT_ORDER.indexOf(P(a).visita) - VISIT_ORDER.indexOf(P(b).visita) || (P(b).valor ?? -1) - (P(a).valor ?? -1)).slice(0, 8);
+      html += wg('top-visita', 'Subcuencas para organizar visita primero', `<ol class="rank">${top.map((t, i) => `<li class="${t.id === u.id ? 'me' : ''}"><span class="pos">${i + 1}</span><button type="button" data-go="${t.id}">${esc(t.nombre)}</button><b>${esc(P(t).visita || '—')}, ${P(t).fmt(P(t).valor)}</b></li>`).join('')}</ol><p class="note">Orden: prioridad de visita y, dentro de cada clase, la tasa de pérdida. «Muy alta» es Alta dentro de corredores publicados; un corredor sin pérdida nunca genera prioridad por sí solo.</p>`);
+      return html;
+    }
     const counts = {};
     subs().forEach((t) => { const k = t.preevaluacion?.prioridad_visita || '—'; counts[k] = (counts[k] || 0) + 1; });
     const colors = { 'Muy alta': '#8b1e1e', Alta: '#c8321e', Media: '#f28e2b', Preventiva: '#3a7ca5', Baja: '#2e7d32' };
@@ -258,7 +298,7 @@
       onEachFeature: (feature, layer) => {
         layer.bindTooltip(() => {
           const t = st.data?.territorios?.[feature.properties.id];
-          const theme = THEMES[st.tab];
+          const theme = tema(st.tab);
           return `<b>${esc(feature.properties.nombre)}</b>${t ? `<br>${esc(theme.name)}: ${theme.fmt(theme.value(t))}` : ''}`;
         }, { sticky: true });
         layer.on('click', () => select(feature.properties.id, false));

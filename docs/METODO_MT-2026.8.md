@@ -2,7 +2,7 @@
 
 > La preevaluación es una herramienta de priorización por convergencia de evidencia satelital que orienta la verificación de campo. No estima la superficie de pérdida de bosque ni tiene una exactitud validada.
 
-Estado: preparado, sin datos. La web sigue usando MT-2026.7 hasta que el cálculo de Earth Engine (cuota renovada el 1 de diciembre de 2026) se revise y se decida el cambio. Esta versión no modifica en silencio la anterior: las dos quedan documentadas y el resultado nuevo se guarda en un archivo aparte (`data/preevaluacion_mt2026_8.json`).
+Estado: interfaz preparada (2026-12-01). La web muestra MT-2026.8 cuando `data/metodologia_activa.json` contiene `{"version": "MT-2026.8"}`; sin ese archivo sigue con MT-2026.7. Esta versión no modifica en silencio la anterior: las dos quedan documentadas, el resultado nuevo se guarda aparte (`data/preevaluacion_mt2026_8.json`) y la activación es una decisión explícita, después de revisar los datos y los cortes.
 
 ## Los tres problemas de MT-2026.7
 
@@ -58,3 +58,12 @@ Con menos de 5 ha de bosque en 2020 la ficha avisa que la tasa es poco estable.
 3. Revisar la sensibilidad de los cortes y decidir el cambio en la interfaz.
 
 Archivos: `chcp/nucleo/metodologia_mt2026_8.py` (reglas), `chcp/gee/convergencia_ventana.py` (medición), `scripts/precalcular_mt2026_8.py`, `.github/workflows/preevaluacion-mt-2026-8.yml`, `tests/test_metodologia_mt2026_8.py`.
+
+## Cómo se muestra en la web (2026-12-01)
+
+- **Activación:** `data/metodologia_activa.json`. El servidor (y el sitio estático) añade a cada territorio `mt2026_8` con el resultado y la prioridad de visita, y la versión activa en `metodologia_activa` (`chcp/nucleo/procesamiento.py`, `anadir_mt2026_8`).
+- **Prioridad de visita:** Muy alta = Alta y aporte del corredor ≥ 1 (el mismo aporte de MT-2026.7: proporción del área en corredores publicados, más 0.5 si toca el Corredor Mesoamericano). En los demás casos coincide con la clase (`prioridad_visita`).
+- **Panel, Plataforma, ficha y PDF:** muestran la tasa (% del bosque de 2020 por año), la clase, la prioridad de visita, la superficie con señal, cada fuente por separado y la corroboración. JRC acumulado queda como contexto.
+- **Áreas dibujadas o subidas:** usan la capa precalculada `ventana_2026_8` (bits: 1 bosque de 2020, 2 JRC, 4 Hansen, 8 corroborada) con fracción de píxel y límites por efecto de borde. Clase: Alta si hay señal (≥ 0.18 ha) y la tasa supera la de su subcuenca; Media si la iguala o es menor; «Con señal» si el bosque es menor de 5 ha; Sin señal si no hay señal (`clasificar_poligono`). Mientras una subcuenca no tenga la capa, el área se evalúa con MT-2026.7 y se avisa.
+- **Capa:** «Actualizar datos con Earth Engine», modo `solo-capa-ventana`, la agrega a cada territorio sin rehacer las demás.
+

@@ -131,7 +131,7 @@
       if (b & 2) acc.ndvi_valido_ha += ha;
       if (b & 4) acc.ndvi_descenso_ha += ha;
       if ((b & 8) && capas.gedi && capas.gedi[i] !== 255) { acc.gedi_valido_ha += ha; acc.gedi_suma += cont('gedi', capas.gedi[i]) * w; acc.gedi_n += w; }
-      for (const [clave, destino] of [['jrc_2025', 'jrc'], ['hansen', 'hansen'], ['esri_cambio', 'esri'], ['sinia_2021', 'sinia'], ['coincidencia', 'coincidencia'], ['riparia', 'riparia']]) {
+      for (const [clave, destino] of [['jrc_2025', 'jrc'], ['hansen', 'hansen'], ['esri_cambio', 'esri'], ['sinia_2021', 'sinia'], ['coincidencia', 'coincidencia'], ['riparia', 'riparia'], ['ventana_2026_8', 'ventana']]) {
         const c = capas[clave];
         if (c && c[i] !== 255) sumar(acc[destino], c[i], ha);
       }
@@ -142,6 +142,34 @@
       if (corredor && corredor[i]) { acc.corredor_ha += ha; if (corredor[i] === 2) acc.meso = true; }
     }
     return acc;
+  }
+
+
+  // ------------------------------------------------------------ MT-2026.8 en polígonos
+  // Capa «ventana_2026_8» (bits): 1 bosque de 2020, 2 señal JRC, 4 señal Hansen, 8 corroborada.
+  // Mismos parámetros que chcp/nucleo/metodologia_mt2026_8.py (lo verifica la prueba).
+  const MT8 = { nucleo_minimo_ha: 0.18, bosque_minimo_ha: 5.0, anios: 5, veces_subcuenca_alta: 1.0 };
+  function ventanaHa(v) {
+    const r = { bosque_2020: 0, nucleo: 0, jrc: 0, hansen: 0, corroborada: 0 };
+    for (const [k, ha] of Object.entries(v || {})) {
+      const b = Number(k);
+      if (!(b & 1)) continue;
+      r.bosque_2020 += ha;
+      if (b & 2) r.jrc += ha;
+      if (b & 4) r.hansen += ha;
+      if (b & 6) { r.nucleo += ha; if (b & 8) r.corroborada += ha; }
+    }
+    return r;
+  }
+  const tasaAnual = (nucleo, bosque) => (bosque > 0 ? Math.max(0, nucleo) / bosque / MT8.anios * 100 : null);
+  function clasificarPoligono(nucleo, bosque, tasaSub) {
+    const tasa = tasaAnual(nucleo, bosque);
+    let clase;
+    if (nucleo == null || nucleo < MT8.nucleo_minimo_ha) clase = 'Sin señal';
+    else if (tasa == null || bosque < MT8.bosque_minimo_ha || tasaSub == null) clase = 'Con señal';
+    else if (tasaSub <= 0 || tasa > tasaSub * MT8.veces_subcuenca_alta) clase = 'Alta';
+    else clase = 'Media';
+    return { clase, tasa_anual_pct: tasa, veces_subcuenca: tasa == null || !tasaSub ? null : tasa / tasaSub };
   }
 
   // ------------------------------------------------------------ fracción de cada píxel dentro
@@ -195,7 +223,7 @@
     return incertidumbre > CONFIANZA.normal ? 'orientativo' : 'normal';
   }
 
-  const nuevoAcumulador = () => ({ area_ha: 0, linea_base_ha: 0, ndvi_valido_ha: 0, ndvi_descenso_ha: 0, gedi_valido_ha: 0, gedi_suma: 0, gedi_n: 0, jrc: {}, hansen: {}, esri: {}, sinia: {}, coincidencia: {}, riparia: {}, eri_suma: 0, eri_n: 0, ndvi_suma: 0, ndvi_n: 0, corredor_ha: 0, meso: false, pixeles_m: [] });
+  const nuevoAcumulador = () => ({ area_ha: 0, linea_base_ha: 0, ndvi_valido_ha: 0, ndvi_descenso_ha: 0, gedi_valido_ha: 0, gedi_suma: 0, gedi_n: 0, jrc: {}, hansen: {}, esri: {}, sinia: {}, coincidencia: {}, riparia: {}, ventana: {}, eri_suma: 0, eri_n: 0, ndvi_suma: 0, ndvi_n: 0, corredor_ha: 0, meso: false, pixeles_m: [] });
 
   /** Evaluación completa a partir del acumulador y de la red de parches. */
   function evaluar(acc, red) {
@@ -345,7 +373,7 @@
     return polys.length ? { type: 'MultiPolygon', coordinates: polys } : null;
   }
 
-  const api = { UMBRALES, PESOS, VISITA, PROFUNDIDADES_BORDE_M, clasificar, evaluarSenales, indice, consistencia, prioridadVisita, estructura, metricas, acumular, nuevoAcumulador, evaluar, distanciaCuadrada, fragmentacion, transformador, poligonos, areaHa, caja, leerKml, SUB, CONFIANZA, fraccionPixeles, mascarasLimite, incertidumbreBorde, confianza };
+  const api = { UMBRALES, PESOS, VISITA, PROFUNDIDADES_BORDE_M, clasificar, evaluarSenales, indice, consistencia, prioridadVisita, estructura, metricas, acumular, nuevoAcumulador, evaluar, distanciaCuadrada, fragmentacion, transformador, poligonos, areaHa, caja, leerKml, SUB, CONFIANZA, fraccionPixeles, mascarasLimite, incertidumbreBorde, confianza, MT8, ventanaHa, tasaAnual, clasificarPoligono };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else raiz.CHCP_POLIGONO = api;
 })(typeof window !== 'undefined' ? window : globalThis);

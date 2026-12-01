@@ -189,7 +189,16 @@ def create_app(*, testing: bool = False) -> Flask:
             "full_app_url": app.config.get("FULL_APP_URL", ""),
             "repo_url": app.config.get("REPO_URL", "https://github.com/julii5sos/Geoportal_CHCP"),
             "static_map": app.config.get("STATIC_API_MAP", {}),
+            "metodologia_activa": _metodologia_activa(),
         }
+
+    def _metodologia_activa() -> str:
+        """Versión de la preevaluación que se muestra (data/metodologia_activa.json; MT-2026.7 si no existe)."""
+        try:
+            activa = json.loads((PANEL_STATISTICS_PATH.parent / "metodologia_activa.json").read_text(encoding="utf-8"))
+            return str(activa.get("version") or "MT-2026.7")
+        except (OSError, ValueError):
+            return "MT-2026.7"
 
     @app.get("/")
     def index():

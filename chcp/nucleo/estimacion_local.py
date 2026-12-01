@@ -55,7 +55,7 @@ def mascara(geo, limites, ancho, alto):
 
 def nuevo_acumulador():
     return {"area_ha": 0.0, "linea_base_ha": 0.0, "ndvi_valido_ha": 0.0, "ndvi_descenso_ha": 0.0, "gedi_valido_ha": 0.0,
-            "gedi_suma": 0.0, "gedi_n": 0, "jrc": {}, "hansen": {}, "esri": {}, "sinia": {}, "coincidencia": {}, "riparia": {},
+            "gedi_suma": 0.0, "gedi_n": 0, "jrc": {}, "hansen": {}, "esri": {}, "sinia": {}, "coincidencia": {}, "riparia": {}, "ventana": {},
             "eri_suma": 0.0, "eri_n": 0, "ndvi_suma": 0.0, "ndvi_n": 0, "corredor_ha": 0.0, "meso": False}
 
 
@@ -76,7 +76,7 @@ def acumular(acc, capas: dict[str, Any], masc, corredor, ha_pixel: float, codec:
         acc["gedi_valido_ha"] += float(wd[g].sum()) * ha_pixel
         acc["gedi_suma"] += float(((codec["gedi"]["minimo"] + capas["gedi"][g] * codec["gedi"]["paso"]) * wd[g]).sum())
         acc["gedi_n"] += float(wd[g].sum())
-    for clave, destino in (("jrc_2025", "jrc"), ("hansen", "hansen"), ("esri_cambio", "esri"), ("sinia_2021", "sinia"), ("coincidencia", "coincidencia"), ("riparia", "riparia")):
+    for clave, destino in (("jrc_2025", "jrc"), ("hansen", "hansen"), ("esri_cambio", "esri"), ("sinia_2021", "sinia"), ("coincidencia", "coincidencia"), ("riparia", "riparia"), ("ventana_2026_8", "ventana")):
         if clave in capas:
             sel = dentro & (capas[clave] != 255)
             suma = np.bincount(capas[clave][sel].astype("int64"), weights=wd[sel], minlength=256)

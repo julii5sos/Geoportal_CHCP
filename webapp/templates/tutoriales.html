@@ -40,6 +40,11 @@
      'Filtre los sitios por subcuenca y estado. Son los mismos sitios que la ficha lista en «¿Dónde conviene verificar en campo?».',
      'Elija un sitio y pulse «Registrar visita»: se abre un formulario con el identificador y las coordenadas ya completados.',
      'Indique la fecha, el estado, la causa observada y la confianza, agregue fotografías y envíe. Se necesita una cuenta gratuita de GitHub.']),
+  ('shield', 'Conceptos', '3 min', 'Leer la prioridad de la preevaluación', url_for('methodology') ~ ('#preevaluacion-mt8' if metodologia_activa == 'MT-2026.8' else '#preevaluacion'), 'Ver en Metodología', [
+     'Se cuenta el bosque de 2020 donde JRC o Hansen marcan pérdida hasta 2025, píxel a píxel, y se divide por el bosque de 2020 y por 5 años.',
+     'Alta: 0,5 % del bosque por año o más. Media: 0,2 % o más. Preventiva: hay señal pero menos de 0,2 %. Baja: sin señal.',
+     'La prioridad indica dónde conviene verificar primero; no confirma deforestación.',
+     'Muy alta es una subcuenca Alta dentro de corredores publicados. En un área dibujada, la ficha compara su pérdida con la de su subcuenca.']) if metodologia_activa == 'MT-2026.8' else
   ('shield', 'Conceptos', '3 min', 'Leer la prioridad de la preevaluación', url_for('methodology') ~ '#preevaluacion', 'Ver en Metodología', [
      'Cada fuente suma puntos si muestra pérdida o deterioro: JRC y Hansen 2, ESRI 1,5, GEDI y NDVI 0,5 (máximo 6,5).',
      'Alta: 3 o más. Media: 1,5 o más. Preventiva: 0,5 o más. Baja: menos de 0,5.',

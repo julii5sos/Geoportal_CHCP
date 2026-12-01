@@ -95,6 +95,13 @@ CAPAS: list[dict[str, Any]] = [
                  {"valor": 2, "color": "#f28e2b", "etiqueta": "2 fuentes"},
                  {"valor": 3, "color": "#c62828", "etiqueta": "3 fuentes (JRC, Hansen y ESRI)"}],
      "lectura": "Dónde coinciden deterioro JRC, pérdida Hansen desde 2021 y salida de árboles ESRI. Más fuentes = más confianza, no certeza."},
+    # MT-2026.8. Los valores guardados son bits (ver CODIFICACION_VALORES); el mapa coloreado usa
+    # tres clases derivadas de ellos (clases_ventana): no se calcula dos veces en Earth Engine.
+    {"clave": "ventana_2026_8", "titulo": "Pérdida de bosque 2020–2025 en el mismo píxel", "tipo": "categorias",
+     "leyenda": [{"valor": 1, "color": "#cfe3c3", "etiqueta": "Bosque de 2020 sin señal"},
+                 {"valor": 2, "color": "#f28e2b", "etiqueta": "Señal JRC o Hansen"},
+                 {"valor": 3, "color": "#c62828", "etiqueta": "Señal corroborada por ESRI o NDVI"}],
+     "lectura": "Píxeles de 30 m que eran bosque a fines de 2020 y donde JRC TMF o Hansen marcan pérdida hasta 2025 (MT-2026.8). ESRI y NDVI solo corroboran."},
     {"clave": "riparia", "titulo": f"Franja riparia de {FRANJA_MAPA_M} m", "tipo": "categorias",
      "leyenda": [{"valor": 4, "color": "#1f78b4", "etiqueta": "Eje aproximado del cauce"},
                  {"valor": 1, "color": "#2e7d32", "etiqueta": "Franja con bosque (SINIA 2021)"},
@@ -120,6 +127,9 @@ CODIFICACION_VALORES: dict[str, dict[str, Any]] = {
     # correspondencia código → categoría se lee de data/leyendas_sinia.json (solo verificadas).
     "sinia_2021_detalle": {"tipo": "categorias"},
     "aux": {"tipo": "bits", "bits": {"linea_base": 1, "ndvi_valido": 2, "ndvi_descenso": 4, "gedi_valido": 8}},
+    # Preevaluación MT-2026.8 en el mismo píxel, ventana 2020–2025 (chcp/gee/convergencia_ventana.py):
+    # 1 bosque de 2020 · 2 señal JRC · 4 señal Hansen · 8 corroborada por ESRI o NDVI. 0 = no bosque.
+    "ventana_2026_8": {"tipo": "bits", "bits": {"bosque_2020": 1, "jrc": 2, "hansen": 4, "corroborada": 8}},
 }
 CAPAS_SOLO_VALOR = ("gedi", "aux", "esri_2024", "sinia_2021_detalle")
 
@@ -182,6 +192,11 @@ def _imagen_capa(clave: str, geometria, ee):
         codigo = ee.Image(ficha["asset_id"]).select([0])
         codigo = codigo.updateMask(codigo.neq(int(ficha.get("nodata") or 255)))
         return por_moda(codigo, ee)
+    if clave == "ventana_2026_8":
+        from chcp.gee.convergencia_ventana import imagen_ventana
+        v = imagen_ventana(geometria, ee)
+        b = lambda n: v.select(n).unmask(0)  # noqa: E731 — una banda sin dato no debe enmascarar las demás
+        return b("bosque_2020").add(b("jrc").multiply(2)).add(b("hansen").multiply(4)).add(b("corroborada").multiply(8))
     if clave == "esri_2024":
         fin, valida = _estado_y_mascara_valida_ee("esri_lulc", PERIODOS_ANALISIS["esri_final"], geometria, ee_module=ee)
         return fin.updateMask(valida)
@@ -339,8 +354,24 @@ def recolorear(destino, clave: str) -> bool:
         return False
     q = np.array(Image.open(origen).convert("L"))
     valores = decodificar(q, CODIFICACION_VALORES[clave])
-    (destino / f"{clave}.png").write_bytes(png(colorear(valores, CAPAS_POR_CLAVE[clave])))
+    (destino / f"{clave}.png").write_bytes(png(colorear(valores_para_color(clave, valores), CAPAS_POR_CLAVE[clave])))
     return True
+
+
+def clases_ventana(valores):
+    """Bits de «ventana_2026_8» → clase del mapa: 1 bosque sin señal, 2 señal, 3 señal corroborada."""
+    import numpy as np
+
+    v = np.asarray(valores, dtype="float64")
+    ok = np.isfinite(v) & (v != SIN_DATO)
+    b = np.where(ok, v, 0).astype("int64")
+    clase = np.where((b & 1) == 0, np.nan, np.where((b & 6) == 0, 1.0, np.where((b & 8) > 0, 3.0, 2.0)))
+    return np.where(ok, clase, np.nan)
+
+
+def valores_para_color(clave: str, valores):
+    """Valores que se pintan en el PNG coloreado (la capa de bits se pinta por clases)."""
+    return clases_ventana(valores) if clave == "ventana_2026_8" else valores
 
 
 def png_gris(q) -> bytes:
@@ -449,7 +480,7 @@ def generar_mapas(geojson: dict[str, Any], destino, *, ee_module, capas: list[st
     def una_capa(clave: str) -> None:
         valores = descargar_valores(_imagen_capa(clave, geometria, ee), geometria, malla, ee)
         if clave in CAPAS_POR_CLAVE:
-            (destino / f"{clave}.png").write_bytes(png(colorear(valores, CAPAS_POR_CLAVE[clave])))
+            (destino / f"{clave}.png").write_bytes(png(colorear(valores_para_color(clave, valores), CAPAS_POR_CLAVE[clave])))
         if clave in CODIFICACION_VALORES:
             (destino / f"{clave}.v.png").write_bytes(png_gris(codificar(valores, CODIFICACION_VALORES[clave])))
 

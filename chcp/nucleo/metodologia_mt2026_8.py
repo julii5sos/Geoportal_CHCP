@@ -119,3 +119,51 @@ def evaluar(hectareas: dict) -> dict:
         "contexto_ha": {k: round(float(hectareas[k]), 2) for k in FUENTES_CONTEXTO if hectareas.get(k) is not None},
         "avisos": avisos,
     }
+
+
+# ---------------------------------------------------------------------------
+# Prioridad de visita con corredores (subcuencas y cuenca).
+# ---------------------------------------------------------------------------
+# Se reutiliza el aporte de corredor de MT-2026.7 (``metodologia_indice.prioridad_integrada_visita``:
+# proporción del área en corredores publicados, más 0.5 si toca el Corredor Mesoamericano, hasta 1.5).
+# La clase por tasa no cambia; el corredor solo sube a «Muy alta» lo que ya es Alta.
+APORTE_CORREDOR_MUY_ALTA = 1.0
+
+
+def prioridad_visita(clase: str, aporte_corredor: float | None) -> str:
+    """«Muy alta» si la clase por tasa es Alta y el aporte del corredor es ≥ 1; si no, la misma clase."""
+    if clase == "Alta" and (aporte_corredor or 0) >= APORTE_CORREDOR_MUY_ALTA:
+        return "Muy alta"
+    return clase
+
+
+# ---------------------------------------------------------------------------
+# Polígonos dibujados o subidos (fincas): misma medición, otra pregunta.
+# ---------------------------------------------------------------------------
+# En una finca la tasa es inestable (un píxel de 0.09 ha en 3 ha de bosque son 0.6 %/año), así que
+# la clase no sale de la tasa sola: se informan las hectáreas con señal y, si hay bosque suficiente,
+# se compara la tasa de la finca con la de su subcuenca.
+VECES_SUBCUENCA_ALTA = 1.0
+
+
+def clasificar_poligono(nucleo_ha: float, bosque_2020_ha: float, tasa_subcuenca_pct: float | None) -> dict:
+    """Clase de un polígono: «Sin señal», «Con señal» o, con bosque suficiente, comparada con su subcuenca.
+
+    - Sin señal: núcleo < NUCLEO_MINIMO_HA.
+    - Alta: hay señal y la tasa del polígono supera la de su subcuenca.
+    - Media: hay señal y la tasa es igual o menor que la de su subcuenca.
+    - Con señal: hay señal pero el bosque es menor que BOSQUE_MINIMO_HA (o falta la tasa de la
+      subcuenca), así que no se compara.
+    """
+    tasa = tasa_anual_pct(nucleo_ha, bosque_2020_ha)
+    if nucleo_ha is None or nucleo_ha < NUCLEO_MINIMO_HA:
+        clase = "Sin señal"
+    elif tasa is None or bosque_2020_ha < BOSQUE_MINIMO_HA or tasa_subcuenca_pct is None:
+        clase = "Con señal"
+    elif tasa_subcuenca_pct <= 0 or tasa > tasa_subcuenca_pct * VECES_SUBCUENCA_ALTA:
+        clase = "Alta"
+    else:
+        clase = "Media"
+    veces = None if (tasa is None or not tasa_subcuenca_pct) else tasa / tasa_subcuenca_pct
+    return {"clase": clase, "tasa_anual_pct": tasa, "veces_subcuenca": veces}
+
