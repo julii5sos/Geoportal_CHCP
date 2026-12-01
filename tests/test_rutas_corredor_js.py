@@ -134,3 +134,53 @@ class RiberaYDetalleJsTests(unittest.TestCase):
             "console.log(JSON.stringify(Array.from(R.remuestrear(o, lim, 4, 4, lim, 2, 2))));"
         )
         self.assertEqual(r, [1, 255, 255, 255])
+
+
+@unittest.skipUnless(NODE, "node no disponible")
+class EnlacesEntrePoligonosJsTests(unittest.TestCase):
+    """Enlaces de menor costo entre las partes de un polígono (Simulador, «Mi polígono»)."""
+
+    def ejecutar(self, codigo: str):
+        script = f"const R = require({json.dumps(str(RAIZ / 'webapp/static/js/rutas_corredor.js'))});\n{codigo}"
+        salida = subprocess.run([NODE, "-"], input=script, capture_output=True, text=True, check=True)
+        return json.loads(salida.stdout)
+
+    def test_ventana_y_recorte(self):
+        r = self.ejecutar(
+            "const w = 6, h = 4, m = new Uint8Array(w * h); m[1 * w + 2] = 1; m[2 * w + 3] = 1;"
+            "const v = R.ventana([m], w, h, 1);"
+            "const datos = Uint8Array.from({ length: w * h }, (_, i) => i);"
+            "console.log(JSON.stringify({ v, rec: Array.from(R.recortar(datos, w, v)), vacia: R.ventana([new Uint8Array(w * h)], w, h, 1) }));"
+        )
+        self.assertEqual(r["v"], [1, 0, 5, 4])
+        self.assertEqual(r["rec"][:4], [1, 2, 3, 4])
+        self.assertEqual(len(r["rec"]), 16)
+        self.assertIsNone(r["vacia"])
+
+    def test_arbol_minimo_une_todo_y_mide_lo_que_no_es_bosque(self):
+        # Fila de 9 celdas: A(0) bosque, 1-2 pasto, B(3), 4 bosque, C(5), 6-8 bosque; D(8).
+        r = self.ejecutar(
+            "const w = 9, h = 1, sinia = Uint8Array.from([1, 2, 2, 1, 1, 1, 1, 1, 1]);"
+            "const { clase, res } = R.superficie({ sinia }, w);"
+            "const m = (i) => { const x = new Uint8Array(w); x[i] = 1; return x; };"
+            "const r = R.enlacesMinimos(res, w, h, [m(0), m(3), m(5), m(8)], 100);"
+            "console.log(JSON.stringify({ redes: r.redes, n: r.enlaces.length,"
+            " fuera: r.enlaces.map((e) => R.resumir(e.ruta, clase, w, 100).fuera_bosque_km).reduce((a, b) => a + b, 0),"
+            " pares: r.enlaces.map((e) => [e.i, e.j]).sort() }));"
+        )
+        self.assertEqual(r["redes"], 1)
+        self.assertEqual(r["n"], 3)
+        self.assertEqual(sorted(map(tuple, r["pares"])), [(0, 1), (1, 2), (2, 3)])
+        self.assertAlmostEqual(r["fuera"], 0.2, places=2)
+
+    def test_parte_sin_celda_transitable_queda_fuera(self):
+        r = self.ejecutar(
+            "const w = 4, h = 1, sinia = Uint8Array.from([1, 1, 255, 1]);"
+            "const { res } = R.superficie({ sinia }, w);"
+            "const m = (i) => { const x = new Uint8Array(w); x[i] = 1; return x; };"
+            "const r = R.enlacesMinimos(res, w, h, [m(0), m(2), m(3)], 100);"
+            "console.log(JSON.stringify({ validas: r.validas, redes: r.redes, n: r.enlaces.length }));"
+        )
+        self.assertEqual(r["validas"], [True, False, True])
+        self.assertEqual(r["n"], 0)
+        self.assertEqual(r["redes"], 3)

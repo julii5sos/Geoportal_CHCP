@@ -776,7 +776,24 @@
     const ha = pg.geo ? P.areaHa(pg.geo) : 0;
     $('#pg-info').hidden = !pg.geo;
     $('#pg-info').innerHTML = pg.geo ? `<b>Polígono listo</b><span>${hectares(ha, ha < 10 ? 2 : 1)}, ${P.poligonos(pg.geo).length} parte(s)</span>` : '';
-    $('#pg-run').disabled = !pg.geo; $('#pg-clear').disabled = !pg.geo && !pg.vertices.length;
+    $('#pg-run').disabled = !pg.geo; $('#pg-clear').disabled = !pg.geo && !pg.vertices.length; $('#pg-sim').disabled = !pg.geo;
+    // El Simulador lee el polígono de aquí («Traer de la Plataforma»).
+    try { if (pg.geo) localStorage.setItem('chcp-mi-geometria', JSON.stringify({ version: 1, creado: new Date().toISOString(), geo: pg.geo })); else localStorage.removeItem('chcp-mi-geometria'); } catch (_) { /* sin almacenamiento */ }
+  }
+  /** Subcuenca que contiene más partes del polígono (por su primer vértice), para abrir el Simulador en ella. */
+  function subcuencaDelPoligono() {
+    const cuenta = new Map();
+    for (const anillos of P.poligonos(pg.geo)) {
+      const f = st.territory.subbasins.features.find((x) => RED.puntoEnPoligono(anillos[0][0], x.geometry));
+      if (f) cuenta.set(f.properties.id, (cuenta.get(f.properties.id) || 0) + 1);
+    }
+    return [...cuenta.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+  }
+  function llevarAlSimulador() {
+    if (!pg.geo) return;
+    const id = subcuencaDelPoligono();
+    if (!id) { mostrarError('El polígono está fuera de las subcuencas de la Cuenca Hidrográfica del Canal de Panamá.'); return; }
+    window.location.href = `${enlace('restauracion')}?id=${encodeURIComponent(id)}&poligono=1`;
   }
   function mostrarPoligono() {
     if (pg.capa) st.map.removeLayer(pg.capa);
@@ -906,7 +923,7 @@
     const pixel = Math.max(...subs.map((f) => st.data.territorios[f.properties.id]?.mapas?.tamano_pixel_m || 0));
     const perimetro = P.poligonos(pg.geo).flat().reduce((s, anillo) => s + anillo.slice(1).reduce((t, p, i) => { const [x1, y1] = RED.utm17(...anillo[i]); const [x2, y2] = RED.utm17(...p); return t + Math.hypot(x2 - x1, y2 - y1); }, 0), 0);
     const errorBorde = perimetro * pixel / (2 * P.areaHa(pg.geo) * 10000);
-    if (errorBorde > 0.25) { mostrarError(`Polígono demasiado pequeño o irregular para la malla precalculada (píxel ${number(pixel, 0)} m; error de borde estimado ${number(errorBorde * 100, 0)} %). Para este caso se requiere el análisis directo con Earth Engine en la plataforma completa.`); return; }
+    if (errorBorde > 0.25) { mostrarError(`Polígono demasiado pequeño o irregular para la malla precalculada (píxel ${number(pixel, 0)} m; error de borde estimado ${number(errorBorde * 100, 0)} %). Para este caso se requiere el análisis directo con Earth Engine en la plataforma completa. Si son varias fincas pequeñas, «Llevar al Simulador» calcula los enlaces entre ellas y sus rutas al Corredor Mesoamericano.`); return; }
     $('#pg-busy').hidden = false;
     const acc = P.nuevoAcumulador();
     const corrColor = (f) => (f.properties?.es_mesoamericano || /mesoamericano/i.test(f.properties?.nombre || '') ? 'rgb(200,0,0)' : 'rgb(100,0,0)');
@@ -987,6 +1004,7 @@
     $('#pg-cancel').addEventListener('click', () => terminarDibujo(false));
     $('#pg-clear').addEventListener('click', () => { pg.geo = null; pg.vertices = []; pg.resultado = null; pg.series = {}; pg.vista = null; dibujoVista(); mostrarPoligono(); st.analisis = st.analisis.filter((e) => !e.poli); renderMisAnalisis(); if (st.vistaPol) { st.vistaPol = null; st.modo = null; dibujar(); renderPanel(); } });
     $('#pg-run').addEventListener('click', () => abrirAsistente('poligono'));
+    $('#pg-sim').addEventListener('click', llevarAlSimulador);
     $('#pg-file').addEventListener('change', async (e) => {
       const archivo = e.target.files[0]; if (!archivo) return;
       const texto = await archivo.text();
