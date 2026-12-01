@@ -165,8 +165,8 @@
   function clasificarPoligono(nucleo, bosque, tasaSub) {
     const tasa = tasaAnual(nucleo, bosque);
     let clase;
-    if (nucleo == null || nucleo < MT8.nucleo_minimo_ha) clase = 'Sin señal';
-    else if (tasa == null || bosque < MT8.bosque_minimo_ha || tasaSub == null) clase = 'Con señal';
+    if (nucleo == null || nucleo < MT8.nucleo_minimo_ha) clase = 'Baja';
+    else if (tasa == null || bosque < MT8.bosque_minimo_ha || tasaSub == null) clase = 'Preventiva';
     else if (tasaSub <= 0 || tasa > tasaSub * MT8.veces_subcuenca_alta) clase = 'Alta';
     else clase = 'Media';
     return { clase, tasa_anual_pct: tasa, veces_subcuenca: tasa == null || !tasaSub ? null : tasa / tasaSub };

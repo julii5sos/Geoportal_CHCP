@@ -147,23 +147,28 @@ VECES_SUBCUENCA_ALTA = 1.0
 
 
 def clasificar_poligono(nucleo_ha: float, bosque_2020_ha: float, tasa_subcuenca_pct: float | None) -> dict:
-    """Clase de un polígono: «Sin señal», «Con señal» o, con bosque suficiente, comparada con su subcuenca.
+    """Prioridad de un polígono, en la misma escala que las subcuencas (Alta, Media, Preventiva, Baja).
 
-    - Sin señal: núcleo < NUCLEO_MINIMO_HA.
+    - Baja: sin señal (núcleo < NUCLEO_MINIMO_HA).
     - Alta: hay señal y la tasa del polígono supera la de su subcuenca.
     - Media: hay señal y la tasa es igual o menor que la de su subcuenca.
-    - Con señal: hay señal pero el bosque es menor que BOSQUE_MINIMO_HA (o falta la tasa de la
+    - Preventiva: hay señal pero el bosque es menor que BOSQUE_MINIMO_HA (o falta la tasa de la
       subcuenca), así que no se compara.
     """
     tasa = tasa_anual_pct(nucleo_ha, bosque_2020_ha)
     if nucleo_ha is None or nucleo_ha < NUCLEO_MINIMO_HA:
-        clase = "Sin señal"
+        clase = "Baja"
     elif tasa is None or bosque_2020_ha < BOSQUE_MINIMO_HA or tasa_subcuenca_pct is None:
-        clase = "Con señal"
+        clase = "Preventiva"
     elif tasa_subcuenca_pct <= 0 or tasa > tasa_subcuenca_pct * VECES_SUBCUENCA_ALTA:
         clase = "Alta"
     else:
         clase = "Media"
     veces = None if (tasa is None or not tasa_subcuenca_pct) else tasa / tasa_subcuenca_pct
     return {"clase": clase, "tasa_anual_pct": tasa, "veces_subcuenca": veces}
+
+
+def prioridad_visita_poligono(clase: str, aporte_corredor: float | None) -> str:
+    """Igual que en las subcuencas: «Muy alta» si el polígono es Alta y su aporte de corredor es ≥ 1."""
+    return prioridad_visita(clase, aporte_corredor)
 
