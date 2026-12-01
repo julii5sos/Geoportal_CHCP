@@ -41,6 +41,8 @@ jobs:
         run: |
           if [ -n "$SOLO" ]; then python scripts/precalcular_mt2026_8.py --solo "$SOLO"
           else python scripts/precalcular_mt2026_8.py; fi
+      - name: Sitios de campo desde la capa 2020–2025 (sin Earth Engine)
+        run: python scripts/sitios_mt2026_8.py
       - name: Guardar en el repositorio
         run: |
           git config user.name "geoportal-chcp-bot"
