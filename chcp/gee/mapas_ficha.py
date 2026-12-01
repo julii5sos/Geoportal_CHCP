@@ -30,6 +30,12 @@ RADIO_TIERRA = 6_378_137.0
 SIN_DATO = -9999.0
 MAX_PIXELES_LADO = 900
 TAMANO_MINIMO_M = 10.0
+# Subcuencas: píxel objetivo de 10 m, como ya tenían las pequeñas (antes, con 900 píxeles por
+# lado, las grandes quedaban en 40–64 m y «Mi geometría» rechazaba fincas de menos de ~10 ha).
+# Tope de 3600 píxeles por lado para que los PNG sigan siendo manejables en el navegador: las
+# dos subcuencas más grandes (lagos Gatún) quedan en ≈ 16 m.
+TAMANO_OBJETIVO_SUBCUENCA_M = 10.0
+MAX_PIXELES_FINO = 3600
 FRANJAS_RIPARIAS_M = (30, 50, 100)
 FRANJA_MAPA_M = 50
 CLASES_PENDIENTE_PCT = ((0, 15), (15, 30), (30, None))
@@ -238,15 +244,22 @@ def _limites(geojson: dict[str, Any]) -> tuple[float, float, float, float]:
 
 
 def malla_mercator(geojson: dict[str, Any], max_pixeles: int = MAX_PIXELES_LADO,
-                   minimo_m: float = TAMANO_MINIMO_M) -> dict[str, Any]:
-    """Malla EPSG:3857 que cubre el territorio con un margen del 3 %."""
+                   minimo_m: float = TAMANO_MINIMO_M, objetivo_m: float | None = None) -> dict[str, Any]:
+    """Malla EPSG:3857 que cubre el territorio con un margen del 3 %.
+
+    Con ``objetivo_m`` el píxel es ese tamaño sobre el terreno (nunca menor que ``minimo_m``),
+    con un tope de ``MAX_PIXELES_FINO`` píxeles por lado; sin él, el lado mayor tiene
+    ``max_pixeles`` píxeles."""
     oeste, sur, este, norte = _limites(geojson)
     x0, y0 = _a_mercator(oeste, sur)
     x1, y1 = _a_mercator(este, norte)
     margen = 0.03 * max(x1 - x0, y1 - y0)
     x0, y0, x1, y1 = x0 - margen, y0 - margen, x1 + margen, y1 + margen
     factor = math.cos(math.radians((sur + norte) / 2))  # metros de Mercator → metros sobre el terreno
-    tamano = max(max(x1 - x0, y1 - y0) / max_pixeles, minimo_m / factor)
+    if objetivo_m:
+        tamano = max(max(objetivo_m, minimo_m) / factor, max(x1 - x0, y1 - y0) / MAX_PIXELES_FINO)
+    else:
+        tamano = max(max(x1 - x0, y1 - y0) / max_pixeles, minimo_m / factor)
     columnas, filas = math.ceil((x1 - x0) / tamano), math.ceil((y1 - y0) / tamano)
     o, s = _a_lonlat(x0, y1 - filas * tamano)
     e, n = _a_lonlat(x0 + columnas * tamano, y1)
@@ -373,6 +386,7 @@ def _reintentable(exc: Exception) -> bool:
 
 
 MAX_NIVELES_DIVISION = 2  # malla completa → 3×3 bloques → 3×3 sub-bloques; no más
+LADO_BLOQUE = 1200  # píxeles por lado de cada bloque en mallas finas
 
 
 def descargar_valores(imagen, geometria, malla: dict[str, Any], ee, partes: int = 1, nivel: int = 0):
@@ -389,6 +403,11 @@ def descargar_valores(imagen, geometria, malla: dict[str, Any], ee, partes: int 
     # computePixels lo devuelve como 0 (un código válido), no como SIN_DATO.
     expresion = imagen.toFloat().clip(geometria).unmask(SIN_DATO, False).rename("v")
     grid = malla["grid"]
+    lado = max(grid["dimensions"]["width"], grid["dimensions"]["height"])
+    if partes == 1 and nivel == 0 and lado > LADO_BLOQUE:
+        # Mallas finas: se piden por bloques desde el principio (un solo bloque de 3000 × 3000
+        # supera con facilidad el tiempo de Earth Engine); queda un nivel de división de reserva.
+        partes, nivel = math.ceil(lado / LADO_BLOQUE), 1
     if partes == 1:
         try:
             return ee.data.computePixels({"expression": expresion, "fileFormat": "NUMPY_NDARRAY", "grid": grid})["v"]
@@ -413,7 +432,8 @@ MAX_PIXELES_CUENCA = 2400  # CHCP completa: ~40 m por píxel en lugar de ~115 m
 
 
 def generar_mapas(geojson: dict[str, Any], destino, *, ee_module, capas: list[str] | None = None,
-                  registro: Callable[[str], None] = print, max_pixeles: int = MAX_PIXELES_LADO) -> dict[str, Any]:
+                  registro: Callable[[str], None] = print, max_pixeles: int = MAX_PIXELES_LADO,
+                  objetivo_m: float | None = None) -> dict[str, Any]:
     """Escribe un PNG por capa en ``destino`` y devuelve los metadatos para la ficha."""
     from pathlib import Path
 
@@ -421,7 +441,7 @@ def generar_mapas(geojson: dict[str, Any], destino, *, ee_module, capas: list[st
     destino = Path(destino)
     destino.mkdir(parents=True, exist_ok=True)
     geometria = ee.Geometry(geojson.get("geometry", geojson), proj="EPSG:4326", geodesic=False)
-    malla = malla_mercator(geojson, max_pixeles=max_pixeles)
+    malla = malla_mercator(geojson, max_pixeles=max_pixeles, objetivo_m=objetivo_m)
     disponibles, errores = [], {}
     valores_ok = []
     claves = capas or [c["clave"] for c in CAPAS] + list(CAPAS_SOLO_VALOR)

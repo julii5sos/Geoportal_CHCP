@@ -110,6 +110,40 @@ class BloquesTests(unittest.TestCase):
         self.assertAlmostEqual(b["affineTransform"]["translateX"], m["affineTransform"]["translateX"] + col * m["affineTransform"]["scaleX"])
         self.assertAlmostEqual(b["affineTransform"]["translateY"], m["affineTransform"]["translateY"] + fila * m["affineTransform"]["scaleY"])
 
+    def test_malla_fina_de_subcuenca(self):
+        # CUADRADO ≈ 11 km de lado: con la malla anterior, ≈ 12 m; con la fina, 10 m.
+        fina = mf.malla_mercator(CUADRADO, objetivo_m=mf.TAMANO_OBJETIVO_SUBCUENCA_M)
+        self.assertAlmostEqual(fina["tamano_pixel_m"], 10.0, delta=0.2)
+        grande = {"type": "Polygon", "coordinates": [[[-80.2, 9.0], [-79.6, 9.0], [-79.6, 9.5], [-80.2, 9.5], [-80.2, 9.0]]]}
+        g = mf.malla_mercator(grande, objetivo_m=10.0)["grid"]["dimensions"]
+        self.assertLessEqual(max(g["width"], g["height"]), mf.MAX_PIXELES_FINO + 1)
+
+    def test_malla_fina_se_pide_por_bloques(self):
+        import numpy as np
+
+        class Img:
+            def toFloat(self): return self
+            def clip(self, g): return self
+            def unmask(self, v, mismo_contorno=True): return self
+            def rename(self, n): return self
+
+        tamanos = []
+
+        class Datos:
+            def computePixels(self, req):
+                d = req["grid"]["dimensions"]
+                tamanos.append(max(d["width"], d["height"]))
+                return {"v": np.ones((d["height"], d["width"]))}
+
+        class EE:
+            data = Datos()
+        grande = {"type": "Polygon", "coordinates": [[[-80.0, 9.0], [-79.75, 9.0], [-79.75, 9.25], [-80.0, 9.25], [-80.0, 9.0]]]}
+        malla = mf.malla_mercator(grande, objetivo_m=10.0)
+        v = mf.descargar_valores(Img(), None, malla, EE)
+        self.assertEqual(v.shape, (malla["grid"]["dimensions"]["height"], malla["grid"]["dimensions"]["width"]))
+        self.assertTrue((v == 1).all())
+        self.assertLessEqual(max(tamanos), mf.LADO_BLOQUE)
+
     def test_reintento_por_bloques_cuando_es_demasiado_grande(self):
         import numpy as np
 

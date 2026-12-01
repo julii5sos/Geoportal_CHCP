@@ -229,6 +229,67 @@ def _rios_territorio(geometria, *, ee_module=None):
     return rios_principales(geometria, ee_module=ee_module or ee), "HydroSHEDS · drenaje ≥ 10 km²"
 
 
+UMBRAL_MALLA_FINA_M = 10.5
+
+
+def _malla_gruesa(mapas: dict | None) -> bool:
+    """La subcuenca aún tiene la malla anterior de 900 píxeles por lado con píxel de más de 10.5 m."""
+    m = mapas or {}
+    return (m.get("tamano_pixel_m") or 0) > UMBRAL_MALLA_FINA_M and max(m.get("dimensiones") or [0]) <= 901
+
+
+def _malla(territorio: dict, registro_mapas: dict | None = None) -> dict:
+    """Parámetros de la malla de mapas: la cuenca, 2400 píxeles por lado; cada subcuenca, píxel de
+    10 m (≈ 16 m en las dos más grandes). Si se pasa el registro de mapas y el territorio aún tiene la malla gruesa anterior,
+    se conserva esa (para rehacer capas sueltas sin descuadrar las demás)."""
+    from chcp.gee.mapas_ficha import MAX_PIXELES_CUENCA, MAX_PIXELES_LADO, TAMANO_OBJETIVO_SUBCUENCA_M
+    if territorio["id"] == "chcp":
+        return {"max_pixeles": MAX_PIXELES_CUENCA}
+    if registro_mapas and _malla_gruesa(registro_mapas):
+        return {"max_pixeles": MAX_PIXELES_LADO}
+    return {"objetivo_m": TAMANO_OBJETIVO_SUBCUENCA_M}
+
+
+def remuestrear_imagen(arr, lim_o, lim_d, forma_d: tuple[int, int], vacio=0):
+    """Vecino más cercano entre dos mallas EPSG:3857 ([[s, o], [n, e]]); sirve para matrices
+    2D (códigos) y 3D (RGBA). Fuera de la malla de origen queda ``vacio``."""
+    import math
+    import numpy as np
+    R = 6_378_137.0
+    mx = lambda lon: R * math.radians(lon)  # noqa: E731
+    my = lambda lat: R * math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))  # noqa: E731
+    (s_o, o_o), (n_o, e_o) = lim_o
+    (s_d, o_d), (n_d, e_d) = lim_d
+    h_o, w_o = arr.shape[:2]
+    h_d, w_d = forma_d
+    xs = mx(o_d) + (np.arange(w_d) + 0.5) * (mx(e_d) - mx(o_d)) / w_d
+    ys = my(n_d) - (np.arange(h_d) + 0.5) * (my(n_d) - my(s_d)) / h_d
+    col = np.floor((xs - mx(o_o)) / ((mx(e_o) - mx(o_o)) / w_o)).astype(int)
+    fila = np.floor((my(n_o) - ys) / ((my(n_o) - my(s_o)) / h_o)).astype(int)
+    sub = arr[np.clip(fila, 0, h_o - 1)][:, np.clip(col, 0, w_o - 1)].copy()
+    fuera = ~(((fila >= 0) & (fila < h_o))[:, None] & ((col >= 0) & (col < w_o))[None, :])
+    sub[fuera] = vacio
+    return sub
+
+
+def _ajustar_eri(destino: Path, mapas_previos: dict, mapas_nuevos: dict) -> None:
+    """Lleva la imagen ERI existente a la malla nueva (vecino más cercano), sin volver a
+    calcularla: es la capa más lenta de Earth Engine y su píxel no limita el análisis de polígonos."""
+    import numpy as np
+    from PIL import Image
+    from chcp.gee.mapas_ficha import SIN_VALOR
+    forma = (mapas_nuevos["dimensiones"][1], mapas_nuevos["dimensiones"][0])
+    for nombre, vacio in (("eri.v.png", SIN_VALOR), ("eri.png", 0)):
+        ruta = destino / nombre
+        if not ruta.exists():
+            continue
+        with Image.open(ruta) as im:
+            modo = "L" if nombre.endswith(".v.png") else "RGBA"
+            arr = np.asarray(im.convert(modo))
+        nuevo = remuestrear_imagen(arr, mapas_previos["limites"], mapas_nuevos["limites"], forma, vacio)
+        Image.fromarray(nuevo, modo).save(ruta, format="PNG", optimize=True)
+
+
 def _mapas_y_riparia(territorio: dict, registro: dict, sin_eri: bool = False) -> None:
     """Mapas temáticos PNG, ríos principales y franjas riparias (complementarios).
 
@@ -243,11 +304,30 @@ def _mapas_y_riparia(territorio: dict, registro: dict, sin_eri: bool = False) ->
     paso("mapas…")
     from chcp.gee.mapas_ficha import CAPAS_SOLO_VALOR
 
-    claves = [c["clave"] for c in CAPAS if not (sin_eri and c["clave"] == "eri")] + list(CAPAS_SOLO_VALOR)
-    registro["mapas"] = generar_mapas(geometria, destino, ee_module=ee, capas=claves,
-                                      max_pixeles=MAX_PIXELES_CUENCA if territorio["id"] == "chcp" else MAX_PIXELES_LADO)
-    if sin_eri:
-        registro["mapas"]["eri_pendiente"] = True
+    # En las subcuencas el ERI no va en la malla fina (sería muy lento): se conserva el existente
+    # ajustado a la malla nueva, o se calcula aparte en la malla gruesa (_solo_mapa_eri).
+    eri_aparte = territorio["id"] != "chcp"
+    claves = [c["clave"] for c in CAPAS if not ((sin_eri or eri_aparte) and c["clave"] == "eri")] + list(CAPAS_SOLO_VALOR)
+    previos = registro.get("mapas") or {}
+    registro["mapas"] = generar_mapas(geometria, destino, ee_module=ee, capas=claves, **_malla(territorio))
+    if eri_aparte and not sin_eri:
+        paso("mapa ERI (malla gruesa)…")
+        registro["mapas"]["eri_estado"] = _solo_mapa_eri(territorio, registro)
+    elif sin_eri or eri_aparte:
+        # Si ya había imagen ERI, se ajusta a la malla nueva en vez de dejarla pendiente.
+        if "eri" in (previos.get("capas") or []) and previos.get("limites") and (destino / "eri.png").exists():
+            if previos.get("dimensiones") != registro["mapas"]["dimensiones"]:
+                _ajustar_eri(destino, previos, registro["mapas"])
+            registro["mapas"]["capas"] = sorted(set(registro["mapas"]["capas"]) | {"eri"}, key=[c["clave"] for c in CAPAS].index)
+            if "eri" in (previos.get("valores") or []):
+                registro["mapas"]["valores"] = list(dict.fromkeys([*registro["mapas"]["valores"], "eri"]))
+            for k in ("eri_origen", "eri_tamano_pixel_m"):
+                if k in previos:
+                    registro["mapas"][k] = previos[k]
+            if previos.get("dimensiones") != registro["mapas"]["dimensiones"]:
+                registro["mapas"].setdefault("eri_tamano_pixel_m", previos.get("tamano_pixel_m"))
+        else:
+            registro["mapas"]["eri_pendiente"] = True
     paso("ríos…")
     try:
         rios, fuente = _rios_territorio(geometria)
@@ -281,9 +361,16 @@ def _solo_mapa_eri(territorio: dict, registro: dict) -> str:
 
     geometria, _ = resolve_area(AreaSelection(**territorio["area"]))
     mapas = registro.setdefault("mapas", {})
-    nuevo = generar_mapas(geometria, DIR_MAPAS / territorio["id"], ee_module=ee, capas=["eri"],
+    # El ERI se calcula siempre en la malla gruesa (es la capa más lenta) y, si el territorio ya
+    # tiene la malla fina, se lleva a ella por vecino más cercano.
+    destino = DIR_MAPAS / territorio["id"]
+    nuevo = generar_mapas(geometria, destino, ee_module=ee, capas=["eri"],
                           max_pixeles=MAX_PIXELES_CUENCA if territorio["id"] == "chcp" else MAX_PIXELES_LADO)
     errores = mapas.setdefault("errores", {})
+    if "eri" in nuevo["capas"] and mapas.get("dimensiones") and mapas.get("dimensiones") != nuevo["dimensiones"]:
+        _ajustar_eri(destino, nuevo, mapas)
+        mapas["eri_tamano_pixel_m"] = nuevo["tamano_pixel_m"]
+        nuevo["_ajustado"] = True
     if "eri" in nuevo["capas"]:
         mapas["capas"] = sorted(set(mapas.get("capas") or []) | {"eri"}, key=[c["clave"] for c in CAPAS].index)
         if "eri" in nuevo["valores"]:
@@ -291,10 +378,43 @@ def _solo_mapa_eri(territorio: dict, registro: dict) -> str:
         errores.pop("eri", None)
         mapas.pop("eri_pendiente", None)
         mapas.pop("eri_origen", None)  # ya no es el recorte del mapa de la cuenca
-        mapas.pop("eri_tamano_pixel_m", None)
+        if not nuevo.get("_ajustado"):
+            mapas.pop("eri_tamano_pixel_m", None)
         return "listo"
     errores["eri"] = nuevo["errores"].get("eri", "sin resultado")
     return f"ERROR {errores['eri']}"
+
+
+def _mapas_finos(territorio: dict, registro: dict) -> str:
+    """Rehace en la malla fina (10 m) todas las capas del mapa de una subcuenca, salvo el ERI,
+    que se ajusta a la malla nueva. No toca indicadores, ríos, sitios ni franja riparia."""
+    from chcp.gee.mapas_ficha import CAPAS_SOLO_VALOR
+    geometria, _ = resolve_area(AreaSelection(**territorio["area"]))
+    destino = DIR_MAPAS / territorio["id"]
+    previos = dict(registro.get("mapas") or {})
+    claves = [c["clave"] for c in CAPAS if c["clave"] != "eri"] + list(CAPAS_SOLO_VALOR)
+    # Se genera en una carpeta temporal y solo se copia si salieron todas las capas: así un corte
+    # por tiempo o una capa fallida nunca deja archivos de dos mallas distintas en el territorio.
+    import shutil
+    temporal = DIR_MAPAS / f".{territorio['id']}_fino"
+    shutil.rmtree(temporal, ignore_errors=True)
+    try:
+        nuevo = generar_mapas(geometria, temporal, ee_module=ee, capas=claves, **_malla(territorio))
+        if nuevo["errores"]:
+            raise RuntimeError(f"capas con error {sorted(nuevo['errores'])}; se reintentará en la próxima ejecución")
+        for archivo in temporal.iterdir():
+            shutil.move(str(archivo), str(destino / archivo.name))
+    finally:
+        shutil.rmtree(temporal, ignore_errors=True)
+    mapas = {**previos, **{k: nuevo[k] for k in ("limites", "tamano_pixel_m", "dimensiones", "capas", "valores", "errores")}}
+    if "eri" in (previos.get("capas") or []):
+        _ajustar_eri(destino, previos, nuevo)
+        mapas["capas"] = sorted(set(mapas["capas"]) | {"eri"}, key=[c["clave"] for c in CAPAS].index)
+        if "eri" in (previos.get("valores") or []):
+            mapas["valores"] = list(dict.fromkeys([*mapas["valores"], "eri"]))
+        mapas.setdefault("eri_tamano_pixel_m", previos.get("tamano_pixel_m"))
+    registro["mapas"] = mapas
+    return f"píxel {previos.get('tamano_pixel_m')} → {nuevo['tamano_pixel_m']} m, {nuevo['dimensiones'][0]} × {nuevo['dimensiones'][1]}"
 
 
 REGISTRO = RAIZ / "data" / "registro_versiones.json"
@@ -419,6 +539,8 @@ def main() -> int:
                         help="Solo (re)generar las capas del entorno de la cuenca (+25 km) para las rutas del simulador")
     parser.add_argument("--solo-mapas", action="store_true",
                         help="Solo (re)generar mapas y análisis ripario de los territorios ya calculados")
+    parser.add_argument("--mapas-finos", action="store_true",
+                        help="Rehacer en malla de 10 m los mapas de las subcuencas que aún tienen píxel grueso (> 10.5 m)")
     parser.add_argument("--solo-capas", default="",
                         help="Solo (re)generar estas capas del mapa, separadas por comas (p. ej. sinia_2021_detalle)")
     args = parser.parse_args()
@@ -465,6 +587,27 @@ def main() -> int:
             _guardar(datos)
         return 0
 
+    if args.mapas_finos:
+        _initialize_ee()
+        ee.data.setDeadline(10 * 60 * 1000)
+        objetivo = [t for t in _territorios() if t["id"] != "chcp" and t["id"] in datos["territorios"]
+                    and _malla_gruesa(datos["territorios"][t["id"]].get("mapas"))]
+        if args.limite:
+            objetivo = objetivo[: args.limite]
+        print(f"Malla fina pendiente en {len(objetivo)} subcuencas.", flush=True)
+        for numero, territorio in enumerate(objetivo, 1):
+            inicio = time.time()
+            try:
+                _limite_tiempo(60 * 60)
+                estado = _mapas_finos(territorio, datos["territorios"][territorio["id"]])
+            except (Exception, TiempoAgotado) as exc:
+                estado = f"ERROR {exc}"
+            finally:
+                _limite_tiempo(0)
+            print(f"[{numero}/{len(objetivo)}] {territorio['nombre']}: {estado} · {time.time() - inicio:.0f} s", flush=True)
+            _guardar(datos)
+        return 0
+
     if args.solo_entorno:
         _initialize_ee()
         _mapas_entorno(forzar=True)
@@ -484,7 +627,7 @@ def main() -> int:
             try:
                 geometria, _ = resolve_area(AreaSelection(**territorio["area"]))
                 nuevo = generar_mapas(geometria, DIR_MAPAS / territorio["id"], ee_module=ee, capas=capas,
-                                      max_pixeles=MAX_PIXELES_CUENCA if territorio["id"] == "chcp" else MAX_PIXELES_LADO)
+                                      **_malla(territorio, registro))
                 igual = lambda x, y: json.loads(json.dumps(x)) == json.loads(json.dumps(y))  # noqa: E731
                 if not igual(nuevo["limites"], registro.get("limites")) or not igual(nuevo["dimensiones"], registro.get("dimensiones")):
                     raise RuntimeError("la malla no coincide con la de las demás capas")

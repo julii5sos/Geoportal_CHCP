@@ -49,3 +49,29 @@ class PrecalculoPanelTests(unittest.TestCase):
         self.assertEqual(registro["estructura_2021"]["metricas_clase"], {"numero_parches": 6})
         self.assertNotIn("parches_geojson", registro["estructura_2021"])
         self.assertNotIn("asset", registro["sinia"][0])
+
+
+class MallaFinaTests(unittest.TestCase):
+    def test_que_subcuencas_tienen_malla_gruesa(self):
+        self.assertTrue(modulo._malla_gruesa({"tamano_pixel_m": 40.3, "dimensiones": [331, 901]}))
+        self.assertFalse(modulo._malla_gruesa({"tamano_pixel_m": 10.1, "dimensiones": [1323, 3601]}))
+        self.assertFalse(modulo._malla_gruesa({"tamano_pixel_m": 16.1, "dimensiones": [3601, 2832]}))  # ya fina, tope
+        self.assertFalse(modulo._malla_gruesa({"tamano_pixel_m": 10.0, "dimensiones": [109, 76]}))
+        self.assertFalse(modulo._malla_gruesa(None))
+
+    def test_parametros_de_malla(self):
+        self.assertIn("max_pixeles", modulo._malla({"id": "chcp"}))
+        self.assertIn("objetivo_m", modulo._malla({"id": "s49"}))
+        # Rehacer una capa suelta en una subcuenca aún gruesa conserva su malla.
+        self.assertEqual(modulo._malla({"id": "s49"}, {"tamano_pixel_m": 40.3, "dimensiones": [331, 901]}), {"max_pixeles": 900})
+
+    def test_remuestreo_vecino_mas_cercano(self):
+        import numpy as np
+        lim = [[9.0, -80.0], [9.1, -79.9]]
+        arr = np.array([[1, 2], [3, 4]], dtype="uint8")
+        r = modulo.remuestrear_imagen(arr, lim, lim, (4, 4), vacio=255)
+        self.assertEqual(r.tolist(), [[1, 1, 2, 2], [1, 1, 2, 2], [3, 3, 4, 4], [3, 3, 4, 4]])
+        rgba = np.zeros((2, 2, 4), dtype="uint8"); rgba[0, 0] = [10, 20, 30, 255]
+        r2 = modulo.remuestrear_imagen(rgba, lim, [[9.0, -80.1], [9.1, -79.9]], (2, 4), vacio=0)
+        self.assertEqual(r2[0, 0].tolist(), [0, 0, 0, 0])  # fuera de la malla de origen
+        self.assertEqual(r2[0, 2].tolist(), [10, 20, 30, 255])
