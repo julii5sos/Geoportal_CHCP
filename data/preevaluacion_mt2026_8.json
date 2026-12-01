@@ -1,0 +1,44 @@
+{
+ "metodologia": "MT-2026.8-VENTANA-COMUN",
+ "ventana": {
+  "inicio": 2020,
+  "fin": 2025,
+  "anios": 5
+ },
+ "bosque_2020": "Bosque al final de 2020: JRC TMF 2020 sin perturbar o degradado, o copa arbórea Hansen ≥ 30 % en 2000 sin pérdida hasta 2020. Se usa la unión para que ninguna señal del núcleo quede fuera del denominador.",
+ "regla_nucleo": "píxel de 30 m dentro del bosque de 2020 con señal JRC o Hansen en la ventana",
+ "regla_corroborada": "píxel del núcleo donde además ESRI o NDVI marcan cambio en el mismo píxel",
+ "reglas_prioridad": {
+  "alta": "tasa ≥ 0.5 % del bosque de 2020 por año",
+  "media": "tasa ≥ 0.2 % y < 0.5 %",
+  "preventiva": "núcleo ≥ 0.18 ha y tasa < 0.2 %",
+  "baja": "núcleo < 0.18 ha"
+ },
+ "proyecto": "geoportal-513817",
+ "alcance": "Priorización por evidencia satelital para orientar la verificación de campo. No estima la superficie de pérdida de bosque ni tiene una exactitud validada.",
+ "territorios": {
+  "chcp": {
+   "nombre": "Cuenca Hidrográfica del Canal de Panamá",
+   "metodologia": "MT-2026.8-VENTANA-COMUN",
+   "ventana": "2020–2025",
+   "bosque_2020_ha": 237609.81,
+   "nucleo_ha": 4697.55,
+   "corroborada_ha": 1041.6,
+   "corroboracion_pct": 22.2,
+   "tasa_anual_pct": 0.395,
+   "prioridad": "Media",
+   "fuentes_ha": {
+    "jrc": 1462.23,
+    "hansen": 3700.73,
+    "esri": 9034.39,
+    "ndvi": 1960.14
+   },
+   "contexto_ha": {
+    "jrc_acumulado": 53409.85
+   },
+   "avisos": []
+  }
+ },
+ "errores": {},
+ "generado": "2026-12-01T18:23:17"
+}
