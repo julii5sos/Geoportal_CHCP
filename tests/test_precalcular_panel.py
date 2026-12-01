@@ -78,3 +78,12 @@ class MallaFinaTests(unittest.TestCase):
         r2 = modulo.remuestrear_imagen(rgba, lim, [[9.0, -80.1], [9.1, -79.9]], (2, 4), vacio=0)
         self.assertEqual(r2[0, 0].tolist(), [0, 0, 0, 0])  # fuera de la malla de origen
         self.assertEqual(r2[0, 2].tolist(), [10, 20, 30, 255])
+
+
+class EriPendienteTests(unittest.TestCase):
+    def test_que_eri_se_rehace(self):
+        self.assertTrue(modulo._eri_pendiente({"capas": ["jrc_2025"]}))
+        self.assertTrue(modulo._eri_pendiente({"capas": ["eri"], "eri_origen": "cuenca", "eri_tamano_pixel_m": 42.6}))
+        self.assertTrue(modulo._eri_pendiente({"capas": ["eri"], "eri_tamano_pixel_m": 44.3}))
+        self.assertFalse(modulo._eri_pendiente({"capas": ["eri"], "eri_tamano_pixel_m": 30.0}))
+        self.assertFalse(modulo._eri_pendiente({"capas": ["eri"], "tamano_pixel_m": 10.0}))

@@ -358,17 +358,29 @@ def _mapas_y_riparia(territorio: dict, registro: dict, sin_eri: bool = False) ->
         print(f"    riparia: {exc}")
 
 
+ERI_PIXEL_M = 30.0
+
+
+def _eri_pendiente(mapas: dict | None) -> bool:
+    """Sin imagen ERI propia, o recortada de la cuenca, o más gruesa que ERI_PIXEL_M (+1 m)."""
+    m = mapas or {}
+    if "eri" not in (m.get("capas") or []) or m.get("eri_origen") == "cuenca":
+        return True
+    return (m.get("eri_tamano_pixel_m") or m.get("tamano_pixel_m") or 0) > ERI_PIXEL_M + 1
+
+
 def _solo_mapa_eri(territorio: dict, registro: dict) -> str:
     """Genera solo la imagen ERI y la añade a los mapas ya guardados del territorio."""
     from chcp.gee.mapas_ficha import MAX_PIXELES_CUENCA, MAX_PIXELES_LADO
 
     geometria, _ = resolve_area(AreaSelection(**territorio["area"]))
     mapas = registro.setdefault("mapas", {})
-    # El ERI se calcula siempre en la malla gruesa (es la capa más lenta) y, si el territorio ya
-    # tiene la malla fina, se lleva a ella por vecino más cercano.
+    # El ERI se calcula a ERI_PIXEL_M (≈ 30 m: su insumo más grueso, MERIT Hydro, es de 90 m, así
+    # que más fino no aporta y multiplica el tiempo) y se lleva a la malla del territorio por
+    # vecino más cercano. La cuenca completa conserva su malla propia.
     destino = DIR_MAPAS / territorio["id"]
-    nuevo = generar_mapas(geometria, destino, ee_module=ee, capas=["eri"],
-                          max_pixeles=MAX_PIXELES_CUENCA if territorio["id"] == "chcp" else MAX_PIXELES_LADO)
+    malla_eri = {"max_pixeles": MAX_PIXELES_CUENCA} if territorio["id"] == "chcp" else {"objetivo_m": ERI_PIXEL_M}
+    nuevo = generar_mapas(geometria, destino, ee_module=ee, capas=["eri"], **malla_eri)
     errores = mapas.setdefault("errores", {})
     if "eri" in nuevo["capas"] and mapas.get("dimensiones") and mapas.get("dimensiones") != nuevo["dimensiones"]:
         _ajustar_eri(destino, nuevo, mapas)
@@ -571,16 +583,15 @@ def main() -> int:
     if args.solo_mapa_eri:
         _initialize_ee()
         ee.data.setDeadline(10 * 60 * 1000)
-        objetivo = [t for t in _territorios() if t["id"] in datos["territorios"]
-                    and ("eri" not in ((datos["territorios"][t["id"]].get("mapas") or {}).get("capas") or [])
-                         or (datos["territorios"][t["id"]].get("mapas") or {}).get("eri_origen") == "cuenca")]
+        objetivo = [t for t in _territorios() if t["id"] in datos["territorios"] and t["id"] != "chcp"
+                    and _eri_pendiente(datos["territorios"][t["id"]].get("mapas"))]
         if args.limite:
             objetivo = objetivo[: args.limite]
         print(f"Mapa ERI pendiente en {len(objetivo)} territorios.")
         for numero, territorio in enumerate(objetivo, 1):
             inicio = time.time()
             try:
-                _limite_tiempo(15 * 60)
+                _limite_tiempo(30 * 60)
                 estado = _solo_mapa_eri(territorio, datos["territorios"][territorio["id"]])
             except (Exception, TiempoAgotado) as exc:
                 estado = f"ERROR {exc}"
