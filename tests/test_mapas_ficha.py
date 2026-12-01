@@ -231,7 +231,7 @@ class GenerarMapasTests(unittest.TestCase):
             @staticmethod
             def Geometry(*a, **k): return None
 
-        def falso(imagen, geometria, malla, ee, partes=1):
+        def falso(imagen, geometria, malla, ee, partes=1, **_):
             if imagen == "eri":
                 raise RuntimeError("falla simulada")
             d = malla["grid"]["dimensions"]
