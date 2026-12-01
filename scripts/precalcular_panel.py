@@ -245,7 +245,10 @@ def _malla(territorio: dict, registro_mapas: dict | None = None) -> dict:
     from chcp.gee.mapas_ficha import MAX_PIXELES_CUENCA, MAX_PIXELES_LADO, TAMANO_OBJETIVO_SUBCUENCA_M
     if territorio["id"] == "chcp":
         return {"max_pixeles": MAX_PIXELES_CUENCA}
-    if registro_mapas and _malla_gruesa(registro_mapas):
+    # Rehacer capas sueltas: se reproduce la malla que el territorio ya tiene. Toda malla de hasta
+    # 900 píxeles por lado salió de la regla anterior (lado mayor / 900, mínimo 10 m), también las de
+    # subcuencas que ya estaban cerca de 10 m y no se migraron (p. ej., 10.1 m con 900 × 749).
+    if registro_mapas and max(registro_mapas.get("dimensiones") or [0]) <= MAX_PIXELES_LADO + 1:
         return {"max_pixeles": MAX_PIXELES_LADO}
     return {"objetivo_m": TAMANO_OBJETIVO_SUBCUENCA_M}
 
@@ -619,6 +622,11 @@ def main() -> int:
         _initialize_ee()
         capas = [c.strip() for c in args.solo_capas.split(",") if c.strip()]
         objetivo = [t for t in _territorios() if t["id"] in datos["territorios"] and datos["territorios"][t["id"]].get("mapas")]
+        if not args.rehacer:
+            # Reanudable: se saltan los territorios que ya tienen todas las capas pedidas.
+            tienen = lambda t: set(capas) <= set(datos["territorios"][t["id"]]["mapas"].get("valores") or [])  # noqa: E731
+            objetivo = [t for t in objetivo if not tienen(t)]
+            print(f"{len(objetivo)} territorios sin {', '.join(capas)}.", flush=True)
         if args.limite:
             objetivo = objetivo[: args.limite]
         for numero, territorio in enumerate(objetivo, 1):
