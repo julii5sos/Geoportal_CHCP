@@ -136,7 +136,7 @@
     const s21 = sinia(u, 2021);
     const forest = s21 ? `<b>${pct(s21.forest_pct, 0)}</b> de bosques y otras tierras boscosas según SINIA 2021` : 'cobertura SINIA no disponible';
     const q = window.CHCP.preev(u, st.data);
-    if (q.mt8) return `${esc(u.nombre)} (${hectares(u.area_ha)}) tiene ${forest}. Entre 2020 y 2025, JRC o Hansen marcan pérdida en <b>${hectares(q.p.nucleo_ha, 1)}</b> de su bosque de 2020 (${hectares(q.p.bosque_2020_ha, 0)}): <b>${q.fmt(q.valor)}</b>, prioridad <b>${esc(q.clase)}</b>${q.visita !== q.clase ? ` (de visita: <b>${esc(q.visita)}</b>, por el corredor)` : ''}.`;
+    if (q.mt8) return `${esc(u.nombre)} (${hectares(u.area_ha)}) tiene ${forest}. Entre 2020 y 2025 perdió <b>${hectares(q.p.nucleo_ha, 1)}</b> de su bosque de 2020 (${hectares(q.p.bosque_2020_ha, 0)}): <b>${q.fmt(q.valor)}</b>, prioridad <b>${esc(q.clase)}</b>${q.visita !== q.clase ? `; de visita, <b>${esc(q.visita)}</b>, por estar en corredores` : ''}. ${window.CHCP.desgloseFuentes(q.p)}.`;
     return `${esc(u.nombre)} (${hectares(u.area_ha)}) tiene ${forest}. Su preevaluación MT-2026.7 suma <b>${number(p.puntaje, 1)} de ${number(p.puntaje_maximo, 1)} puntos</b> (prioridad <b>${esc(p.prioridad)}</b>), con <b>${hectares(u.jrc_ha.tmf_deforestacion)}</b> de deforestación JRC y <b>${hectares(u.hansen_post_2020_ha)}</b> de pérdida Hansen posterior a 2020.`;
   }
   // Bloque de prioridad con MT-2026.8: tasa, clase, fuentes por separado y corroboración.
