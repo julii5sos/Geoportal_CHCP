@@ -162,7 +162,8 @@
       for (const c of restantes) {
         const g = gananciaEnlace(red, c.a, c.b);
         if (!g) continue;
-        const v = g * c.efectividad / c.ha;
+        // peso: preferencia documentada (p. ej., ribereña) que solo cambia el orden, no la ganancia informada.
+        const v = g * c.efectividad * (c.peso ?? 1) / c.ha;
         if (!mejor || v > mejor.v) mejor = { c, g, v };
       }
       if (!mejor || ha + mejor.c.ha > maxHa) break;

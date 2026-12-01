@@ -1445,3 +1445,40 @@ html.fi-pdf .fi-visita-nota[hidden] { display:block; }
 /* Simulador: números de las partes de «Mi polígono» */
 .leaflet-tooltip.rs-mio-n { background:#fff; border:1.5px solid #8a6d00; color:#3d3000; font-weight:700; font-size:11px; padding:0 5px; border-radius:9px; box-shadow:none; }
 .leaflet-tooltip.rs-mio-n::before { display:none; }
+/* simulador: tareas, definiciones (i), sugerencia y cifras clave */
+.rs-i:focus-visible, .rs-sugerir:focus-visible { outline:3px solid var(--verde); outline-offset:2px; }
+.rs-prior-tec { display:block; margin-top:4px; font-size:11.5px; }
+.rs-tareas .rs-modo.on[data-tarea=finca] { border-color:#8a6d00; background:#fff8e1; box-shadow:inset 4px 0 0 #c9a227; }
+.rs-i { display:inline-grid; place-items:center; width:17px; height:17px; padding:0; margin-left:3px; vertical-align:1px; border-radius:50%; border:1.5px solid var(--azul-medio, #2c5aa0); background:#fff; color:var(--azul-medio, #2c5aa0); font:italic 700 10.5px Georgia, serif; cursor:pointer; line-height:1; }
+.rs-i[aria-expanded=true] { background:var(--azul); border-color:var(--azul); color:#fff; }
+.rs-pop { position:fixed; z-index:1200; max-width:320px; background:#14275a; color:#fff; border-radius:10px; padding:10px 13px; font-size:12.5px; line-height:1.5; box-shadow:0 8px 24px rgba(20,39,90,.28); }
+.rs-pop b { color:#ffe08a; }
+.rs-pop[hidden] { display:none; }
+.rs-accion { display:grid; gap:8px; }
+.rs-sugerir { width:100%; padding:12px 14px; font-size:15px; font-weight:800; background:#2e7d32; border-color:#2e7d32; color:#fff; border-radius:10px; }
+.rs-sugerir:hover { background:#1b5e20; }
+.rs-sugerir:disabled { opacity:.5; cursor:not-allowed; }
+.rs-rojo { color:#c62828; }
+.rs-kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin:6px 0 12px; }
+.rs-kpi { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#fbfcfe; }
+.rs-kpi span { display:block; font-size:11.5px; color:var(--muted); font-weight:600; }
+.rs-kpi strong { display:block; font-size:24px; line-height:1.15; color:var(--azul-tinta); font-variant-numeric:tabular-nums; margin-top:2px; }
+.rs-kpi strong s { text-decoration:none; color:var(--muted); font-size:15px; font-weight:600; }
+.rs-kpi small { display:block; font-size:11.5px; color:var(--muted); margin-top:2px; }
+.rs-kpi.mejora { border-color:#a5d6a7; background:#f3faf3; }
+.rs-kpi.mejora strong { color:#1b5e20; }
+.rs-titular { font-size:15px; line-height:1.5; margin:0 0 6px; color:var(--azul-tinta); }
+.rs-tecnico { margin-top:10px; }
+.rs-tecnico > summary { cursor:pointer; font-weight:700; color:var(--azul); font-size:13px; padding:4px 0; }
+.rs-pista { display:inline-block; font-size:11px; font-weight:700; color:#0d47a1; background:#e3f2fd; border-radius:999px; padding:1px 8px; margin:3px 4px 0 0; }
+@media (prefers-reduced-motion: reduce) { .rs-kpi strong { transition:none; } }
+.rs-al-corredor { float:right; margin:0 0 8px 12px; border-color:#7b1fa2; color:#4a148c; }
+.rs-al-corredor:hover { background:#f6effa; }
+.rs-corredor { background:#fbf7fd; border:1px solid #e1cdee; border-radius:10px; padding:12px 16px; margin-bottom:14px; }
+.rs-corredor h2 { margin:0 0 8px; font-size:17px; color:#4a148c; }
+.rs-corredor ol { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.rs-corredor li { display:grid; gap:2px; font-size:13.5px; line-height:1.45; padding-left:12px; border-left:3px solid #c8321e; }
+.rs-corredor li + li { border-left-color:#7b1fa2; }
+.rs-corredor li b:first-child { color:var(--azul-tinta); }
+.rs-corredor-total { margin:10px 0 0; font-size:14px; line-height:1.5; }
+.rs-sub { font-size:14px; margin:4px 0 6px; color:var(--azul-tinta); }
