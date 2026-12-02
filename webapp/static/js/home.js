@@ -130,8 +130,8 @@
     { sel: '#territory-search', titulo: '1. Elija un lugar', texto: 'Escriba el nombre de una subcuenca o río, o elija toda la cuenca. Lo que elija se usará en las preguntas de abajo.' },
     { sel: '#in-aviso', titulo: 'Es una evaluación preliminar', texto: 'Los resultados vienen de imágenes satelitales y mapas oficiales. Indican <b>dónde conviene mirar primero</b>; la confirmación siempre requiere verificación en campo.' },
     { sel: '#in-preguntas .in-grid', titulo: '2. Elija una pregunta', texto: 'Cada tarjeta es una pregunta concreta y le lleva directo a la herramienta que la responde, ya con el área elegida. Debajo de cada pregunta verá qué fuentes se usan.' },
-    { sel: '.in-q-dest', titulo: '3. Explore escenarios', texto: 'El <b>simulador</b> permite probar dónde restaurar para reconectar el bosque, o trazar rutas hacia el Corredor Biológico Mesoamericano. Son escenarios hipotéticos para comparar opciones.' },
-    { sel: '#links', titulo: 'Todo está también en el menú', texto: '<b>Panel</b>: indicadores, fichas y coberturas oficiales. <b>Plataforma</b>: mapa SIG, simulador y verificación de campo. <b>Metodología</b>: cómo se calcula cada cosa.' },
+    { sel: '.in-q-dest', titulo: '3. Pruebe dónde restaurar', texto: 'El <b>simulador</b> propone corredores entre los parches de bosque que usted elija, o desde su finca, hasta el Corredor Mesoamericano. Siguen el terreno y son un punto de partida para verificar en campo, no un diseño definitivo.' },
+    { sel: '#links', titulo: 'Todo está también en el menú', texto: '<b>Panel</b>: indicadores, fichas y coberturas oficiales. <b>Plataforma</b>: mapa SIG, simulador y verificación de campo. <b>Metodología</b>: cómo se calcula cada cosa. <b>Tutoriales</b>: guías cortas por tarea.' },
     { titulo: '¡Listo!', texto: '<p>Empiece eligiendo un lugar y una pregunta. Si tiene dudas, las <b>preguntas frecuentes</b> están al final de esta página y cada herramienta tiene su propio botón <b>«?»</b> con su recorrido.</p>' },
   ];
   const iniciarRecorrido = () => window.CHCP_TOUR?.iniciar(PASOS, { clave: 'inicio', textoFin: 'Empezar a explorar' });
