@@ -16,11 +16,11 @@ existan los datos de esta versión):
 
 Regla del núcleo, elegida con la muestra de validación y no a priori
 (``scripts/comparar_reglas_convergencia.py``, ``docs/auditoria/REGLAS_CONVERGENCIA.md``): con los
-494 puntos interpretados, exigir que una segunda fuente coincida en el mismo píxel no aumenta la
-proporción de aciertos (41 % frente a 63 % de Hansen solo) y reduce a menos de la mitad la pérdida
-detectada (7 % frente a 17 %). Por eso el núcleo es la señal Landsat (JRC o Hansen) y la
+496 puntos interpretados, exigir que una segunda fuente coincida en el mismo píxel no aumenta la
+proporción de aciertos (73–83 % frente a 87 % de JRC o Hansen) y reduce la pérdida detectada del
+45 % al 16–17 % (``docs/auditoria/REGLAS_CONVERGENCIA.md``). Por eso el núcleo es la señal Landsat (JRC o Hansen) y la
 coincidencia con Sentinel-2 (ESRI o NDVI) se informa como grado de corroboración, sin cambiar la
-clase. Los intervalos de esa comparación son amplios (± 28 puntos): la regla se revisa cuando
+clase. Los intervalos de esa comparación son amplios (hasta ± 32 puntos): la regla se revisa cuando
 haya una muestra nueva o la segunda interpretación.
 
 Alcance: la preevaluación prioriza visitas por evidencia satelital. No estima la superficie de
