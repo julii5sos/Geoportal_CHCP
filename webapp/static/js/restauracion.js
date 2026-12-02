@@ -375,7 +375,7 @@
     const segs = filasP.map(([n, x]) => `<div class="rs-seg-fila"><span>${n}</span>${G ? G.segmentada([{ etiqueta: 'Red principal', valor: x.r.red_mayor_ha, color: '#1b7837' }, { etiqueta: 'Otras redes y parches aislados', valor: Math.max(0, x.r.area_total_ha ?? (x.r.red_mayor_ha / Math.max(x.r.red_mayor_pct, 1e-9) * 100) - x.r.red_mayor_ha), color: '#b2df8a' }]) : ''}<b>${pct(x.r.red_mayor_pct, 1)}</b></div>`).join('');
     const dP = X.r.red_mayor_pct - base.r.red_mayor_pct;
     out.push(bloque('¿Cuánto del bosque está unido a la red principal?',
-      `La red principal es el bloque de bosque conectado más grande: hoy reúne <b>${hectares(base.r.red_mayor_ha, 0)}</b>, el ${pct(base.r.red_mayor_pct, 1)} del bosque de la subcuenca. ${X.n ? (dP >= 0.05 ? `Con la propuesta ${st.esc} pasaría a <b>${pct(X.r.red_mayor_pct, 1)}</b> (${hectares(X.r.red_mayor_ha, 0)}).` : `Con la propuesta ${st.esc} casi no cambia, porque las redes que se unen son pequeñas frente a la principal.`) : ''} ${base.r.red_mayor_pct >= 95 ? 'Casi todo el bosque ya está unido: aquí restaurar sirve sobre todo para no dejar aislados los parches pequeños.' : 'Hay bastante bosque fuera de la red principal: unirlo es donde más se gana.'}`,
+      `La red principal es el bloque de bosque conectado más grande: hoy reúne <b>${hectares(base.r.red_mayor_ha, 0)}</b>, el ${pct(base.r.red_mayor_pct, 1)} del bosque de la subcuenca. ${X.n ? (dP >= 0.05 ? `Con la propuesta ${st.esc} pasaría a <b>${pct(X.r.red_mayor_pct, 1)}</b> (${hectares(X.r.red_mayor_ha, 0)}).` : base.r.redes - X.r.redes > 0 ? `Con la propuesta ${st.esc} casi no cambia, porque las redes que se unen son pequeñas frente a la principal.` : `La propuesta ${st.esc} no cambia esta cifra: no une redes distintas, sino que acorta caminos dentro de la red (por eso sí mejora la conectividad).`) : ''} ${base.r.red_mayor_pct >= 95 ? 'Casi todo el bosque ya está unido: aquí restaurar sirve sobre todo para no dejar aislados los parches pequeños.' : 'Hay bastante bosque fuera de la red principal: unirlo es donde más se gana.'}`,
       `<div class="rs-segs"><div class="rs-seg-ley"><span><i style="background:#1b7837"></i>Red principal</span><span><i style="background:#b2df8a"></i>Otras redes y parches aislados</span></div>${segs}</div>`, '', ''));
     // 3. Conectividad
     if (hay) {
@@ -519,6 +519,24 @@
       supuestos, lectura: 'Los corredores siguen el terreno: aprovechan el bosque existente, prefieren rastrojo y orillas sin bosque y evitan pastos y cultivos cuando hay alternativa.',
     };
   }
+  /** Las mismas tarjetas explicadas (pregunta, gráfica y lectura) que se ven en pantalla. */
+  function tarjetasParaFicha() {
+    const fuente = st.tarea === 'finca' ? document.querySelector('#rs-rutas .rs-explicado') : document.querySelector('#rs-results .rs-explicado');
+    if (!fuente) return '';
+    const copia = fuente.cloneNode(true);
+    copia.querySelectorAll('.rs-i, button').forEach((b) => b.remove());
+    copia.querySelectorAll('[data-tip]').forEach((x) => x.removeAttribute('tabindex'));
+    return `<h3 class="rs-ficha-h">Resultados explicados</h3>${copia.outerHTML}`;
+  }
+  /** Anexo para técnicos: la tabla completa de indicadores (IIC, EC, sensibilidad, propuestas A y B). */
+  function tablaTecnicaParaFicha() {
+    if (st.tarea !== 'red' || (st.planTodo && st.planTodo.id === st.id)) return '';
+    const tabla = document.querySelector('#rs-tecnico table.rs-table');
+    if (!tabla) return '';
+    const copia = tabla.cloneNode(true);
+    copia.querySelectorAll('.rs-i, button').forEach((b) => b.remove());
+    return `<details class="rs-ficha-anexo" open><summary><b>Anexo técnico: indicadores completos</b></summary>${copia.outerHTML}</details>`;
+  }
   function abrirFicha() {
     const f = datosFicha();
     let m = document.getElementById('rs-ficha');
@@ -528,7 +546,9 @@
       <header><p class="rs-ficha-k">Ficha resumen del Simulador de restauración, Geoportal CHCP</p><h2 id="rs-ficha-t">${esc(f.titulo)}</h2><p>${esc(f.lugar)} | ${hoy}</p></header>
       <div class="rs-ficha-cuerpo">${f.mapa}<dl class="rs-ficha-cifras">${f.cifras.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></div>
       <p class="rs-ficha-lectura">${esc(f.lectura)}</p>
+      ${tarjetasParaFicha()}
       ${f.filas.length ? `<table class="fi-table"><thead><tr><th>N.º</th><th>Une</th><th>A restaurar</th><th>Superficie</th><th>Por qué aquí</th></tr></thead><tbody>${f.filas.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p>Aún no hay corredores propuestos.</p>'}
+      ${tablaTecnicaParaFicha()}
       <p class="rs-ficha-sup"><b>Supuestos:</b> ${esc(f.supuestos.join('; '))}. <b>Fuentes:</b> cobertura SINIA 2021 (MiAMBIENTE), mapa oficial 2023 como segunda revisión, hidrografía IGNTG, JRC 2025, tramos del Corredor Mesoamericano del Almanaque Azul.</p>
       <p class="rs-ficha-aviso">Es un escenario hipotético y un punto de partida para el diseño: mide la conectividad estructural del bosque, no el paso de fauna. Antes de restaurar hay que verificar en campo la tenencia de la tierra, el uso actual y el acceso.</p>
       <footer class="rs-ficha-botones"><button class="btn" type="button" id="rs-ficha-imprimir">Imprimir o guardar en PDF</button><button class="btn btn-s" type="button" id="rs-ficha-cerrar">Cerrar</button></footer>
