@@ -27,10 +27,10 @@
   const tip = (html) => `data-tip="${esc(html)}"`;
 
   /** Barras horizontales ordenadas (parte de un todo): una por clase, mayor primero. */
-  function barrasClases(filas, { total } = {}) {
+  function barrasClases(filas, { total, ordenar = true } = {}) {
     const suma = total ?? filas.reduce((s, f) => s + (f.valor || 0), 0);
     const max = Math.max(...filas.map((f) => f.valor || 0), 1e-9);
-    const orden = [...filas].sort((a, b) => (b.valor || 0) - (a.valor || 0));
+    const orden = ordenar ? [...filas].sort((a, b) => (b.valor || 0) - (a.valor || 0)) : filas;
     return `<div class="g-barras">${orden.map((f) => {
       const pct = suma ? (f.valor || 0) / suma * 100 : 0;
       return `<div class="g-fila" ${tip(`<b>${ha(f.valor)}</b>, ${nf(pct, 1)} %<br>${esc(f.etiqueta)}`)} tabindex="0">

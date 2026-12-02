@@ -340,3 +340,17 @@ Después de probarlo, la conclusión fue que mostrar todas las opciones a la vez
 
   Una opción del asistente se considera pequeña cuando la red que suma no llega al mínimo, aunque su parche de extremo sea diminuto. Los parches pequeños se siguen viendo y protegiendo, pero no se pueden elegir.
 - **Ficha resumen:** una hoja con mapa esquemático (SVG), cifras, lista de corredores con su «por qué aquí», supuestos, fuentes y aviso. Se puede imprimir o guardar en PDF. Sirve para la propuesta, para la finca y para el plan de referencia.
+
+## Plataforma: fragmentación y conectividad con más contenido (2026-12-01)
+
+El tema «Fragmentación y conectividad» de la Plataforma presenta los resultados ya calculados del motor siguiendo el orden del reporte de fragmentación y conectividad de la CHCP (RPubs, «Fragmentacion y conectividad CHCP»):
+
+1. **Resumen** con tarjetas: bosque y % del territorio, parches y densidad, parche mayor, mediana y promedio de tamaño, borde, bosque interior, % de parches en la red principal y parches de prioridad alta. Debajo, la **clasificación de la conectividad estructural** según el % de parches en la red principal: alta desde 90 %, media de 60 a 90 % y baja por debajo de 60 %. Es una regla de lectura del geoportal, no un estándar externo.
+2. **¿Qué tan fragmentado está el bosque?** Una lectura en palabras, el bosque por tamaño de parche y el bosque interior a 50, 100 y 200 m del borde.
+3. **¿Qué tan conectado está?** Tarjetas (parches evaluados, conexiones, grupos, % en la red principal, distancia media entre parches conectados, parches aislados) y una lectura en palabras.
+4. **Prioridad de conectividad (semáforo):** el índice conector del motor (40 % grado, 30 % intermediación, 20 % área y 10 % fuerza), con prioridad alta desde el percentil 75, media desde el 50 y baja el resto. Botones para colorear el mapa por prioridad, grupos, puentes (los 10 parches con mayor dIIC) o número de conexiones. La leyenda decía antes que la importancia era el dIIC; se corrigió, porque es el índice conector.
+5. **Parches clave:** dIIC (puente o gran hábitat) y los conectores con más vecinos.
+6. **Mensajes clave para decidir:** conservar, usar como soporte, reconocer el valor, proteger los puentes, reconectar o unir con el Simulador y ensanchar los bordes cuando hay poco bosque interior.
+7. **Anexo técnico:** métricas con sus códigos equivalentes de landscapemetrics (np, ca, pland, pd, ed, lpi, area_mn, area_md, area_sd, shape_mn, cpland, enn_mn, cohesion, IIC) y descarga de las métricas por parche en CSV.
+
+Se mantienen los verdes del geoportal para la prioridad (más oscuro, más prioridad), en lugar de rojo, amarillo y verde: en el geoportal el rojo ya significa pérdida de bosque.

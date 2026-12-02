@@ -1561,3 +1561,15 @@ html.fi-pdf .fi-visita-nota[hidden] { display:block; }
   body.rs-imprimiendo .rs-ficha { box-shadow:none; max-width:none; padding:0; }
   body.rs-imprimiendo .rs-ficha-botones { display:none; }
 }
+/* plataforma: fragmentación y conectividad con más contenido */
+.pe-ms4 { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; }
+.pe-ms3 { grid-template-columns:repeat(3, minmax(0, 1fr)) !important; }
+@media (max-width:520px) { .pe-ms3 { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; } }
+.pe-semaforo { display:grid; gap:2px; margin-top:10px; padding:9px 12px; border-left:5px solid var(--c); background:#f7faf5; border-radius:8px; font-size:12.5px; }
+.pe-semaforo b { color:var(--c); font-size:15px; }
+.pe-cp-acc { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.pe-cp-acc [aria-pressed=true], .pe-lg-modo4 [aria-pressed=true] { background:var(--azul); color:#fff; border-color:var(--azul); }
+.pe-lg-modo4 { display:grid !important; grid-template-columns:1fr 1fr; gap:3px; border-radius:10px !important; }
+.pe-lg-modo4 button { font-size:11px; padding:3px 6px; }
+.pe-mensajes { margin:4px 0 8px; padding-left:18px; font-size:13.5px; line-height:1.55; }
+.pe-mensajes li { margin-bottom:4px; }

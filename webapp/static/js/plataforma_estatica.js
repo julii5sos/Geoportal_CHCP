@@ -192,7 +192,11 @@
     const geoP = geoParches();
     if (st.activas.has('parches') && geoP) {
       const porRed = st.colorParches === 'red', colorRed = coloresRed(geoP.parches);
-      const fill = (p) => (porRed ? colorRed.get(redDe(p)) : COLOR_IMPORTANCIA[p.prioridad_conectividad] || '#9ccc65');
+      const modo = st.colorParches, grado = modo === 'conexiones' ? gradosParches() : null, puentes = modo === 'puentes' ? parchesClave() : null;
+      const fill = (p) => (porRed ? colorRed.get(redDe(p))
+        : modo === 'conexiones' ? COLOR_GRADO[claseGrado(grado.get(p.patch_id) || 0)]
+        : modo === 'puentes' ? (puentes.get(p.patch_id) === 'puente' ? '#e8590c' : puentes.get(p.patch_id) === 'habitat' ? '#1b5e20' : '#dfe8d7')
+        : COLOR_IMPORTANCIA[p.prioridad_conectividad] || '#9ccc65');
       st.capas.parches = L.geoJSON(geoP.parches, { pane: st.vistaPol ? 'rasters' : 'overlayPane', style: (f) => ({ color: '#0b3d17', weight: 0.6, fillColor: fill(f.properties), fillOpacity: 0.85 }), onEachFeature: (f, l) => l.bindTooltip(`Parche #${f.properties.patch_id}, ${hectares(f.properties.area_ha)}, importancia ${f.properties.prioridad_conectividad || '—'}${porRed ? `, ${colorRed.get(redDe(f.properties)) === PALETA_RED[0] ? 'red principal' : 'otra red'}` : ''}`) }).addTo(map);
     }
     if (st.activas.has('brechas') && geoP) st.capas.brechas = L.geoJSON(geoP.brechas, { pane: st.vistaPol ? 'rasters' : 'overlayPane', style: { color: '#ff5252', weight: 3, dashArray: '6 5' } }).addTo(map);
@@ -228,6 +232,20 @@
   }
   // Mismos colores que el simulador: la red con más bosque en verde y un color por cada otra red.
   const COLOR_IMPORTANCIA = { Alta: '#1b5e20', Media: '#66bb6a', Baja: '#c5e1a5' };
+  // Número de conexiones de cada parche (vecinos a menos del umbral) y parches clave por su aporte (dIIC).
+  const CORTES_GRADO = [[0, 0, 'Sin conexiones'], [1, 2, '1 a 2'], [3, 5, '3 a 5'], [6, 10, '6 a 10'], [11, Infinity, 'Más de 10']];
+  const COLOR_GRADO = ['#f1efe4', '#c7e9c0', '#74c476', '#31a354', '#00441b'];
+  const claseGrado = (g) => CORTES_GRADO.findIndex(([a, b]) => g >= a && g <= b);
+  function gradosParches() {
+    const g = new Map(), red = st.geo?.red, u = red?.umbral_m || 500;
+    for (const [a, b, d] of red?.aristas || []) { if (d != null && d > u) continue; g.set(a, (g.get(a) || 0) + 1); g.set(b, (g.get(b) || 0) + 1); }
+    return g;
+  }
+  function parchesClave() {
+    const m = new Map();
+    for (const d of t()?.estructura_2021?.metricas_paisaje?.diic_principales || []) m.set(d.parche_id, d.es_puente ? 'puente' : 'habitat');
+    return m;
+  }
   const PALETA_RED = ['#1b7837', '#2166ac', '#b2182b', '#762a83', '#e08214', '#01665e', '#c51b7d', '#8c510a', '#4d9221', '#35978f', '#5e3c99', '#d6604d'];
   const redDe = (p) => `${p.subcuenca || ''}:${p.componente}`;
   function coloresRed(fc) {
@@ -262,11 +280,15 @@
       }
       if (c.k === 'corredores') return `<div class="pe-lg"><b>Corredores (Almanaque Azul)</b>${Object.entries(COLOR_CORREDOR).map(([k, v]) => `<div><i style="background:${v}"></i>${k}</div>`).join('')}</div>`;
       if (c.k === 'parches') {
-        const porRed = st.colorParches === 'red';
+        const modo = st.colorParches, porRed = modo === 'red';
         const nRedes = porRed ? new Set(geoParches().parches.features.map((f) => redDe(f.properties))).size : 0;
-        return `<div class="pe-lg"><b>Parches de bosque 2021</b><div class="pe-lg-modo" role="radiogroup" aria-label="Colorear los parches por"><button type="button" data-cp="importancia" aria-pressed="${!porRed}">Importancia</button><button type="button" data-cp="red" aria-pressed="${porRed}">Red</button></div>
-          ${porRed ? `<div><i style="background:${PALETA_RED[0]}"></i>Red principal (la de más bosque)</div>${nRedes > 1 ? `<div><i style="background:linear-gradient(90deg,${PALETA_RED.slice(1, 5).join(',')})"></i>Otras redes: un color por red (${nRedes - 1})</div>` : '<p class="pe-lg-nota">Todo el bosque forma una sola red.</p>'}<p class="pe-lg-nota">Como en el simulador: parches a menos de 500 m forman una red.</p>`
-          : `<div><i style="background:${COLOR_IMPORTANCIA.Alta}"></i>Alta</div><div><i style="background:${COLOR_IMPORTANCIA.Media}"></i>Media</div><div><i style="background:${COLOR_IMPORTANCIA.Baja}"></i>Baja</div><p class="pe-lg-nota">Importancia del parche para la conectividad (dIIC).</p>`}</div>`;
+        const b = (k, n) => `<button type="button" data-cp="${k}" aria-pressed="${modo === k}">${n}</button>`;
+        const cuerpoL = porRed
+          ? `<div><i style="background:${PALETA_RED[0]}"></i>Red principal (la de más bosque)</div>${nRedes > 1 ? `<div><i style="background:linear-gradient(90deg,${PALETA_RED.slice(1, 5).join(',')})"></i>Otras redes: un color por red (${nRedes - 1})</div>` : '<p class="pe-lg-nota">Todo el bosque forma una sola red.</p>'}`
+          : modo === 'conexiones' ? `${CORTES_GRADO.map(([, , n], k) => `<div><i style="background:${COLOR_GRADO[k]}"></i>${n}</div>`).join('')}<p class="pe-lg-nota">Parches vecinos a menos de ${number(st.geo?.red?.umbral_m || 500, 0)} m.</p>`
+          : modo === 'puentes' ? '<div><i style="background:#e8590c"></i>Parche puente: sin él la red se parte</div><div><i style="background:#1b5e20"></i>Gran hábitat: aporta mucho por su tamaño</div><div><i style="background:#dfe8d7"></i>Resto de parches</div><p class="pe-lg-nota">Los 10 parches que más aportan a la conectividad (dIIC).</p>'
+          : `<div><i style="background:${COLOR_IMPORTANCIA.Alta}"></i>Prioridad alta: conservar primero</div><div><i style="background:${COLOR_IMPORTANCIA.Media}"></i>Prioridad media: soporte de la red</div><div><i style="background:${COLOR_IMPORTANCIA.Baja}"></i>Prioridad baja: valor local</div><p class="pe-lg-nota">Índice conector del parche: conexiones, papel de paso, tamaño.</p>`;
+        return `<div class="pe-lg"><b>Parches de bosque 2021</b><div class="pe-lg-modo pe-lg-modo4" role="radiogroup" aria-label="Colorear los parches por">${b('importancia', 'Prioridad')}${b('red', 'Grupos')}${b('puentes', 'Puentes')}${b('conexiones', 'Conexiones')}</div>${cuerpoL}</div>`;
       }
       return `<div class="pe-lg"><div><i style="background:${c.color}"></i>${esc(c.nombre)}</div></div>`;
     });
@@ -395,6 +417,12 @@
     $('#pe-res').classList.remove('closed'); $('#pe-reopen').hidden = true;
   }
   function enlazarPanel() {
+    // Botones del semáforo dentro del panel: cambian el coloreo de los parches en el mapa.
+    $$('#pe-res-b [data-cp]').forEach((b) => b.addEventListener('click', () => {
+      st.colorParches = b.dataset.cp; dibujar();
+      $$('#pe-res-b [data-cp]').forEach((y) => y.setAttribute('aria-pressed', String(y.dataset.cp === st.colorParches)));
+    }));
+    $('#pe-csv-parches')?.addEventListener('click', descargarCsvParches);
     $$('#pe-res-b [data-clic] .g-col[data-anio]').forEach((g) => g.addEventListener('click', () => { const prod = TEMA[st.tema].prod; if (prod) ponerAnio(prod, Number(g.dataset.anio)); }));
     $$('#pe-res-b [data-cmp]').forEach((s) => s.addEventListener('change', () => { const prod = TEMA[st.tema].prod; const c = (st.comparar[prod] ||= {}); c[s.dataset.cmp] = Number(s.value); renderPanel(); }));
     $('#pe-rank-cl')?.addEventListener('change', (e) => { st.rankClase[TEMA[st.tema].prod] = Number(e.target.value); renderPanel(); });
@@ -612,13 +640,106 @@
     return html;
   }
 
+  // ---- fragmentación y conectividad de un territorio: resumen, preguntas con gráfica y lectura,
+  // semáforo de prioridad, parches clave, mensajes para decidir y anexo técnico de métricas.
+  function claseConectividad(pct0) { return pct0 >= 90 ? ['alta', '#1b5e20'] : pct0 >= 60 ? ['media', '#e08214'] : ['baja', '#c8321e']; }
+  function fragmentacionTerritorio(x) {
+    const e = x.estructura_2021;
+    if (!e) return card('<p class="fi-pending">Sin estructura calculada para este territorio.</p>');
+    const c = e.metricas_clase, r = e.metricas_red, mp = e.metricas_paisaje || {}, u = r.umbral_m || st.data.umbral_conectividad_m || 500;
+    const feats = st.id !== 'chcp' ? (st.geo?.parches?.features || []) : [];
+    const areas = feats.map((f) => f.properties.area_ha);
+    const porPrio = ['Alta', 'Media', 'Baja'].map((k) => { const fs = feats.filter((f) => f.properties.prioridad_conectividad === k); return { k, n: fs.length, ha: fs.reduce((t0, f) => t0 + f.properties.area_ha, 0) }; });
+    const pctRed = r.porcentaje_nodos_componente_mayor ?? (r.tamano_componente_mayor / Math.max(r.numero_nodos, 1) * 100);
+    const [nivel, colorNivel] = claseConectividad(pctRed);
+    const ref = mp.area_nucleo?.por_profundidad?.find((y) => y.profundidad_m === 100);
+    const nombre = esc(x.nombre);
+    // Resumen
+    const resumen = card(`${ttl('Resumen del bosque y su conectividad', `Bosque oficial SINIA 2021 | parches unidos si están a menos de ${number(u, 0)} m`)}
+      <div class="pe-ms pe-ms4">
+        ${tarjeta('Bosque', hectares(c.area_total_bosque_ha, 0), `${pct(c.porcentaje_paisaje_bosque, 1)} del territorio`)}
+        ${tarjeta('Parches de bosque', number(c.numero_parches, 0), `${number(c.densidad_parches_por_100ha, 1)} por cada 100 ha`)}
+        ${tarjeta('Parche más grande', pct(c.indice_parche_mayor_pct, 1), 'del territorio')}
+        ${tarjeta('Tamaño de los parches', `${hectares(c.area_mediana_parche_ha, 2)}`, `mediana; promedio ${hectares(c.area_media_parche_ha, 1)}`)}
+        ${tarjeta('Borde', `${number(c.densidad_borde_m_ha, 0)} m/ha`, 'metros de borde por hectárea')}
+        ${tarjeta('Bosque interior', ref ? pct(ref.porcentaje_bosque_nucleo, 1) : '—', 'a más de 100 m del borde')}
+        ${tarjeta('Parches en la red principal', pct(pctRed, 1), `${number(r.numero_componentes, 0)} ${r.numero_componentes === 1 ? 'red' : 'redes'} en total`)}
+        ${tarjeta('Parches de prioridad alta', number(porPrio[0].n, 0), feats.length ? hectares(porPrio[0].ha, 0) : '')}
+      </div>
+      <div class="pe-semaforo" style="--c:${colorNivel}"><b>Conectividad estructural ${nivel}</b><span>${pct(pctRed, 1)} de los parches está en la red principal. Alta: 90 % o más; media: 60 a 90 %; baja: menos de 60 %.</span></div>`, 'pc-score');
+    // ¿Qué tan fragmentado?
+    const clases = [[0, 1, 'Menos de 1 ha'], [1, 5, '1 a 5 ha'], [5, 50, '5 a 50 ha'], [50, 500, '50 a 500 ha'], [500, Infinity, '500 ha o más']];
+    const tam = clases.map(([a, b, n], k) => { const xs = areas.filter((v) => v >= a && v < b); return { etiqueta: `${n} (${number(xs.length, 0)} parches)`, valor: xs.reduce((t0, v) => t0 + v, 0), color: ['#e5f5e0', '#c7e9c0', '#74c476', '#31a354', '#006d2c'][k], n: xs.length }; });
+    const chicos = tam[0].n + tam[1].n;
+    const lecturaBorde = c.densidad_borde_m_ha >= 80 ? 'alta: el bosque está muy recortado y expuesto a efectos de borde (más luz, viento, especies invasoras)' : c.densidad_borde_m_ha >= 40 ? 'media' : 'baja: bosque compacto';
+    const frag = card(`${ttl('¿Qué tan fragmentado está el bosque?')}
+      <p class="pc-lectura">El bosque cubre el ${pct(c.porcentaje_paisaje_bosque, 1)} de ${nombre}, repartido en <b>${number(c.numero_parches, 0)} parches</b>. ${feats.length ? `<b>${number(chicos, 0)}</b> miden menos de 5 ha. ` : ''}La mitad de los parches mide menos de ${hectares(c.area_mediana_parche_ha, 2)} (mediana), pero el promedio es ${hectares(c.area_media_parche_ha, 1)} porque unos pocos parches grandes concentran casi todo el bosque: el mayor ocupa el ${pct(c.indice_parche_mayor_pct, 1)} del territorio. La densidad de borde es ${lecturaBorde}.</p>
+      ${feats.length ? `<h4 class="pe-h4">Bosque por tamaño de parche</h4>${G.barrasClases(tam, { ordenar: false })}` : ''}
+      ${mp.area_nucleo?.por_profundidad ? `<h4 class="pe-h4">Bosque interior según la distancia al borde</h4>${G.barrasClases(mp.area_nucleo.por_profundidad.map((y, k) => ({ etiqueta: `A más de ${number(y.profundidad_m, 0)} m del borde (${number(y.parches_con_nucleo, 0)} parches)`, valor: y.area_nucleo_ha, color: ['#74c476', '#31a354', '#006d2c'][k] || '#006d2c' })), { total: mp.area_nucleo.area_bosque_ha, ordenar: false })}<p class="hint-p small">Porcentaje sobre el bosque total. El bosque interior es el hábitat de las especies que evitan los bordes; ${ref ? `a 100 m, solo ${number(ref.parches_con_nucleo, 0)} parches conservan algo de interior.` : ''}</p>` : ''}`);
+    // ¿Qué tan conectado?
+    const conect = card(`${ttl('¿Qué tan conectado está?', `Distancia de conexión: ${number(u, 0)} m`)}
+      <div class="pe-ms pe-ms3">${tarjeta('Parches evaluados', number(r.numero_nodos, 0))}${tarjeta('Conexiones', number(r.numero_aristas, 0), 'pares de parches a menos de la distancia')}${tarjeta('Grupos desconectados', number(r.numero_componentes, 0))}${tarjeta('En la red principal', pct(pctRed, 1), 'de los parches')}${tarjeta('Distancia media entre parches conectados', r.distancia_media_conexiones_m == null ? '—' : `${number(r.distancia_media_conexiones_m, 0)} m`)}${tarjeta('Parches aislados', number(r.numero_parches_aislados, 0), 'sin vecino a menos de la distancia')}</div>
+      <p class="pc-lectura">${r.numero_componentes === 1 ? `Todo el bosque de ${nombre} forma <b>una sola red</b>: desde cualquier parche se llega a otro sin cruzar claros de más de ${number(u, 0)} m.` : `El bosque está dividido en <b>${number(r.numero_componentes, 0)} grupos</b> que no se tocan a ${number(u, 0)} m; la red principal reúne el ${pct(pctRed, 1)} de los parches.`} ${r.numero_parches_aislados ? `${number(r.numero_parches_aislados, 0)} parches quedan aislados.` : 'Ningún parche queda aislado.'} ${mp.iic != null ? `El índice integral de conectividad (IIC) es ${number(mp.iic, 3)} (0 a 1).` : ''} Es conectividad <b>estructural</b>: se basa en la distancia entre parches, no demuestra que la fauna se mueva entre ellos.</p>
+      <p class="hint-p small">En el mapa, «Grupos» colorea cada red y «Conexiones» muestra cuántos vecinos tiene cada parche.</p>`);
+    // Semáforo
+    const semaforo = feats.length ? card(`${ttl('Prioridad de conectividad de cada parche', 'El semáforo del mapa: «Prioridad»')}
+      <p class="pc-lectura">Cada parche recibe un <b>índice conector</b> que combina cuántas conexiones tiene (40 %), cuánto sirve de paso entre otros parches (30 %), su tamaño (20 %) y la fuerza de sus conexiones (10 %). El 25 % de parches con el índice más alto tiene <b>prioridad alta</b>, el siguiente 25 % <b>media</b> y el resto <b>baja</b>. Los ${number(porPrio[0].n, 0)} parches de prioridad alta reúnen ${hectares(porPrio[0].ha, 0)} (${pct(porPrio[0].ha / Math.max(c.area_total_bosque_ha, 1) * 100, 0)} del bosque).</p>
+      ${G.barrasClases(porPrio.map((y) => ({ etiqueta: `Prioridad ${y.k.toLowerCase()} (${number(y.n, 0)} parches)`, valor: y.ha, color: COLOR_IMPORTANCIA[y.k] })), { ordenar: false })}
+      <div class="pe-cp-acc">${[['importancia', 'Ver prioridad'], ['red', 'Ver grupos'], ['puentes', 'Ver puentes'], ['conexiones', 'Ver conexiones']].map(([k, n]) => `<button type="button" class="btn btn-s" data-cp="${k}" aria-pressed="${st.colorParches === k}">${n}</button>`).join('')}</div>`) : '';
+    // Parches clave
+    const top = e.top_conectores || [], dii = mp.diic_principales || [];
+    const clave = (top.length || dii.length) ? card(`${ttl('Parches clave', 'Los que sostienen la red')}
+      ${dii.length ? `<p class="pc-lectura">Si se perdiera uno de estos parches, la conectividad del bosque bajaría en el porcentaje indicado (dIIC). Un <b>puente</b> une partes de la red que sin él quedarían separadas; un <b>gran hábitat</b> aporta por su tamaño.</p>${tabla(['Parche', 'Superficie', 'Pérdida de conectividad si desaparece', 'Función'], dii.slice(0, 8).map((d) => [`#${d.parche_id}`, hectares(d.area_ha, 1), pct(d.diic_pct, 1), d.es_puente ? 'Puente' : 'Gran hábitat']))}` : ''}
+      ${top.length ? `<details><summary><b>Los conectores con más vecinos</b></summary>${tabla(['Parche', 'Superficie', 'Conexiones', 'Índice conector'], top.slice(0, 10).map((y) => [`#${y.patch_id}`, hectares(y.area_ha, 1), number(y.grado, 0), number(y.indice_conector, 2)]))}</details>` : ''}`) : '';
+    // Mensajes
+    const msgs = [
+      porPrio[0].n ? `<li><b>Conservar primero</b> los ${number(porPrio[0].n, 0)} parches de prioridad alta (${hectares(porPrio[0].ha, 0)}): son los que más sostienen la red.</li>` : '',
+      porPrio[1].n ? `<li><b>Usar como soporte</b> los ${number(porPrio[1].n, 0)} parches de prioridad media: sirven de paso entre los grandes.</li>` : '',
+      porPrio[2].n ? `<li><b>Reconocer el valor</b> de los ${number(porPrio[2].n, 0)} parches de prioridad baja: refugio y fuente de semillas, aunque aporten poco a la red.</li>` : '',
+      dii.some((d) => d.es_puente) ? `<li><b>Proteger los puentes</b> (${dii.filter((d) => d.es_puente).map((d) => `#${d.parche_id}`).slice(0, 4).join(', ')}): perderlos partiría la red.</li>` : '',
+      r.numero_componentes > 1 ? `<li><b>Reconectar</b> los ${number(r.numero_componentes - 1, 0)} grupos separados: el <a href="${enlace('restauracion')}?id=${encodeURIComponent(x.id)}">Simulador de restauración</a> traza los corredores sobre el terreno.</li>` : `<li><b>Unir los parches pequeños</b> que elija con el <a href="${enlace('restauracion')}?id=${encodeURIComponent(x.id)}">Simulador de restauración</a>, que traza los corredores sobre el terreno.</li>`,
+      ref && ref.porcentaje_bosque_nucleo < 40 ? `<li><b>Ensanchar los bordes:</b> solo el ${pct(ref.porcentaje_bosque_nucleo, 0)} del bosque es interior; restaurar alrededor de los parches grandes aumenta el hábitat de interior.</li>` : '',
+    ].filter(Boolean).join('');
+    const mensajes = card(`${ttl('Mensajes clave para decidir')}<ul class="pe-mensajes">${msgs}</ul><p class="hint-p small">Conectividad estructural potencial por cercanía, con el bosque oficial 2021. No demuestra movimiento de fauna; antes de actuar hay que verificar en campo.</p>`);
+    // Anexo técnico
+    const fila = (n, cod, v, uni, lec) => [n, `<code>${cod}</code>`, v, uni, lec];
+    const anexo = card(`<details><summary><b>Anexo técnico: métricas de fragmentación y conectividad</b></summary>
+      ${tabla(['Métrica', 'Código', 'Valor', 'Unidad', 'Lectura simple'], [
+        fila('Número de parches', 'np', number(c.numero_parches, 0), 'parches', 'Fragmentos de bosque'),
+        fila('Área total de bosque', 'ca', number(c.area_total_bosque_ha, 1), 'ha', 'Superficie con bosque'),
+        fila('Porcentaje de bosque', 'pland', number(c.porcentaje_paisaje_bosque, 2), '%', 'Proporción del territorio con bosque'),
+        fila('Densidad de parches', 'pd', number(c.densidad_parches_por_100ha, 2), 'parches/100 ha', 'Más alta, más dividido'),
+        fila('Densidad de borde', 'ed', number(c.densidad_borde_m_ha, 2), 'm/ha', 'Exposición al efecto de borde'),
+        fila('Índice del parche mayor', 'lpi', number(c.indice_parche_mayor_pct, 2), '%', 'Peso del parche más grande'),
+        fila('Área media de parche', 'area_mn', number(c.area_media_parche_ha, 2), 'ha', 'Tamaño medio'),
+        fila('Área mediana de parche', 'area_md', number(c.area_mediana_parche_ha, 2), 'ha', 'Tamaño típico'),
+        fila('Desviación del área', 'area_sd', number(c.desviacion_area_parche_ha, 2), 'ha', 'Variabilidad del tamaño'),
+        fila('Índice de forma medio', 'shape_mn', number(c.indice_forma_medio, 2), 'sin unidad', 'Más alto, más irregular'),
+        ...(ref ? [fila('Bosque interior (100 m)', 'cpland', number(ref.porcentaje_bosque_nucleo, 1), '% del bosque', 'Hábitat lejos del borde')] : []),
+        ...(mp.enn_medio_m != null ? [fila('Distancia al vecino más cercano', 'enn_mn', number(mp.enn_medio_m, 1), 'm', 'Separación media entre parches')] : []),
+        ...(mp.cohesion != null ? [fila('Cohesión', 'cohesion', number(mp.cohesion, 2), '0–100', 'Qué tan continuo es el bosque')] : []),
+        ...(mp.iic != null ? [fila('Conectividad integral', 'IIC', number(mp.iic, 4), '0–1', `Con ${number(u, 0)} m de distancia`)] : []),
+        fila('Grupos de parches', 'componentes', number(r.numero_componentes, 0), 'redes', `A ${number(u, 0)} m`),
+        fila('Conexiones', 'aristas', number(r.numero_aristas, 0), 'pares', `Parches a menos de ${number(u, 0)} m`),
+      ])}
+      ${feats.length ? '<p><button type="button" class="btn btn-s" id="pe-csv-parches">Descargar métricas por parche (CSV)</button></p>' : ''}
+      <p class="hint-p small">Códigos equivalentes a los de landscapemetrics. Parches de 8 vecinos sobre el bosque SINIA 2021 en UTM 17N; la red usa la distancia borde a borde entre parches.</p></details>`);
+    return resumen + frag + conect + semaforo + clave + mensajes + anexo;
+  }
+  function descargarCsvParches() {
+    const g = gradosParches(), clave0 = parchesClave();
+    const filas = (st.geo?.parches?.features || []).map((f) => { const q = f.properties; return [q.patch_id, q.area_ha, q.prioridad_conectividad, q.indice_conector, q.componente, g.get(q.patch_id) || 0, clave0.get(q.patch_id) || '', q.continua_fuera_area || ''].join(','); });
+    const csv = ['patch_id,area_ha,prioridad_conectividad,indice_conector,grupo,conexiones,funcion_clave,continua_fuera_area', ...filas].join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `parches_${st.id}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  }
+
   // ---- otros temas
   async function panelOtro(k) {
     const poli = !!st.vistaPol, R0 = pg.resultado, x = t();
     if (k === 'frag') {
       if (poli && R0 && R0.fragmentacion === null) { R0.fragmentacion = await fragmentacionPoligono(); }
       return poli && R0 ? card(`${ttl('Fragmentación')}${SECCIONES_P.fragmentacion(R0)}`) + card(`${ttl('Conectividad')}${SECCIONES_P.conectividad(R0)}`)
-        : card(`${ttl('Fragmentación del bosque oficial 2021')}${SECCIONES_T.fragmentacion(x)}`) + card(`${ttl('Conectividad estructural')}${SECCIONES_T.conectividad(x)}`);
+        : fragmentacionTerritorio(x);
     }
     if (k === 'corr') return card(`${ttl('Corredores biológicos')}${poli && R0 ? SECCIONES_P.corredores(R0) : SECCIONES_T.corredores(x)}`);
     if (k === 'rip') return card(`${ttl('Franjas riparias')}${poli && R0 ? SECCIONES_P.riparia(R0) : SECCIONES_T.riparia(x)}`);
@@ -818,6 +939,8 @@
       return `${f.sin_parches.length ? `<p class="rs-warn">Sin parches calculados todavía en: ${esc(f.sin_parches.join(', '))}. Esa parte no se incluyó.</p>` : ''}
       <div class="pe-ms">${tarjeta('Bosque oficial 2021', hectares(f.area_bosque_ha, f.area_bosque_ha < 10 ? 2 : 1), `${pct(f.porcentaje_bosque, 1)} del polígono`)}${tarjeta('Fragmentos de bosque', number(f.numero_fragmentos, 0), `${number(f.fragmentos_continuan_fuera, 0)} siguen fuera del polígono`)}${tarjeta('Fragmento mayor', pct(f.indice_fragmento_mayor_pct, 1), `${hectares(f.fragmento_mayor_ha, 1)}, del polígono`)}${tarjeta('Densidad de borde', `${number(f.densidad_borde_m_ha, 1)} m/ha`)}${tarjeta('Bosque interior (100 m)', pct(ref?.porcentaje_bosque_nucleo, 1), 'del bosque')}</div>
       ${tabla(['Profundidad de borde', 'Bosque interior', '% del bosque'], f.area_nucleo.map((r) => [`${r.profundidad_m} m`, hectares(r.area_nucleo_ha, 1), pct(r.porcentaje_bosque_nucleo, 1)]))}
+      <p class="pc-lectura">Dentro de su área hay ${hectares(f.area_bosque_ha, f.area_bosque_ha < 10 ? 2 : 1)} de bosque (${pct(f.porcentaje_bosque, 1)} del área) en <b>${number(f.numero_fragmentos, 0)} fragmento${f.numero_fragmentos === 1 ? '' : 's'}</b>; el mayor ocupa el ${pct(f.indice_fragmento_mayor_pct, 1)} del área. ${ref ? `El ${pct(ref.porcentaje_bosque_nucleo, 1)} del bosque es interior (a más de 100 m del borde), el hábitat de las especies que evitan los bordes.` : ''} ${f.fragmentos_continuan_fuera ? `${number(f.fragmentos_continuan_fuera, 0)} fragmento(s) siguen fuera del área: su bosque está unido al de los vecinos.` : ''}</p>
+      ${G.barrasClases(f.area_nucleo.map((y, k) => ({ etiqueta: `A más de ${number(y.profundidad_m, 0)} m del borde`, valor: y.area_nucleo_ha, color: ['#74c476', '#31a354', '#006d2c'][k] || '#006d2c' })), { total: f.area_bosque_ha, ordenar: false })}
       <p class="hint-p small">Bosque oficial SINIA 2021 en celdas de ${number(f.celda_m, 0)} m. El límite que usted dibujó no se cuenta como borde: el borde y el bosque interior se miden contra el no bosque real, también fuera del polígono. Por eso las cifras no son idénticas a las de la ficha de una subcuenca, donde el límite recorta los parches. La distancia entre parches y la cohesión no se calculan para polígonos porque dependen de ese recorte.</p>`; },
     conectividad: (R0) => { const e = R0.estructura;
       return `<div class="pe-ms">${tarjeta('Parches 2021 que toca', number(e.numero_parches, 0), 'área completa de cada parche')}${tarjeta('Redes entre ellos', number(e.numero_componentes || 0, 0))}${tarjeta('Estado', esc(R0.visita.contexto_estructural.estado))}</div><p class="hint-p small">Contexto de la red de parches que intersecta el polígono; no se extrapolan métricas de la subcuenca completa.</p>`; },
