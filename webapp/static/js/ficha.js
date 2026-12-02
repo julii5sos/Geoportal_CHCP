@@ -398,7 +398,9 @@
       const reciente = t.hansen_post_2020_ha ?? filas.filter((f) => f.anio >= 2021).reduce((s2, f) => s2 + f.v, 0);
       const pico = filas.filter((f) => f.anio >= 2021).reduce((a, b) => (b.v > (a?.v ?? -1) ? b : a), null);
       const pr = t.id === 'chcp' || t.poligono ? null : puesto(t, 'perdida_reciente_pct_anual');
-      corta = `${reciente > 0.05 ? `Sí hay señales. Entre 2021 y 2025 desapareció la copa de los árboles en <b>${haCorto(reciente)}</b> de ${sujeto(t)} según Hansen${s21?.forest_ha ? `, el equivalente al <b>${pct(reciente / s21.forest_ha * 100, 1)}</b> de su bosque oficial 2021` : ''}. No todo es paso de bosque a no bosque: esa cifra incluye la cosecha de plantaciones.` : `${Sujeto(t)} casi no muestra pérdida reciente de cobertura arbórea según Hansen (${haCorto(reciente)} entre 2021 y 2025).`}${t.jrc_ha ? ` JRC, que acumula desde 1990, registra <b>${haCorto(t.jrc_ha.tmf_deforestacion)}</b> que pasaron de bosque a no bosque y <b>${haCorto(t.jrc_ha.tmf_degradacion)}</b> de bosque degradado, que sigue siendo bosque.` : ''}${pr ? ` En proporción a su bosque, su pérdida reciente ocupa el <b>puesto ${pr.pos} de ${pr.n}</b> subcuencas: ${tercio(pr)}.` : ''}`;
+      const corr = p?.mt8?.corroboracion_pct ?? p?.corroboracion_pct;
+      const mt8txt = p && (p.mt8 || p.mt8poli) ? `Con el método vigente, ${frasePreev(p, Sujeto(t))}: JRC o Hansen en el mismo píxel, cada píxel una vez.${corr != null ? ` Sentinel-2 (ESRI o NDVI) corrobora el <b>${pct(corr, 0)}</b> de esa superficie; la corroboración no cambia la prioridad.` : ''}<br><br>` : '';
+      corta = `${mt8txt}${reciente > 0.05 ? `${mt8txt ? 'Además, entre' : 'Sí hay señales. Entre'} 2021 y 2025 desapareció la copa de los árboles en <b>${haCorto(reciente)}</b> de ${sujeto(t)} según Hansen${s21?.forest_ha ? `, el equivalente al <b>${pct(reciente / s21.forest_ha * 100, 1)}</b> de su bosque oficial 2021` : ''}. No todo es paso de bosque a no bosque: esa cifra incluye la cosecha de plantaciones.` : `${Sujeto(t)} casi no muestra pérdida reciente de cobertura arbórea según Hansen (${haCorto(reciente)} entre 2021 y 2025).`}${t.jrc_ha ? ` JRC, que acumula desde 1990, registra <b>${haCorto(t.jrc_ha.tmf_deforestacion)}</b> que pasaron de bosque a no bosque y <b>${haCorto(t.jrc_ha.tmf_degradacion)}</b> de bosque degradado, que sigue siendo bosque.` : ''}${pr ? ` En proporción a su bosque, su pérdida reciente ocupa el <b>puesto ${pr.pos} de ${pr.n}</b> subcuencas: ${tercio(pr)}.` : ''}`;
       bloques.push(bloqueGfw('Pérdida de cobertura arbórea por año',
         `<p>${filas.length ? `Entre ${filas[0].anio} y ${filas[filas.length - 1].anio}, Hansen GFC registra en ${sujeto(t)} <b>${haCorto(total)}</b> de pérdida de cobertura arbórea${base2000 ? `, el <b>${pct(total / base2000 * 100, 1)}</b> de la que tenía en 2000` : ''}. ` : ''}En 2021–2025 fueron <b>${haCorto(reciente)}</b>${pico && pico.v > 0 ? `, con el mayor valor en <b>${pico.anio}</b> (${haCorto(pico.v)})` : ''}.</p>`,
         filas.length ? columnas(filas) : '',
@@ -420,7 +422,7 @@
       const c = await contarCoincidencia(t);
       const dos = c ? (c[2] || 0) + (c[3] || 0) : null;
       const fd = p.fuentes_deterioro || [];
-      corta = c ? `${dos > 0.05 ? 'Sí' : 'Casi no'}: en <b>${haCorto(dos)}</b> (${pct(dos / t.area_ha * 100, 1)} del ${zona}) coinciden dos o más fuentes, y en <b>${haCorto(c[3] || 0)}</b> coinciden las tres. Ahí la señal de pérdida es más confiable.` : 'El mapa de señales coincidentes de este territorio todavía no está disponible.';
+      corta = c ? `${dos > 0.05 ? 'Sí' : 'Casi no'}: en <b>${haCorto(dos)}</b> (${pct(dos / t.area_ha * 100, 1)} del ${zona}) coinciden dos o más fuentes, y en <b>${haCorto(c[3] || 0)}</b> coinciden las tres. Esos lugares van primero en la lista de visitas; la coincidencia no cambia la prioridad.` : 'El mapa de señales coincidentes de este territorio todavía no está disponible.';
       if (c) bloques.push(bloqueGfw('Superficie según cuántas fuentes coinciden',
         `<p>Entre 2021 y 2025, <b>${haCorto(c[1] || 0)}</b> tienen señal en una sola fuente, <b>${haCorto(c[2] || 0)}</b> en dos y <b>${haCorto(c[3] || 0)}</b> en las tres (JRC, Hansen y ESRI).</p>`,
         bars([{ l: '1 fuente', v: c[1] || 0, c: '#ffe08a' }, { l: '2 fuentes', v: c[2] || 0, c: '#f28e2b' }, { l: '3 fuentes', v: c[3] || 0, c: '#c62828' }], (v) => haCorto(v)),
@@ -1017,7 +1019,7 @@
     jrc_2025: 'En naranja, lo que pasó de bosque a no bosque; en verde medio, el bosque degradado, que sigue siendo bosque.',
     hansen_todo: 'Dónde desapareció la copa de los árboles, de amarillo (2001) a rojo (2025). Incluye cosecha de plantaciones.',
     hansen: 'Dónde desapareció la copa de los árboles cada año de 2021 a 2025. Incluye cosecha de plantaciones.',
-    coincidencia: 'En rojo, donde coinciden las tres fuentes: la señal de pérdida o degradación más confiable.',
+    coincidencia: 'En rojo, donde coinciden las tres fuentes: los primeros lugares para verificar en campo.',
     red: 'Los parches verde oscuro sostienen la red; las líneas rojas son brechas.',
     ndvi_cambio: 'En rojo, menos vigor que en 2020; en verde, más.',
     corredores: 'Corredores publicados y sus puntos críticos.',
