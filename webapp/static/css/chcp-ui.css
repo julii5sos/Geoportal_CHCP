@@ -1600,3 +1600,6 @@ html.fi-pdf .fi-visita-nota[hidden] { display:block; }
 .pe-vistas { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; font-size: .88rem; line-height: 1.45; }
 .pe-vistas dt { font-weight: 700; color: #14382f; }
 .pe-vistas dd { margin: 0; color: #3b4658; }
+.pe-det { margin: 10px 0 4px; border-top: 1px solid #e3ebe4; padding-top: 8px; }
+.pe-det > summary { cursor: pointer; font-size: .9rem; color: #14382f; }
+.pe-det[open] > summary { margin-bottom: 8px; }
