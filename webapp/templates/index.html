@@ -55,17 +55,17 @@
       <label class="in-area">Área<select id="in-area"><option value="chcp">Toda la Cuenca del Canal</option></select></label>
       <div class="in-grid">
         <a class="in-q" data-destino="ficha" data-pregunta="perdida"><span class="in-ic" data-icon="loss" aria-hidden="true"></span><b>¿Hay señales de pérdida de bosque en esta zona?</b>
-          <small>Dónde y cuánto cambió el bosque en 2021–2025 según tres fuentes satelitales, separando el paso a no bosque de la degradación.</small><i>JRC TMF, Hansen y ESRI</i></a>
+          <small>Qué parte del bosque de 2020 marcan JRC o Hansen como perdida o degradada hasta 2025, cuánto es por año y qué prioridad resulta. Sentinel-2 corrobora.</small><i>JRC TMF y Hansen; corroboran ESRI y NDVI</i></a>
         <a class="in-q" data-destino="ficha" data-pregunta="coincidencia"><span class="in-ic" data-icon="layers" aria-hidden="true"></span><b>¿Coinciden varias fuentes en la señal de cambio?</b>
-          <small>Si dos o más satélites marcan lo mismo, la señal es más fuerte. Mapa de señales coincidentes.</small><i>JRC, Hansen, ESRI y NDVI</i></a>
+          <small>Dónde dos o tres fuentes marcan cambio en el mismo lugar. Sirve para decidir qué sitios visitar primero; no cambia la prioridad.</small><i>JRC, Hansen y ESRI</i></a>
         <a class="in-q" data-destino="ficha" data-pregunta="salud"><span class="in-ic" data-icon="trend" aria-hidden="true"></span><b>¿El bosque que queda está sano?</b>
           <small>Vigor de la vegetación y altura del dosel: un bosque puede seguir en pie pero estar degradado.</small><i>Sentinel-2 NDVI y GEDI</i></a>
         <a class="in-q" data-destino="ficha" data-pregunta="fragmentacion"><span class="in-ic" data-icon="network" aria-hidden="true"></span><b>¿Qué tan fragmentado está el bosque?</b>
           <small>Cuántos parches hay, cuánto bosque interior queda y qué tan conectados están entre sí.</small><i>SINIA 2021 y métricas de paisaje</i></a>
         <a class="in-q in-q-dest" data-destino="restauracion" data-pregunta="restaurar"><span class="in-ic" data-icon="sprout" aria-hidden="true"></span><b>¿Dónde restaurar para reconectarlo?</b>
-          <small>Simule franjas de restauración y vea cuánto mejora la conectividad. Compare dos escenarios.</small><i>Simulador de restauración</i></a>
+          <small>Elija los parches que quiere unir y vea por dónde conviene restaurar: el corredor sigue el terreno, prefiere las orillas de ríos y evita las laderas fuertes. También para su finca.</small><i>Simulador, SINIA 2021 y 2023, ríos IGNTG y Copernicus DEM</i></a>
         <a class="in-q in-q-dest" data-destino="restauracion" data-modo="rutas" data-pregunta="corredor"><span class="in-ic" data-icon="route" aria-hidden="true"></span><b>¿Cómo conectar un bosque con el Corredor Mesoamericano?</b>
-          <small>Rutas que siguen los ríos con bosque y evitan el agua y las zonas urbanas.</small><i>Simulador, ríos IGNTG y Almanaque Azul</i></a>
+          <small>Ruta de menor costo desde la red principal o desde su finca hasta el corredor: sigue el bosque y los ríos, y evita el agua y las zonas urbanas.</small><i>Simulador, ríos IGNTG y Almanaque Azul</i></a>
         <a class="in-q" data-destino="coberturas" data-pregunta="cartografia"><span class="in-ic" data-icon="map" aria-hidden="true"></span><b>¿Qué dice la cartografía oficial?</b>
           <small>Los mapas de cobertura de MiAMBIENTE de 1992 a 2023 y su superficie por categoría.</small><i>SINIA – MiAMBIENTE</i></a>
         <a class="in-q" data-destino="platform" data-geometria="1"><span class="in-ic" data-icon="polygon" aria-hidden="true"></span><b>¿Y si quiero analizar mi propia área?</b>
@@ -112,7 +112,7 @@
     <div class="wrap">
       <div class="sec-c"><span class="eyebrow">Preguntas frecuentes</span><h2>Lo que suelen preguntar</h2></div>
       <div class="in-faq-l">
-        <details><summary>¿Por qué se usan varias fuentes y no una sola?</summary><p>Cada satélite y cada método tienen errores propios. Cuando JRC, Hansen y ESRI coinciden en una pérdida, la señal es mucho más confiable que si solo una la marca. JRC y Hansen comparten imágenes Landsat, así que no son totalmente independientes; ESRI (Sentinel-2) y el NDVI aportan una mirada distinta.</p></details>
+        <details><summary>¿Por qué se usan varias fuentes y no una sola?</summary><p>Cada satélite y cada método ven cosas distintas. JRC detecta la deforestación y la degradación del bosque húmedo; Hansen, la pérdida de copa, incluida la cosecha de plantaciones. Por eso la prioridad usa JRC o Hansen, contando cada píxel una vez. ESRI y el NDVI (Sentinel-2) son una mirada independiente: corroboran y ayudan a ordenar las visitas, pero no cambian la prioridad, porque en la validación exigir que coincidan no aumentó los aciertos y dejaba pasar más de la mitad de la pérdida.</p></details>
         <details><summary>¿Qué significa «prioridad alta»?</summary><p>{% if metodologia_activa == 'MT-2026.8' %}Que entre 2020 y 2025 el área perdió el 0,5 % o más de su bosque por año, según JRC o Hansen en el mismo píxel (metodología MT-2026.8).{% else %}Que el área acumula varias señales de deterioro según reglas transparentes (metodología MT-2026.7).{% endif %} Es una prioridad para <b>visitar y verificar</b>, no una confirmación de daño. Las reglas de cada criterio están en Metodología.</p></details>
         <details><summary>¿Qué es un parche de bosque y por qué importa la fragmentación?</summary><p>Un parche es un área continua de bosque. Cuando el bosque se divide en parches pequeños y aislados, la fauna tiene más difícil moverse y el bosque de borde se degrada. Por eso se mide cuánto bosque interior queda y qué parches mantienen unida la red.</p></details>
         <details><summary>¿El simulador dice dónde hay que restaurar?</summary><p>No. Propone escenarios <b>hipotéticos</b> y muestra cuánto mejoraría la conectividad estructural con supuestos explícitos (umbral de distancia, ancho de la franja, resistencias). Sirve para comparar opciones; antes de restaurar hay que verificar en campo, la tenencia de la tierra y el uso actual.</p></details>
