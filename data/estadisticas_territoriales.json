@@ -6,9 +6,9 @@
  "procesamiento": {
   "tipo": "B",
   "descripcion": "Precalculado con Earth Engine (proceso reproducible)",
-  "fecha_procesamiento": "2026-12-01T20:32:41+00:00",
-  "version_codigo": "c78ff442624b",
-  "workflow_run": "46738776160",
+  "fecha_procesamiento": "2026-12-01T23:24:24+00:00",
+  "version_codigo": "6fdb950d9f5c",
+  "workflow_run": "46769342861",
   "repositorio": "julii5sos/Geoportal_CHCP",
   "metodologia": "MT-2026.7-DIAGNOSTICO-INTEGRADO",
   "version_datos": 4,
@@ -2010,15 +2010,15 @@
      2867
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -2038,7 +2038,7 @@
     "errores": {},
     "rios": 111,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 62.3
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -7936,15 +7936,15 @@
      749
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -7964,8 +7964,7 @@
     "errores": {},
     "rios": 6,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -10646,15 +10645,15 @@
      951
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -10674,8 +10673,7 @@
     "errores": {},
     "rios": 12,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -15149,15 +15147,15 @@
      2696
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -15177,7 +15175,7 @@
     "errores": {},
     "rios": 146,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 39.3
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -16421,15 +16419,15 @@
      1229
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -16449,8 +16447,7 @@
     "errores": {},
     "rios": 11,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -18455,15 +18452,15 @@
      3600
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -18483,7 +18480,7 @@
     "errores": {},
     "rios": 45,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 44.3
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -19626,15 +19623,15 @@
      988
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -19654,8 +19651,7 @@
     "errores": {},
     "rios": 6,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -20291,15 +20287,15 @@
      963
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -20319,8 +20315,7 @@
     "errores": {},
     "rios": 4,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -22327,15 +22322,15 @@
      474
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -22355,8 +22350,7 @@
     "errores": {},
     "rios": 1,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -23009,15 +23003,15 @@
      586
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -23037,8 +23031,7 @@
     "errores": {},
     "rios": 13,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -23673,15 +23666,15 @@
      1015
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -23701,8 +23694,7 @@
     "errores": {},
     "rios": 29,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -24345,15 +24337,15 @@
      546
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -24373,8 +24365,7 @@
     "errores": {},
     "rios": 1,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -25017,15 +25008,15 @@
      1732
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -25045,8 +25036,7 @@
     "errores": {},
     "rios": 2,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -25663,15 +25653,15 @@
      1152
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -25691,8 +25681,7 @@
     "errores": {},
     "rios": 15,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -26341,15 +26330,15 @@
      297
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -26369,8 +26358,7 @@
     "errores": {},
     "rios": 3,
     "rios_fuente": "HydroSHEDS · drenaje ≥ 10 km²",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -27018,15 +27006,15 @@
      890
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -27046,8 +27034,7 @@
     "errores": {},
     "rios": 4,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -27696,15 +27683,15 @@
      1083
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -27724,8 +27711,7 @@
     "errores": {},
     "rios": 18,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -28367,15 +28353,15 @@
      582
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -28395,8 +28381,7 @@
     "errores": {},
     "rios": 5,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -29045,15 +29030,15 @@
      846
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -29073,8 +29058,7 @@
     "errores": {},
     "rios": 8,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -29635,15 +29619,15 @@
      338
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -29663,8 +29647,7 @@
     "errores": {},
     "rios": 2,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -30270,15 +30253,15 @@
      1997
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -30298,8 +30281,7 @@
     "errores": {},
     "rios": 66,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -30942,15 +30924,15 @@
      900
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -30970,8 +30952,7 @@
     "errores": {},
     "rios": 14,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -31601,15 +31582,15 @@
      1473
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -31629,8 +31610,7 @@
     "errores": {},
     "rios": 38,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -32283,15 +32263,15 @@
      751
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -32311,8 +32291,7 @@
     "errores": {},
     "rios": 3,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -32955,15 +32934,15 @@
      1635
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -32983,8 +32962,7 @@
     "errores": {},
     "rios": 14,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -33633,15 +33611,15 @@
      3601
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -33661,8 +33639,7 @@
     "errores": {},
     "rios": 46,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -34316,15 +34293,15 @@
      2535
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -34344,8 +34321,7 @@
     "errores": {},
     "rios": 31,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -35009,15 +34985,15 @@
      2832
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -35037,8 +35013,7 @@
     "errores": {},
     "rios": 99,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [
     {
@@ -35605,15 +35580,15 @@
      76
     ],
     "capas": [
-     "coincidencia",
-     "eri",
-     "esri_cambio",
-     "hansen",
-     "jrc_2025",
-     "ndvi_cambio",
-     "riparia",
      "sinia_2021",
-     "ventana_2026_8"
+     "jrc_2025",
+     "hansen",
+     "esri_cambio",
+     "ndvi_cambio",
+     "eri",
+     "coincidencia",
+     "ventana_2026_8",
+     "riparia"
     ],
     "valores": [
      "aux",
@@ -35633,8 +35608,7 @@
     "errores": {},
     "rios": 1,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_origen": "cuenca",
-    "eri_tamano_pixel_m": 42.6
+    "eri_tamano_pixel_m": 30.0
    },
    "sitios": [],
    "riparia": {
@@ -35684,5 +35658,5 @@
   }
  },
  "errores": {},
- "generado": "2026-12-01T21:32:04"
+ "generado": "2026-12-02T00:26:56"
 }
