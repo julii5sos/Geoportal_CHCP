@@ -354,3 +354,5 @@ El tema «Fragmentación y conectividad» de la Plataforma presenta los resultad
 7. **Anexo técnico:** métricas con sus códigos equivalentes de landscapemetrics (np, ca, pland, pd, ed, lpi, area_mn, area_md, area_sd, shape_mn, cpland, enn_mn, cohesion, IIC) y descarga de las métricas por parche en CSV.
 
 Se mantienen los verdes del geoportal para la prioridad (más oscuro, más prioridad), en lugar de rojo, amarillo y verde: en el geoportal el rojo ya significa pérdida de bosque.
+
+**Misma lectura en la ficha y en su resumen.** La clasificación de la conectividad, el bosque por tamaño de parche, el semáforo de prioridad, los mensajes para decidir y el anexo técnico se calculan en un módulo compartido (`webapp/static/js/fragmentacion_lectura.js`). Lo usan la Plataforma, la sección de fragmentación de la ficha técnica, la respuesta a «¿Qué tan fragmentado está el bosque?» y una hoja nueva del resumen en PDF («¿Qué parches conservar primero?», con mapa por prioridad). Así las tres vistas dicen lo mismo.
