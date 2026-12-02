@@ -44,7 +44,7 @@
     if (visible(el)) {
       // El resaltado se recorta a la parte visible: un elemento más alto que la ventana, o que
       // pasa por debajo de la barra de navegación fija, no debe marcarse fuera de la pantalla.
-      const b = el.getBoundingClientRect(), m = 8, techo = arriba0();
+      const b = el.getBoundingClientRect(), m = 8, techo = el.closest('header.nav') ? 0 : arriba0();  // el menú vive dentro de la barra: no se recorta contra ella
       const r = { left: b.left, right: b.right, width: b.width, top: Math.max(b.top, techo + m), bottom: Math.min(b.bottom, window.innerHeight - m) };
       r.height = Math.max(0, r.bottom - r.top);
       Object.assign(foco.style, { display: 'block', top: `${r.top - m}px`, left: `${r.left - m}px`, width: `${r.width + 2 * m}px`, height: `${r.height + 2 * m}px` });
