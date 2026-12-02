@@ -76,6 +76,7 @@
   function agregar(item) {
     const lista = st.escenarios[st.esc];
     const i = lista.findIndex((x) => (x.a === item.a && x.b === item.b) || (x.a === item.b && x.b === item.a));
+    st.planTodo = null;
     if (i >= 0) lista.splice(i, 1); else { lista.push({ ...item, ancho: Number($('#rs-ancho').value) }); trazoDe(item); }
     actualizar();
   }
@@ -142,6 +143,7 @@
       g.eachLayer((l) => { if (l instanceof L.Marker) return; l.bindTooltip(`Franja propuesta ${k}: ${number(metros(x), 0)} m a restaurar × ${x.ancho} m (${hectares(haFranja(x), 2)} hipotéticas), efectividad supuesta ${number(efectividad(x.ancho) * 100, 0)} %. Clic para quitar.`); l.on('click', () => agregar(x)); });
       return g;
     })).addTo(map);
+    st.capas.plan = st.tarea === 'red' ? dibujarPlan(map) : null;
     // Los ríos van sobre los parches (se ven dentro del bosque) y bajo brechas y enlaces.
     if (st.capaRios) { st.capaRios.bringToFront(); st.capas.candidatos?.eachLayer?.((g) => g.eachLayer?.((l) => l.bringToFront?.())); st.capas.restaurado?.eachLayer?.((g) => g.eachLayer?.((l) => l.bringToFront?.())); }
     aplicarVisibilidad();
@@ -162,7 +164,10 @@
       const capa = f();
       if (!capa) continue;
       // Las brechas candidatas son del modo «Restaurar brechas»: en «Rutas» se ocultan junto con su leyenda.
-      const oculta = st.ocultas.has(k) || (k === 'candidatos' && (st.rutas.activo || st.tarea === 'finca')) || (k === 'restaurado' && st.tarea === 'finca');
+      const plan = Boolean(st.planTodo && st.planTodo.id === st.id && st.tarea === 'red');
+      const oculta = st.ocultas.has(k) || (k === 'candidatos' && (st.rutas.activo || st.tarea === 'finca' || plan)) || (k === 'restaurado' && (st.tarea === 'finca' || plan))
+        // La ruta al corredor es de la tarea «Conectar con el Corredor Mesoamericano»: en las otras no se muestra.
+        || (k === 'rutas' && st.tarea !== 'corredor');
       if (oculta) { if (st.map.hasLayer(capa)) st.map.removeLayer(capa); } else if (!st.map.hasLayer(capa)) capa.addTo(st.map);
     }
     $$('#rs-legend [data-capa]').forEach((b) => b.setAttribute('aria-pressed', String(!st.ocultas.has(b.dataset.capa))));
@@ -200,6 +205,13 @@
     return `${aviso.length ? `<p class="rs-warn">${aviso.join(' ')}</p>` : ''}<p><b>Propuesta ${nombre}:</b> si ${x.n} enlace(s) propuesto(s) (${hectares(x.ha, 2)} hipotéticas) llegaran a existir como bosque, la red estructural ${unidas > 0 ? `uniría ${unidas + 1} redes en una (de ${base.r.redes} a ${x.r.redes} redes)` : 'no uniría redes distintas, pero acortaría caminos dentro de una red'}; la red principal pasaría de ${hectares(base.r.red_mayor_ha, 0)} a ${hectares(x.r.red_mayor_ha, 0)} de bosque conectado y el índice de conectividad integral (IIC) ${iic >= 0 ? 'aumentaría' : 'cambiaría'} un ${number(iic, 1)} %${x.ha > 0 ? ` (${number(iic / x.ha, 2)} % por hectárea restaurada)` : ''}.</p>`;
   }
   function resultados() {
+    if (st.planTodo && st.planTodo.id === st.id && st.tarea === 'red') {
+      $('#rs-results').innerHTML = `${window.CHCP.procedencia(st.data, 'C', st.data.territorios[st.id], '<span>Plan calculado en su navegador sobre la cobertura precalculada</span>')}${explicacionPlan()}`;
+      $('#rs-plan-geojson').addEventListener('click', exportarPlan);
+      window.CHCP_GRAF?.activarTooltips($('#rs-results'));
+      resumenPlan();
+      return;
+    }
     const base = filaEscenario('actual'), A = filaEscenario('A'), B = filaEscenario('B');
     const filas = [
       ['Redes de bosque separadas <button type="button" class="rs-i" data-def="red" aria-label="Qué significa">i</button>', (x) => number(x.r.redes, 0), (x) => delta(x.r.redes, base.r.redes, 0, '', 'bajo'), 'menos es mejor'],
@@ -246,6 +258,7 @@
   /** Banda de arriba del mapa: lo primero que se lee. Frase, cifras grandes y el siguiente paso hacia el corredor. */
   function resumen(base, x, otra) {
     if (st.tarea === 'finca' && mio.geo) { resumenFinca(); return; }
+    if (st.planTodo && st.planTodo.id === st.id && st.tarea === 'red') { resumenPlan(); return; }
     if (!base) { base = filaEscenario('actual'); x = filaEscenario(st.esc); const o = filaEscenario(st.esc === 'B' ? 'A' : 'B'); otra = x.n && o.n ? o : null; }
     const siguiente = st.tarea === 'red' && x.n
       ? '<button class="btn rs-siguiente" type="button" id="rs-siguiente">Siguiente: llevar esta red al Corredor Mesoamericano</button>' : '';
@@ -258,6 +271,13 @@
   }
   // ---- Resultados explicados, al estilo de las tarjetas de GFW: pregunta, gráfica y lectura en palabras.
   const bloque = (titulo, frase, grafico, aviso, param) => `<div class="fi-resp-w rs-bloque"><h3>${titulo}</h3><p>${frase}</p>${grafico || ''}${aviso ? `<div class="fi-resp-aviso">${window.CHCP_ICON ? window.CHCP_ICON('warning', 18) : ''}<p>${aviso}</p></div>` : ''}${param ? `<p class="fi-resp-param">${param}</p>` : ''}</div>`;
+  /** Las 6 coberturas mayores y el resto agrupado, para que la gráfica se lea de un vistazo. */
+  function topCoberturas(filas, k = 6) {
+    const o = [...filas].sort((a, b) => b.valor - a.valor);
+    if (o.length <= k + 1) return o;
+    const resto = o.slice(k);
+    return [...o.slice(0, k), { etiqueta: `Otras ${resto.length} coberturas`, valor: resto.reduce((t, x) => t + x.valor, 0), color: '#cfd8dc' }];
+  }
   /** Barras horizontales con valor propio (sin suponer hectáreas). */
   function barras(filas, fmt) {
     const max = Math.max(...filas.map((f) => Math.abs(f.v)), 1e-9);
@@ -314,8 +334,8 @@
       const c = composicionPropuesta(lista), haT = haRestaurada(st.esc);
       const top = [...c.filas].sort((a, b) => b.valor - a.valor)[0];
       out.push(bloque('¿Qué hay que restaurar y dónde conviene empezar?',
-        `${lista.length === 1 ? 'La franja suma' : `Las ${lista.length} franjas suman`} <b>${hectares(haT, 1)}</b> (${number(c.total / 1000, 1)} km de franja de ${lista[0].ancho} m)${top ? `; la mayor parte es <b>${esc(top.etiqueta.toLowerCase())}</b>` : ''}. ${c.rastrojo > 0 ? `${number(c.rastrojo, 0)} m son rastrojo, donde la regeneración natural asistida suele ser lo más barato: buen lugar para empezar. ` : ''}${c.orilla > 0 ? `${number(c.orilla, 0)} m son orilla de río o quebrada sin bosque, que además protege el agua (Ley 1 de 1994, art. 23). ` : ''}${c.r2023 > 0 ? `${number(c.r2023, 0)} m ya aparecen como bosque en el mapa oficial 2023: posible regeneración, a confirmar en campo.` : ''}`,
-        G && c.filas.length ? G.barrasClases(c.filas) : '', 'Las franjas son hipotéticas: antes de restaurar hay que verificar la tenencia de la tierra, el uso actual y el acceso.', `SINIA 2021${st.cob?.detalle ? ' detallado' : ''} | mapa oficial 2023 como segunda revisión | franjas sobre el terreno`));
+        `${lista.length === 1 ? 'La franja suma' : `Las ${lista.length} franjas suman`} <b>${hectares(haT, 1)}</b> (${number(c.total / 1000, 1)} km de franja de ${lista[0].ancho} m)${top ? `; la mayor parte es <b>${esc(top.etiqueta.toLowerCase())}</b>` : ''}. ${c.rastrojo > 0 ? `${number(c.rastrojo, 0)} m tienen vegetación en regeneración (rastrojo SINIA o regeneración JRC 2025), donde la regeneración natural asistida suele ser lo más barato: buen lugar para empezar. ` : ''}${c.orilla > 0 ? `${number(c.orilla, 0)} m son orilla de río o quebrada sin bosque, que además protege el agua (Ley 1 de 1994, art. 23). ` : ''}${c.r2023 > 0 ? `${number(c.r2023, 0)} m ya aparecen como bosque en el mapa oficial 2023: posible regeneración, a confirmar en campo.` : ''}`,
+        G && c.filas.length ? G.barrasClases(topCoberturas(c.filas)) : '', 'Las franjas son hipotéticas: antes de restaurar hay que verificar la tenencia de la tierra, el uso actual y el acceso.', `SINIA 2021${st.cob?.detalle ? ' detallado' : ''} | mapa oficial 2023 como segunda revisión | franjas sobre el terreno`));
     }
     return `<div class="rs-explicado">${out.join('')}</div>`;
   }
@@ -351,9 +371,10 @@
     if (tz && !tz.sin_paso) {
       out.push(`sigue el terreno: <b>${number(metros(c), 0)} m a restaurar</b>${tz.por_bosque_m > 0 ? ` y ${number(tz.por_bosque_m, 0)} m por bosque que ya existe` : ''}, en ${tz.tramos.filter((t) => t.fuera).length || 1} tramo${tz.tramos.filter((t) => t.fuera).length > 1 ? 's' : ''}`);
       if (tz.restaurar_m > 0) out.push(`lo que hay que restaurar es ${textoComposicion(tz.composicion, 0, '%', 2)} (SINIA 2021${st.cob?.detalle ? ' detallado' : ''})`);
-      if (tz.rastrojo_m > 0) out.push(`${number(tz.rastrojo_m, 0)} m son rastrojo: la regeneración natural asistida suele ser la opción más barata`);
+      if (tz.rastrojo_m > 0) out.push(`${number(tz.rastrojo_m, 0)} m tienen vegetación en regeneración (rastrojo SINIA o regeneración JRC 2025): la regeneración natural asistida suele ser la opción más barata`);
       if (tz.regenera2023_m > 0) out.push(`${number(tz.regenera2023_m, 0)} m ya aparecen como bosque en el mapa oficial 2023: posible regeneración, a confirmar en campo`);
       if (tz.agua_m > 0 || tz.construido_m > 0) out.push(`cruza ${[tz.agua_m > 0 && `${number(tz.agua_m, 0)} m de río`, tz.construido_m > 0 && `${number(tz.construido_m, 0)} m de camino o zona construida`].filter(Boolean).join(' y ')}: se atraviesa, no se restaura`);
+      if (tz.pendiente30_m > 0) out.push(`${number(tz.pendiente30_m, 0)} m van por laderas de 30 % o más sin bosque: restaurarlas frena la erosión`);
       if (tz.bosque_no2023_m > 0) out.push(`<b class="rs-down">${number(tz.bosque_no2023_m, 0)} m del bosque que usa no aparecen en el mapa 2023: verificar</b>`);
     } else {
       out.push(`${number(c.d, 0)} m sin bosque en línea recta (el trazado sobre el terreno se calcula al cargar la cobertura)`);
@@ -735,9 +756,194 @@
     const merc = (lon, lat) => [Rm * lon * Math.PI / 180, Rm * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360))];
     const [mx0, my0] = merc(oeste, sur), [mx1, my1] = merc(este, norte);
     const aLonLat = (px, py) => { const x = mx0 + px / w * (mx1 - mx0), y = my1 - py / h * (my1 - my0); return [x / Rm * 180 / Math.PI, (2 * Math.atan(Math.exp(y / Rm)) - Math.PI / 2) * 180 / Math.PI]; };
-    st.malla = { c, w, h, paso: m.tamano_pixel_m || 42.6, aPix: P.transformador(m.limites, w, h), aLonLat, cmp, res: FR.costos(c.clase, cmp) };
+    // Pendiente de la cuenca (misma malla), si ya se calculó con «solo-capa-pendiente».
+    let pend = null;
+    if (m.valores?.includes('pendiente')) { try { const im = await bytes(mapFile('chcp', 'pendiente.v.png')); if (im.w === w && im.h === h) pend = im.v; } catch (_) { pend = null; } }
+    st.malla = { c, w, h, paso: m.tamano_pixel_m || 42.6, aPix: P.transformador(m.limites, w, h), aLonLat, cmp, pend, res: FR.costos(c.clase, cmp, pend) };
     st.trazos = new Map();
   }
+  // ---------------------------------------------------------------- plan completo: unir todos los remanentes
+  // Cómo lo haría un técnico de restauración con estos datos:
+  //  1. Proteger todo el bosque que queda, en especial el de galería (franja riparia con bosque).
+  //  2. Unir TODOS los remanentes de ≥ 0.5 ha con el mínimo de restauración (árbol de expansión
+  //     mínima sobre el costo de restauración, como Linkage Mapper), siguiendo el terreno: rastrojo,
+  //     orillas sin bosque y laderas empinadas primero; pasto y cultivo solo si no hay alternativa.
+  //  3. Ordenar las franjas por cuánto bosque dejan de aislar por hectárea restaurada.
+  const MIN_REMANENTE_HA = 0.5, MARGEN_PLAN_M = 1000;
+  async function riparia(id) {
+    const m = st.data.territorios[id]?.mapas;
+    if (!m?.valores?.includes('riparia')) return null;
+    try {
+      const im = await bytes(mapFile(id, 'riparia.v.png'));
+      const n = [0, 0, 0, 0, 0];
+      for (const v of im.v) if (v >= 1 && v <= 4) n[v] += 1;
+      const ha = ((m.tamano_pixel_m || 10) ** 2) / 10_000;
+      return { galeria_ha: n[1] * ha, sin_llano_ha: n[2] * ha, sin_empinado_ha: n[3] * ha, cauce_ha: n[4] * ha, franja_m: 50 };
+    } catch (_) { return null; }
+  }
+  async function planTodos() {
+    const c = await capasCuenca();
+    await prepararMalla(c);
+    const M = st.malla, paso = M.paso, haCelda = paso * paso / 10_000;
+    const feature = st.territory.subbasins.features.find((f) => f.properties.id === st.id);
+    const xy = P.poligonos(feature.geometry).flat(2).map(([lon, lat]) => M.aPix(lon, lat));
+    const mg = Math.ceil(MARGEN_PLAN_M / paso);
+    const x0 = Math.max(0, Math.floor(Math.min(...xy.map((p) => p[0]))) - mg), y0 = Math.max(0, Math.floor(Math.min(...xy.map((p) => p[1]))) - mg);
+    const x1 = Math.min(M.w, Math.ceil(Math.max(...xy.map((p) => p[0]))) + mg + 1), y1 = Math.min(M.h, Math.ceil(Math.max(...xy.map((p) => p[1]))) + mg + 1);
+    const vent = [x0, y0, x1, y1], w = x1 - x0, h = y1 - y0;
+    const aW = (lon, lat) => { const [a, b] = M.aPix(lon, lat); return [a - x0, b - y0]; };
+    const clase = RC.recortar(M.c.clase, M.w, vent), res = RC.recortar(M.res, M.w, vent);
+    const cmp = RC.recortar(M.cmp, M.w, vent), pend = RC.recortar(M.pend, M.w, vent), det = RC.recortar(M.c.detalle, M.w, vent);
+    const dentro = RC.rasterizar(feature, aW, w, h);
+    const { etiqueta: comp, tam } = componentesBosque(clase, w, h);
+    const tocaSub = new Uint8Array(tam.length);
+    for (let i = 0; i < comp.length; i += 1) if (comp[i] >= 0 && dentro[i]) tocaSub[comp[i]] = 1;
+    const ids = [], idDe = new Int32Array(tam.length).fill(-1);
+    let pequenos = 0, pequenosHa = 0;
+    tam.forEach((n, k) => {
+      if (!tocaSub[k]) return;
+      if (n * haCelda >= MIN_REMANENTE_HA) { idDe[k] = ids.length; ids.push(k); } else { pequenos += 1; pequenosHa += n * haCelda; }
+    });
+    const etiqueta = new Int32Array(w * h).fill(-1);
+    for (let i = 0; i < comp.length; i += 1) if (comp[i] >= 0 && idDe[comp[i]] >= 0) etiqueta[i] = idDe[comp[i]];
+    const haRem = ids.map((k) => tam[k] * haCelda);
+    const r = FR.unirTodos(res, w, h, etiqueta, ids.length, paso);
+    const malla = { w, aLonLat: (px, py) => M.aLonLat(px + x0, py + y0) };
+    let enlaces = r.enlaces.map((e) => ({ ...e, ...medirTrazo(e.ruta, clase, cmp, det, w, paso, malla, pend) }));
+    const inviables = enlaces.filter((e) => !e.viable).length;
+    enlaces = enlaces.filter((e) => e.viable);
+    // Bosque que cada franja deja de aislar: el lado menor del árbol al quitarla.
+    const vec = ids.map(() => []);
+    enlaces.forEach((e, k) => { vec[e.a].push([e.b, k]); vec[e.b].push([e.a, k]); });
+    const visto = new Int32Array(ids.length).fill(-1), sub = new Float64Array(ids.length), arbol = new Float64Array(ids.length);
+    for (let r0 = 0; r0 < ids.length; r0 += 1) {
+      if (visto[r0] >= 0) continue;
+      const orden = [], pila = [[r0, -1]];
+      visto[r0] = r0;
+      const padreE = new Map();
+      while (pila.length) { const [u, pe] = pila.pop(); orden.push(u); padreE.set(u, pe); for (const [v, k] of vec[u]) if (visto[v] < 0) { visto[v] = r0; pila.push([v, k]); } }
+      for (let k = orden.length - 1; k >= 0; k -= 1) { const u = orden[k]; sub[u] += haRem[u]; const pe = padreE.get(u); if (pe >= 0) { const e = enlaces[pe]; const padre = e.a === u ? e.b : e.a; sub[padre] += sub[u]; } }
+      const total = orden.reduce((t, u) => t + haRem[u], 0);
+      orden.forEach((u) => { arbol[u] = total; });
+      for (const u of orden) { const pe = padreE.get(u); if (pe >= 0) enlaces[pe].une_ha = Math.min(sub[u], total - sub[u]); }
+    }
+    const ancho = Number($('#rs-ancho').value || 100);
+    enlaces.forEach((e) => { e.ha = Math.max(e.restaurar_m, paso) * ancho / 10_000; e.razon = (e.une_ha || 0) / e.ha; });
+    enlaces.sort((a, b) => b.razon - a.razon);
+    const tercio = Math.ceil(enlaces.length / 3);
+    enlaces.forEach((e, k) => { e.prioridad = k < tercio ? 1 : k < 2 * tercio ? 2 : 3; e.n = k + 1; });
+    const grupos = new Set(); for (let u = 0; u < ids.length; u += 1) grupos.add(visto[u]);
+    // Bosque de la red principal al restaurar por etapas (solo prioridad 1, 1 y 2, todas).
+    const principal = [0, 1, 2, 3].map((q) => {
+      const pa = Int32Array.from({ length: ids.length }, (_, k) => k);
+      const rz = (k) => { while (pa[k] !== k) { pa[k] = pa[pa[k]]; k = pa[k]; } return k; };
+      enlaces.filter((e) => e.prioridad <= q).forEach((e) => { pa[rz(e.a)] = rz(e.b); });
+      const suma = new Map(); haRem.forEach((v, k) => { const r0 = rz(k); suma.set(r0, (suma.get(r0) || 0) + v); });
+      return Math.max(0, ...suma.values());
+    });
+    return {
+      id: st.id, ancho, paso, remanentes: ids.length, remanentes_ha: haRem.reduce((a, b) => a + b, 0), tamanos: haRem,
+      pequenos, pequenos_ha: pequenosHa, enlaces, inviables, grupos_final: grupos.size, grupos_hoy: ids.length,
+      riparia: await riparia(st.id), con_pendiente: Boolean(pend), con2023: Boolean(cmp), principal,
+    };
+  }
+  const COLOR_PRIOR = { 1: '#1b5e20', 2: '#43a047', 3: '#9ccc65' };
+  async function activarPlanTodos() {
+    if (!st.areas) return;
+    const boton = $('#rs-todos');
+    boton.disabled = true; boton.textContent = 'Uniendo todos los remanentes sobre el terreno…';
+    await new Promise((ok) => setTimeout(ok, 30));
+    try { st.planTodo = await planTodos(); } catch (error) { st.planTodo = null; $('#rs-sugerir-nota').textContent = `No se pudo calcular el plan: ${error.message}`; }
+    boton.disabled = false; boton.textContent = 'Plan completo: unir todos los remanentes';
+    if (!st.planTodo) return;
+    if (!$('#rs-rib-chk').checked) { $('#rs-rib-chk').checked = true; alternarRibera(true); }
+    actualizar();
+    st.map.fitBounds(st.borde.getBounds(), { padding: [20, 20] });
+  }
+  function dibujarPlan(map) {
+    const p = st.planTodo;
+    if (!p || p.id !== st.id) return null;
+    const mpp = 40075016.686 * Math.cos(map.getCenter().lat * Math.PI / 180) / 2 ** (map.getZoom() + 8);
+    const grosor = Math.max(3, Math.min(40, p.ancho / mpp));
+    const capas = [];
+    for (const e of [...p.enlaces].reverse()) {
+      const color = COLOR_PRIOR[e.prioridad];
+      e.tramos.forEach((tr) => {
+        if (tr.linea.length < 2) return;
+        if (tr.fuera) { capas.push(L.polyline(tr.linea, { color: '#fff', weight: grosor + 3, opacity: 0.8, interactive: false })); capas.push(L.polyline(tr.linea, { color, weight: grosor, opacity: 0.95, lineJoin: 'round' }).bindTooltip(`<b>Franja ${e.n}, prioridad ${e.prioridad}</b><br>${razonesPlan(e).join('<br>')}`, { sticky: true })); }
+        else capas.push(L.polyline(tr.linea, { color: '#1b5e20', weight: 2, dashArray: '2 5', opacity: 0.9, interactive: false }));
+      });
+      if (e.n <= 15) {
+        const largo = e.tramos.filter((tr) => tr.fuera && tr.linea.length).sort((a, b) => b.linea.length - a.linea.length)[0];
+        const medio = largo?.linea[Math.floor(largo.linea.length / 2)];
+        if (medio) capas.push(L.marker(medio, { icon: L.divIcon({ className: 'rs-num-mapa', html: String(e.n), iconSize: [24, 24] }), keyboard: false }).bindTooltip(`<b>Franja ${e.n}, prioridad ${e.prioridad}</b><br>${razonesPlan(e).join('<br>')}`, { direction: 'top' }));
+      }
+    }
+    return L.layerGroup(capas).addTo(map);
+  }
+  function razonesPlan(e) {
+    const out = [`deja de aislar <b>${hectares(e.une_ha || 0, 1)}</b> de bosque`, ...razonesTrazo(e, st.planTodo?.con2023)];
+    return out;
+  }
+  /** Banda de arriba con el plan completo. */
+  function resumenPlan() {
+    const p = st.planTodo, ancho = p.ancho;
+    const m = p.enlaces.reduce((t, e) => t + e.restaurar_m, 0), ha = p.enlaces.reduce((t, e) => t + e.ha, 0);
+    const p1 = p.enlaces.filter((e) => e.prioridad === 1), ha1 = p1.reduce((t, e) => t + e.ha, 0);
+    const rib = p.enlaces.reduce((t, e) => t + e.ribera_m, 0), emp = p.enlaces.reduce((t, e) => t + (e.pendiente30_m || 0), 0);
+    const k = (id, titulo, v, d, suf, nota, cl = '') => `<div class="rs-kpi ${cl}"><span>${titulo}</span><strong data-k="${id}" data-v="${v}" data-d="${d}" data-suf="${suf}">${number(v, d)}${suf}</strong><small>${nota}</small></div>`;
+    $('#rs-resumen').innerHTML = `<div class="rs-res-top"><span class="rs-res-et">Plan completo: unir todos los remanentes</span><button class="btn btn-s" type="button" id="rs-plan-salir">Volver a mis propuestas</button></div>
+      <p class="rs-titular">Para unir los <b>${number(p.remanentes, 0)} remanentes</b> de bosque de la subcuenca (${hectares(p.remanentes_ha, 0)}) en ${p.grupos_final === 1 ? '<b>una sola red</b>' : `<b>${number(p.grupos_final, 0)} redes</b>`} harían falta <b>${number(p.enlaces.length, 0)} franjas</b> sobre el terreno: <b>${number(m / 1000, 1)} km</b>, unas <b>${hectares(ha, 0)}</b> con franjas de ${ancho} m. Con solo las de prioridad 1 (${hectares(ha1, 0)}), la red principal pasaría de ${hectares(p.principal[0], 0)} a <b>${hectares(p.principal[1], 0)}</b>.</p>
+      <div class="rs-kpis">
+        ${k('rem', 'Remanentes a unir', p.remanentes, 0, '', `${hectares(p.remanentes_ha, 0)}; ${number(p.pequenos, 0)} más de menos de ${MIN_REMANENTE_HA} ha`)}
+        ${k('ha', 'Superficie a restaurar', ha, 0, ' ha', `${number(p.enlaces.length, 0)} franjas; ${hectares(ha1, 0)} en prioridad 1`, 'mejora')}
+        ${k('rib', 'Por orillas sin bosque', rib / 1000, 1, ' km', 'restaura bosque de galería (Ley 1 de 1994, art. 23)', 'rs-kpi-ruta')}
+        ${k('emp', 'Por laderas de 30 % o más', emp / 1000, 1, ' km', p.con_pendiente ? 'frena la erosión' : 'pendiente aún sin calcular')}
+      </div>
+      <p class="rs-partida">Es un punto de partida para el diseño, no un plan de obra: verifique en campo la tenencia, el uso actual y el acceso. Las franjas siguen el terreno; pase el cursor sobre una para ver por qué va por ahí.</p>`;
+    $('#rs-plan-salir').addEventListener('click', () => { st.planTodo = null; actualizar(); });
+    animarKpis();
+  }
+  /** Tarjetas del plan completo: pregunta, gráfica y lectura. */
+  function explicacionPlan() {
+    const p = st.planTodo, G = window.CHCP_GRAF, nombre = esc(st.data.territorios[st.id]?.nombre || '');
+    const clases = [[0.5, 5, '0.5 a 5 ha'], [5, 50, '5 a 50 ha'], [50, 500, '50 a 500 ha'], [500, Infinity, '500 ha o más']];
+    const filasT = clases.map(([a, b, n], k) => { const xs = p.tamanos.filter((v) => v >= a && v < b); return { etiqueta: `${n} (${xs.length})`, valor: xs.reduce((t, v) => t + v, 0), color: ['#c7e9c0', '#74c476', '#31a354', '#006d2c'][k] }; });
+    const comp = (() => { const ley = leyendaDetalle(), acc = new Map(); for (const e of p.enlaces) { const suma = Object.values(e.composicion).reduce((a, b) => a + b, 0) || 1; for (const [k, km] of Object.entries(e.composicion)) { const o = acc.get(k) || { etiqueta: etiquetaCodigo(k) || NOMBRE_CLASE[k] || k, color: ley.get(Number(k))?.color || COLOR_FUERA[k] || '#bdbdbd', valor: 0 }; o.valor += e.ha * km / suma; acc.set(k, o); } } return [...acc.values()]; })();
+    const top = [...comp].sort((a, b) => b.valor - a.valor)[0];
+    const rast = p.enlaces.reduce((t, e) => t + e.rastrojo_m, 0), r23 = p.enlaces.reduce((t, e) => t + e.regenera2023_m, 0);
+    const rib = p.enlaces.reduce((t, e) => t + e.ribera_m, 0), emp = p.enlaces.reduce((t, e) => t + (e.pendiente30_m || 0), 0);
+    const porP = [1, 2, 3].map((q) => { const xs = p.enlaces.filter((e) => e.prioridad === q); return { q, n: xs.length, ha: xs.reduce((t, e) => t + e.ha, 0), une: xs.reduce((t, e) => t + (e.une_ha || 0), 0) }; });
+    const R0 = p.riparia;
+    const out = [];
+    out.push(bloque('¿Cuánto bosque queda y en cuántos pedazos?',
+      `${nombre} tiene <b>${number(p.remanentes, 0)} remanentes</b> de bosque de al menos ${MIN_REMANENTE_HA} ha, que suman ${hectares(p.remanentes_ha, 0)}. Además hay ${number(p.pequenos, 0)} manchas de menos de ${MIN_REMANENTE_HA} ha (${hectares(p.pequenos_ha, 1)}): no se cuentan como remanentes, pero sirven de paso para la fauna y como fuente de semillas, y las franjas las aprovechan. Todo ese bosque es lo primero que hay que <b>proteger</b>. A ${number(st.umbral, 0)} m de distancia, esos remanentes ya funcionan como ${number(R.analizar(st.areas, st.aristas, st.paisaje).redes, 0)} red(es) para especies que cruzan claros cortos; unirlos físicamente crea corredores continuos para las que no salen del bosque.`,
+      G ? G.barrasClases(filasT) : '', '', 'Bosque SINIA 2021 | remanentes de 8 vecinos en la malla de la cuenca (unos 43 m)'));
+    out.push(bloque('¿Cuánto hay que restaurar para unirlos todos?',
+      `Unir todos los remanentes con el mínimo de restauración pide ${number(p.enlaces.length, 0)} franjas (${hectares(p.enlaces.reduce((t, e) => t + e.ha, 0), 0)} con ${p.ancho} m de ancho)${top ? `; la mayor parte es <b>${esc(top.etiqueta.toLowerCase())}</b>` : ''}. ${rast > 0 ? `${number(rast / 1000, 1)} km tienen vegetación en regeneración (rastrojo SINIA o regeneración JRC 2025), donde la regeneración natural asistida suele ser lo más barato. ` : ''}${r23 > 0 ? `${number(r23 / 1000, 1)} km ya aparecen como bosque en el mapa oficial 2023: posible regeneración, a confirmar en campo. ` : ''}${p.inviables ? `${p.inviables} unión(es) no se proponen porque cruzarían un lago o una zona urbana.` : ''}`,
+      G && comp.length ? G.barrasClases(topCoberturas(comp)) : '', '', `SINIA 2021${st.cob?.detalle ? ' detallado' : ''} | mapa oficial 2023 como segunda revisión | árbol de expansión mínima sobre el costo de restauración`));
+    out.push(bloque('¿Y los bosques de galería y las orillas?',
+      `${R0 ? `En la franja de 50 m a cada lado de los cauces, <b>${hectares(R0.galeria_ha, 0)} tienen bosque de galería</b>: hay que mantenerlo, porque protege el agua y es el corredor natural de la subcuenca. Les faltan bosque a ${hectares(R0.sin_llano_ha + R0.sin_empinado_ha, 0)}, de las cuales <b>${hectares(R0.sin_empinado_ha, 0)} están en pendiente de 30 % o más</b>, donde la erosión es mayor. ` : ''}Las franjas del plan pasan ${number(rib / 1000, 1)} km por orillas sin bosque: el costo de restauración las prefiere porque unen bosque y cumplen la protección de riberas (Ley 1 de 1994, art. 23: al menos el ancho del cauce y nunca menos de 10 m por lado).`,
+      R0 && G ? G.barrasClases([{ etiqueta: 'Con bosque de galería (mantener)', valor: R0.galeria_ha, color: '#2e7d32' }, { etiqueta: 'Sin bosque, pendiente < 30 %', valor: R0.sin_llano_ha, color: '#f4a261' }, { etiqueta: 'Sin bosque, pendiente ≥ 30 %', valor: R0.sin_empinado_ha, color: '#c62828' }]) : '',
+      '', 'Franja riparia de 50 m (cauces de ≥ 1 km² de drenaje, MERIT Hydro) | pendiente Copernicus DEM GLO-30 | bosque SINIA 2021'));
+    out.push(bloque('¿Por dónde empezar? Bosque en la red principal por etapas',
+      `Las franjas se ordenan por cuánto bosque dejan de aislar por hectárea restaurada. Hoy el remanente más grande tiene ${hectares(p.principal[0], 0)}. Con las <b>${number(porP[0].n, 0)} franjas de prioridad 1</b> (${hectares(porP[0].ha, 0)}) la red principal llegaría a <b>${hectares(p.principal[1], 0)}</b>; sumando la prioridad 2, a ${hectares(p.principal[2], 0)}; con todas, a ${hectares(p.principal[3], 0)}. La prioridad 3 es la que menos bosque une por hectárea: se puede dejar para el final. ${p.con_pendiente ? `${number(emp / 1000, 1)} km del plan van por laderas de 30 % o más sin bosque, que conviene restaurar pronto por la erosión.` : 'La pendiente de toda la subcuenca aún no está calculada (corrida «solo-capa-pendiente»); por ahora solo se conoce en la franja de los ríos.'}`,
+      barras([{ n: 'Hoy (remanente mayor)', v: p.principal[0], c: '#90a4ae' }, ...porP.map((x, k) => ({ n: `${k === 0 ? 'Con prioridad 1' : k === 1 ? 'Con prioridad 1 y 2' : 'Con todas'} (+${hectares(porP.slice(0, k + 1).reduce((t, y) => t + y.ha, 0), 0)} a restaurar)`, v: p.principal[k + 1], c: COLOR_PRIOR[x.q] }))], (v) => hectares(v, 0)),
+      'Las franjas son hipotéticas: antes de restaurar hay que verificar la tenencia de la tierra, el uso actual y el acceso.', ''));
+    return `<div class="rs-res-head"><h2>Plan completo para ${nombre}, explicado</h2><button class="btn btn-s" id="rs-plan-geojson" type="button">Descargar plan (GeoJSON)</button></div><div class="rs-explicado">${out.join('')}</div>
+      <details class="rs-supuestos"><summary>Cómo se calcula</summary><ul>
+        <li>Remanentes: parches de bosque SINIA 2021 de al menos ${MIN_REMANENTE_HA} ha que tocan la subcuenca, en la malla de la cuenca (${number(p.paso, 0)} m), con 1 km de margen exterior.</li>
+        <li>Costo de restauración por celda: bosque 0.02, bosque degradado 0.3, orilla sin bosque 0.8, plantación 0.8, rastrojo 1, pasto o cultivo 2.5, camino 40, agua 60; ×0.4 donde el mapa 2023 ya muestra bosque; ×0.7 en laderas de 30 a 50 % y ×0.6 desde 50 % sin bosque (si la pendiente está calculada).</li>
+        <li>Unión: costo acumulado desde todos los remanentes a la vez y árbol de expansión mínima entre las zonas que se tocan (el mismo principio de Linkage Mapper). No se proponen uniones que crucen más de 150 m de agua o 100 m de zona construida.</li>
+        <li>Prioridad: bosque que deja de estar aislado (el lado menor del árbol al quitar la franja) por hectárea a restaurar, en tercios.</li></ul></details>`;
+  }
+  function exportarPlan() {
+    const p = st.planTodo;
+    const features = p.enlaces.map((e) => ({ type: 'Feature', properties: { franja: e.n, prioridad: e.prioridad, deja_de_aislar_ha: Number((e.une_ha || 0).toFixed(2)), a_restaurar_m: e.restaurar_m, por_bosque_existente_m: e.por_bosque_m, orilla_m: e.ribera_m, ladera_30pct_m: e.pendiente30_m || 0, rastrojo_m: e.rastrojo_m, bosque_en_2023_m: e.regenera2023_m, ancho_m: p.ancho, superficie_ha: Number(e.ha.toFixed(3)) }, geometry: { type: 'LineString', coordinates: e.linea.map(([lat, lon]) => [lon, lat]) } }));
+    const blob = new Blob([JSON.stringify({ type: 'FeatureCollection', name: `plan_remanentes_${p.id}`, features }, null, 1)], { type: 'application/geo+json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `plan_remanentes_${p.id}.geojson`; a.click(); URL.revokeObjectURL(a.href);
+  }
+
   /** Franja de menor costo de restauración entre los parches a y b, en una ventana alrededor de la brecha. */
   function trazoDe(x) {
     const k = clave(x.a, x.b);
@@ -758,12 +964,12 @@
     };
     const mA = mascara(x.a, p), mB = mascara(x.b, q);
     const res = RC.recortar(M.res, M.w, vent), clase = RC.recortar(M.c.clase, M.w, vent);
-    const cmp = RC.recortar(M.cmp, M.w, vent), det = RC.recortar(M.c.detalle, M.w, vent);
+    const cmp = RC.recortar(M.cmp, M.w, vent), det = RC.recortar(M.c.detalle, M.w, vent), pendW = RC.recortar(M.pend, M.w, vent);
     // Las celdas de los dos parches cuestan lo mismo que el bosque, aunque la malla las clasifique distinto.
     for (let i = 0; i < res.length; i += 1) if (mA[i] || mB[i]) res[i] = Math.min(res[i], FR.COSTO.bosque);
     const ruta = FR.trazar(res, ww, hh, mA, mB, pasoCel);
     if (!ruta) { const t = { sin_paso: true }; st.trazos.set(k, t); return t; }
-    const medida = FR.medir(ruta, clase, cmp, ww, pasoCel);
+    const medida = FR.medir(ruta, clase, cmp, ww, pasoCel, pendW);
     if (!FR.viable(medida)) { const t = { sin_paso: true, agua_m: medida.agua_m, construido_m: medida.construido_m }; st.trazos.set(k, t); return t; }
     const malla = { w: ww, aLonLat: (px, py) => M.aLonLat(px + x0, py + y0) };
     const t = {
@@ -1019,11 +1225,20 @@
     ]).then(([meta, img]) => (meta?.limites && img ? { meta, img } : null)).catch(() => null);
     return c2023Promesa;
   }
+  /** Pendiente de la cuenca remuestreada a otra malla (null si aún no se calculó). */
+  let pendPromesa = null;
+  async function pendienteEn(limites, w, h) {
+    const m = st.data.territorios.chcp?.mapas;
+    if (!m?.valores?.includes('pendiente')) return null;
+    if (!pendPromesa) pendPromesa = bytes(mapFile('chcp', 'pendiente.v.png')).catch(() => null);
+    const im = await pendPromesa;
+    return im ? RC.remuestrear(im.v, m.limites, im.w, im.h, limites, w, h) : null;
+  }
   const cmpEn = (c23, limites, w, h) => (c23 ? RC.remuestrear(c23.img.v, c23.meta.limites, c23.img.w, c23.img.h, limites, w, h) : null);
   const nombreParte = (n) => (k) => (k === n ? 'el bosque principal' : n > 1 ? `la finca ${k + 1}` : 'su finca');
   /** Mide un trazado de restauración y lo prepara para dibujar. */
-  function medirTrazo(ruta, clase, cmp, codigos, w, paso, malla) {
-    const medida = FR.medir(ruta, clase, cmp, w, paso);
+  function medirTrazo(ruta, clase, cmp, codigos, w, paso, malla, pend) {
+    const medida = FR.medir(ruta, clase, cmp, w, paso, pend);
     return { ...medida, viable: FR.viable(medida), composicion: RC.composicion(ruta, clase, codigos, w, paso),
       linea: lineaRuta(malla, ruta), tramos: FR.tramos(ruta, clase).map((tr) => ({ fuera: tr.fuera, linea: lineaRuta(malla, tr.celdas) })) };
   }
@@ -1100,7 +1315,8 @@
     const aLL = (px, py) => { const x = mx0 + (px + x0) / W * (mx1 - mx0), y = my1 - (py + y0) / H * (my1 - my0); return [x / Rm * 180 / Math.PI, (2 * Math.atan(Math.exp(y / Rm)) - Math.PI / 2) * 180 / Math.PI]; };
     const [oV, nV] = aLL(0, 0), [eV, sV] = aLL(w, h);
     const cmp = cmpEn(c23, [[sV, oV], [nV, eV]], w, h);
-    const res = FR.costos(clase, cmp);
+    const pendW = await pendienteEn([[sV, oV], [nV, eV]], w, h);
+    const res = FR.costos(clase, cmp, pendW);
     const n = partes.length;
     const fincaTxt = (ks) => (n === 1 ? 'su finca' : ks.length === 1 ? `la finca ${ks[0] + 1}` : `las fincas ${ks.map((k) => k + 1).join(', ').replace(/, (\d+)$/, ' y $1')}`);
     const nombre = (k) => {
@@ -1112,7 +1328,7 @@
     const r = RC.enlacesMinimos(res, w, h, [...nodos.map((nd) => nd.mk), principal], paso);
     const malla = { w, aLonLat: aLL };
     const enlaces = r.enlaces.map((e) => {
-      const t = medirTrazo(e.ruta, clase, cmp, codigos, w, paso, malla);
+      const t = medirTrazo(e.ruta, clase, cmp, codigos, w, paso, malla, pendW);
       // Qué parte de lo que hay que restaurar cae dentro de sus fincas.
       let dentro = 0;
       for (let k = 1; k < e.ruta.length; k += 1) {
@@ -1131,7 +1347,8 @@
     if (!b.resRest) {
       const [o, n] = b.aLonLat(0, 0), [e, s] = b.aLonLat(b.w, b.h);
       b.cmp = cmpEn(c23, [[s, o], [n, e]], b.w, b.h);
-      b.resRest = FR.costos(b.clase, b.cmp);
+      b.pend = await pendienteEn([[s, o], [n, e]], b.w, b.h);
+      b.resRest = FR.costos(b.clase, b.cmp, b.pend);
     }
     const union = mascarasPartes(b.aPixel, b.w, b.h).reduce((u, mk) => { for (let i = 0; i < u.length; i += 1) u[i] = u[i] || mk[i]; return u; }, new Uint8Array(b.w * b.h));
     const clase = b.clase.slice();
@@ -1144,7 +1361,7 @@
     for (const t of tramos) { const c = RC.mejorCelda(costo, t.celdas); if (c >= 0 && Number.isFinite(costo[c]) && (!mejor || costo[c] < mejor.costo)) mejor = { t, c, costo: costo[c] }; }
     if (!mejor) return null;
     const ruta = RC.trazar(previo, mejor.c);
-    return { tramo: mejor.t.nombre, paso: b.paso, ...medirTrazo(ruta, clase, b.cmp, b.codigos, b.w, b.paso, b) };
+    return { tramo: mejor.t.nombre, paso: b.paso, ...medirTrazo(ruta, clase, b.cmp, b.codigos, b.w, b.paso, b, b.pend) };
   }
   /** Diseño completo: franjas dentro del área y hasta el Mesoamericano, en el mapa y en el panel. */
   async function analizarMio() {
@@ -1178,8 +1395,9 @@
     const out = [`sigue el terreno: <b>${number(t.restaurar_m, 0)} m a restaurar</b>${t.por_bosque_m > 0 ? ` y ${number(t.por_bosque_m, 0)} m por bosque que ya existe (solo protegerlo)` : ''}`];
     if (t.en_fincas_m != null && t.restaurar_m > 0) out.push(t.en_fincas_m >= t.restaurar_m - 1 ? 'todo lo que hay que restaurar está dentro de sus fincas' : t.en_fincas_m > 0 ? `${number(t.en_fincas_m, 0)} m dentro de sus fincas y ${number(t.restaurar_m - t.en_fincas_m, 0)} m en terrenos vecinos` : 'lo que hay que restaurar está en terrenos vecinos, fuera de sus fincas');
     if (t.restaurar_m > 0) out.push(`lo que hay que restaurar es ${textoComposicion(t.composicion, 0, '%', 3)} (SINIA 2021)`);
-    if (t.rastrojo_m > 0) out.push(`${number(t.rastrojo_m, 0)} m son rastrojo: la regeneración natural asistida suele ser lo más barato`);
+    if (t.rastrojo_m > 0) out.push(`${number(t.rastrojo_m, 0)} m tienen vegetación en regeneración (rastrojo SINIA o regeneración JRC 2025): la regeneración natural asistida suele ser lo más barato`);
     if (t.ribera_m > 0) out.push(`${number(t.ribera_m, 0)} m son orilla de río o quebrada sin bosque (Ley 1 de 1994, art. 23)`);
+    if (t.pendiente30_m > 0) out.push(`${number(t.pendiente30_m, 0)} m van por laderas de 30 % o más sin bosque: restaurarlas frena la erosión`);
     if (con2023 && t.regenera2023_m > 0) out.push(`${number(t.regenera2023_m, 0)} m ya aparecen como bosque en el mapa oficial 2023: posible regeneración, a confirmar en campo`);
     if (t.agua_m > 0 || t.construido_m > 0) out.push(`cruza ${[t.agua_m > 0 && `${number(t.agua_m, 0)} m de río`, t.construido_m > 0 && `${number(t.construido_m, 0)} m de camino o zona construida`].filter(Boolean).join(' y ')}: se atraviesa, no se restaura`);
     if (con2023 && t.bosque_no2023_m > 0) out.push(`<b class="rs-down">${number(t.bosque_no2023_m, 0)} m del bosque que usa no aparecen en el mapa 2023: verificar</b>`);
@@ -1268,8 +1486,8 @@
     const filas = [...acc.values()], top = [...filas].sort((a, b) => b.valor - a.valor)[0];
     const haM = (m) => m * ancho / 10_000;
     const b1 = bloque('¿Qué hay que restaurar?',
-      `${top ? `La mayor parte de las franjas pasa por <b>${esc(top.etiqueta.toLowerCase())}</b>. ` : ''}${rastrojo > 0 ? `${number(rastrojo, 0)} m son rastrojo: ahí la regeneración natural asistida suele ser lo más barato, buen lugar para empezar. ` : ''}${orilla > 0 ? `${number(orilla, 0)} m son orilla de río o quebrada sin bosque, que además protege el agua (Ley 1 de 1994, art. 23). ` : ''}${r2023 > 0 ? `${number(r2023, 0)} m ya aparecen como bosque en el mapa oficial 2023: posible regeneración, a confirmar en campo.` : ''}`,
-      G.barrasClases(filas), '', `SINIA 2021 | franjas de ${ancho} m | mapa oficial 2023 como segunda revisión`);
+      `${top ? `La mayor parte de las franjas pasa por <b>${esc(top.etiqueta.toLowerCase())}</b>. ` : ''}${rastrojo > 0 ? `${number(rastrojo, 0)} m tienen vegetación en regeneración (rastrojo SINIA o regeneración JRC 2025): ahí la regeneración natural asistida suele ser lo más barato, buen lugar para empezar. ` : ''}${orilla > 0 ? `${number(orilla, 0)} m son orilla de río o quebrada sin bosque, que además protege el agua (Ley 1 de 1994, art. 23). ` : ''}${r2023 > 0 ? `${number(r2023, 0)} m ya aparecen como bosque en el mapa oficial 2023: posible regeneración, a confirmar en campo.` : ''}`,
+      G.barrasClases(topCoberturas(filas)), '', `SINIA 2021 | franjas de ${ancho} m | mapa oficial 2023 como segunda revisión`);
     const b2 = bloque('¿Dónde cae lo que hay que restaurar?',
       `${enF >= 1 ? `<b>${hectares(haM(enF), 1)}</b> quedan dentro de sus fincas, donde usted puede actuar directamente.` : 'Nada de lo que hay que restaurar cae dentro de sus fincas: el bosque de sus fincas ya llega a sus límites.'} ${vec > 0 ? `<b>${hectares(haM(vec), 1)}</b> están en terrenos vecinos, para unir su bosque con el bosque principal: habría que acordarlo con los vecinos. ` : ''}${cbm > 0 ? `<b>${hectares(haM(cbm), 1)}</b> son el tramo hasta el Corredor Mesoamericano, un trabajo de paisaje con otros propietarios e instituciones.` : ''}`,
       `<div class="rs-segs"><div class="rs-seg-fila"><span>Total</span>${G.segmentada([{ etiqueta: 'Dentro de sus fincas', valor: haM(enF), color: '#c9a227' }, { etiqueta: 'Terrenos vecinos', valor: haM(vec), color: '#7cb342' }, { etiqueta: 'Hasta el Mesoamericano', valor: haM(cbm), color: '#9c6fc4' }])}<b>${hectares(haM(enF + vec + cbm), 1)}</b></div><div class="rs-seg-ley"><span><i style="background:#c9a227"></i>Dentro de sus fincas</span><span><i style="background:#7cb342"></i>Terrenos vecinos</span><span><i style="background:#9c6fc4"></i>Hasta el Mesoamericano</span></div></div>`, '', '');
@@ -1415,6 +1633,7 @@
   async function cargar(id) {
     st.id = id;
     st.kpiPrev = null;
+    st.planTodo = null;
     limpiarRutas();
     const t = st.data.territorios[id];
     $('#rs-select').value = id;
@@ -1675,6 +1894,9 @@
     $$('.rs-tareas [data-tarea]').forEach((b) => { const on = b.dataset.tarea === t; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     $$('#v-restauracion [data-tareas]').forEach((x) => { x.hidden = !x.dataset.tareas.split(' ').includes(t); });
     $('#rs-rios-l').hidden = t === 'finca';
+    $('#rs-todos').hidden = t !== 'red';
+    if (t === 'red') $('#rs-rutas').hidden = true;
+    if (t === 'corredor') $('#rs-rutas').hidden = !st.rutas.ultimo;
     $('#rs-sugerir-nota').innerHTML = t === 'finca'
       ? 'Traza las franjas que unen el bosque de sus fincas entre sí, con el bosque principal y hasta el Corredor Mesoamericano, por donde restaurar cuesta menos.'
       : 'Elige, una tras otra, las franjas que más mejoran la conectividad por hectárea y las pone en el mapa. También puede hacer clic en una <b class="rs-rojo">línea roja</b> <button type="button" class="rs-i" data-def="brecha" aria-label="Qué significa">i</button> del mapa para añadir una brecha a mano.';
@@ -1723,7 +1945,8 @@
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && popDe) { const b = popDe; cerrarPop(); b.focus(); } });
   window.addEventListener('scroll', cerrarPop, true);
   tarea('red');
-  $('#rs-sugerir').addEventListener('click', () => (st.tarea === 'finca' ? analizarMio() : sugerir()));
+  $('#rs-sugerir').addEventListener('click', () => { if (st.tarea === 'finca') analizarMio(); else { st.planTodo = null; sugerir(); } });
+  $('#rs-todos').addEventListener('click', activarPlanTodos);
   $('#rs-rios').addEventListener('change', () => { if (st.areas) { prioridades(); resultados(); } });
   $('#rs-unir').addEventListener('click', (e) => {
     if (st.rutas.activo) tarea('red');
@@ -1762,7 +1985,7 @@
     { sel: '#rs-paso1', titulo: 'Elija la subcuenca', texto: 'Las subcuencas marcadas como «pendientes» aún no tienen su red de bosque calculada.', prueba: 'elija otra subcuenca en la lista; el recorrido sigue solo.', accion: { sel: '#rs-select', evento: 'change' } },
     { sel: '#rs-map', titulo: 'El mapa', texto: '<p>Cada color es una <b>red de bosque</b>: parches lo bastante cerca para considerarse conectados. Las <b>líneas rojas discontinuas</b> son brechas que convendría cerrar; las grises cruzan agua o zonas urbanas.</p><p>En azul, los ríos del IGNTG.</p>' },
     { sel: '#rs-paso2', titulo: '¿Qué quiere lograr?', texto: '<b>Reconectar el bosque</b>: cerrar brechas entre redes de la subcuenca. <b>Llegar al Corredor Mesoamericano</b>: haga clic en un parche y verá por dónde conectaría. <b>Trabajar con mi finca</b>: traiga una o varias fincas y pulse «Diseñar el corredor de mis fincas»; verá las franjas que unen su bosque entre sí y hasta el Mesoamericano.' },
-    { sel: '#rs-accion', titulo: 'Sugerirme dónde restaurar', texto: 'Elige las franjas que más mejoran la conectividad por hectárea, una tras otra, y las pone en el mapa. Con la casilla de <b>ríos y quebradas</b>, entre opciones parecidas prefiere las que restauran orilla.', prueba: 'pulse «Sugerirme dónde restaurar».', accion: { sel: '#rs-sugerir', evento: 'click' } },
+    { sel: '#rs-accion', titulo: 'Sugerirme dónde restaurar', texto: 'Elige las franjas que más mejoran la conectividad por hectárea, una tras otra, y las pone en el mapa. Con la casilla de <b>ríos y quebradas</b>, entre opciones parecidas prefiere las que restauran orilla. <b>Plan completo</b> une todos los remanentes de la subcuenca y los ordena por prioridad.', prueba: 'pulse «Sugerirme dónde restaurar».', accion: { sel: '#rs-sugerir', evento: 'click' } },
     { sel: '#rs-paso3', titulo: 'Sus franjas', texto: 'Cada franja lleva un número en el mapa y su <b>por qué aquí</b>. Quite las que no le convengan con la ×. Con <b>Propuesta A y B</b> puede comparar dos versiones, por ejemplo la sugerencia y la suya.' },
     { sel: '#rs-resumen', titulo: 'Resultados', texto: 'Encima del mapa, cuánto cambia: redes de bosque, bosque en la red principal, mejora de la conectividad y hectáreas. Debajo, en «Indicadores técnicos», la tabla completa (IIC, EC, sensibilidad al umbral, escenarios A y B) y lo que el simulador mide y no mide. Los botones <b>i</b> explican cada término.' },
     { sel: '.rs-capas', titulo: 'Capas de contexto', texto: 'Active la <b>cobertura y uso del suelo 2021</b> para ver qué hay en las brechas (pasto, cultivos, poblados…) o los <b>ríos y su franja ribereña</b>.', prueba: 'marque una de las dos casillas.', accion: { sel: '.rs-capas', evento: 'change' } },

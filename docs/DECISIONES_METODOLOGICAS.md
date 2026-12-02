@@ -300,3 +300,18 @@ Los resultados del simulador siguen el formato de las tarjetas de GFW que usa la
   - «Brechas» solo en la tarea de la subcuenca.
   - «Mi polígono» solo con un polígono cargado.
   - «Llegada al Corredor Mesoamericano» solo en el diseño de fincas.
+
+### Plan completo: unir todos los remanentes de una subcuenca (2026-12-01)
+
+Responde a la pregunta «¿cómo uniría un técnico de restauración todos los remanentes de bosque de la subcuenca?» con la información disponible.
+
+1. **Proteger primero:** todo el bosque SINIA 2021 que queda, y en especial el bosque de galería. Se informa la franja riparia de 50 m: con bosque, sin bosque con pendiente menor de 30 % y sin bosque con pendiente de 30 % o más (cauces MERIT Hydro, pendiente Copernicus DEM GLO-30).
+2. **Unir todos los remanentes de 0.5 ha o más** que tocan la subcuenca, con 1 km de margen exterior, sobre la malla de la cuenca. Se calcula el costo acumulado de restauración desde todos los remanentes a la vez: cada celda queda asignada al remanente más barato. Donde dos zonas se tocan hay un enlace candidato, y el árbol de expansión mínima (Kruskal) elige los que unen todo al menor costo. Es el mismo principio de Linkage Mapper (`franjas_restauracion.js`, `unirTodos`). Las manchas menores de 0.5 ha no son nodos, pero las franjas pasan por ellas.
+3. **Costos:** los mismos de las franjas sobre el terreno, más la pendiente cuando está calculada (corrida `solo-capa-pendiente`): una celda sin bosque en ladera de 30 a 50 % cuesta ×0.7 y una de 50 % o más ×0.6. Es un criterio técnico de control de erosión y aptitud forestal. La Ley 1 de 1994 protege riberas (art. 23: al menos el ancho del cauce y nunca menos de 10 m por lado) y nacimientos, pero no fija pendientes.
+4. **Prioridad:** bosque que cada franja deja de aislar (el lado menor del árbol al quitarla) por hectárea a restaurar, en tercios. Se informa cuánto bosque tendría la red principal con la prioridad 1, con las prioridades 1 y 2, y con todas.
+
+**Resultado en Río Trinidad**, con franjas de 100 m y sin la capa de pendiente:
+- 438 remanentes (10 733 ha) se unen con 437 franjas: 36.4 km y unas 400 ha.
+- Con las 146 de prioridad 1 (98 ha), la red principal pasa de 8 742 ha a 10 170 ha.
+- El plan pasa 9.2 km por orillas sin bosque.
+- En la franja riparia hay 508 ha de bosque de galería que mantener y 394 ha sin bosque, 29 de ellas en pendiente de 30 % o más.

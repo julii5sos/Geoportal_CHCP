@@ -27,7 +27,8 @@ on:
         # solo-mapa-sinia-detalle: rehace solo el mapa SINIA 2021 detallado de la ficha (lectura por moda).
         # solo-capa-ventana: agrega a cada territorio la capa de pérdida 2020–2025 de MT-2026.8 (análisis de polígonos).
         # mapas-finos: rehace a 10 m los mapas de las subcuencas con píxel grueso (> 10.5 m); reanudable.
-        options: [completo, rehacer-todo, solo-mapas, sin-mapas, solo-entorno, solo-mapa-eri, solo-mapa-sinia-detalle, mapas-finos, solo-capa-ventana]
+        # solo-capa-pendiente: agrega a cada territorio la pendiente (Copernicus DEM GLO-30) que usa el simulador de restauración.
+        options: [completo, rehacer-todo, solo-mapas, sin-mapas, solo-entorno, solo-mapa-eri, solo-mapa-sinia-detalle, mapas-finos, solo-capa-ventana, solo-capa-pendiente]
         default: completo
 
 permissions:
@@ -77,6 +78,7 @@ jobs:
           if [ "${{ github.event.inputs.modo }}" = "solo-mapa-sinia-detalle" ]; then OPCIONES="--solo-capas sinia_2021_detalle"; fi
           if [ "${{ github.event.inputs.modo }}" = "mapas-finos" ]; then OPCIONES="--mapas-finos"; fi
           if [ "${{ github.event.inputs.modo }}" = "solo-capa-ventana" ]; then OPCIONES="--solo-capas ventana_2026_8"; fi
+          if [ "${{ github.event.inputs.modo }}" = "solo-capa-pendiente" ]; then OPCIONES="--solo-capas pendiente"; fi
           if [ "${{ github.event.inputs.modo }}" = "sin-mapas" ]; then OPCIONES="--sin-mapas"; fi
           if [ "${{ github.event.inputs.modo }}" = "solo-entorno" ]; then OPCIONES="--solo-entorno"; fi
           if [ "${{ github.event.inputs.modo }}" = "rehacer-todo" ]; then OPCIONES="--rehacer --sin-mapa-eri"; fi

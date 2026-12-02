@@ -1519,3 +1519,5 @@ html.fi-pdf .fi-visita-nota[hidden] { display:block; }
 .rs-seg-fila b { text-align:right; font-variant-numeric:tabular-nums; }
 .rs-seg-fila .g-seg { height:14px; margin:0; }
 .rs-list .rs-porque li { display:list-item; grid-template-columns:none; border:0; padding:1px 0; font-weight:400; }
+.rs-todos { width:100%; border-color:#1b5e20; color:#1b5e20; font-weight:800; }
+.rs-todos:hover { background:#f1f8e9; }
