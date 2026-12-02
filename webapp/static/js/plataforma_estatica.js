@@ -252,10 +252,12 @@
     const grado = new Map();
     ar.forEach(([a, b]) => { grado.set(a, (grado.get(a) || 0) + 1); grado.set(b, (grado.get(b) || 0) + 1); });
     const propios = feats.map((f) => f.properties.patch_id).filter((id) => areas.has(id));
+    const enTerr = new Set(propios), internas = ar.filter(([a, b]) => enTerr.has(a) && enTerr.has(b));
+    const conexiones = internas.length, distMedia = conexiones ? internas.reduce((t, x) => t + (x[2] || 0), 0) / conexiones : null;
     const redes = new Set(propios.map((id) => x.red.get(id)));
     const principal = propios.length ? [...redes].reduce((m, k) => { const ha = propios.filter((id) => x.red.get(id) === k).reduce((t, id) => t + areas.get(id), 0); return ha > m[1] ? [k, ha] : m; }, [null, -1])[0] : null;
     const enPrincipal = propios.filter((id) => x.red.get(id) === principal).length;
-    return { u, min, red: x.red, grado, principal, parches: propios.length, excluidos: feats.length - propios.length, grupos: redes.size,
+    return { u, min, red: x.red, grado, principal, conexiones, distMedia, parches: propios.length, excluidos: feats.length - propios.length, grupos: redes.size,
       aislados: propios.filter((id) => !grado.get(id)).length, pctRed: propios.length ? enPrincipal / propios.length * 100 : 0 };
   }
   function gradosParches() { return redAjustada()?.grado || new Map(); }
@@ -450,7 +452,6 @@
     $('#pe-csv-parches')?.addEventListener('click', descargarCsvParches);
     const reFrag = async () => { dibujar(); await renderPanel(); setTimeout(() => $('#pe-frag-u')?.closest('.pe-frag-ctl')?.scrollIntoView({ block: 'center' }), 50); };
     $('#pe-frag-u')?.addEventListener('change', (e) => { st.fragU = Number(e.target.value); if (!['red', 'conexiones'].includes(st.colorParches)) st.colorParches = 'red'; reFrag(); });
-    $('#pe-frag-min')?.addEventListener('change', (e) => { st.fragMin = Number(e.target.value); if (!['red', 'conexiones'].includes(st.colorParches)) st.colorParches = 'red'; reFrag(); });
     $$('#pe-res-b [data-clic] .g-col[data-anio]').forEach((g) => g.addEventListener('click', () => { const prod = TEMA[st.tema].prod; if (prod) ponerAnio(prod, Number(g.dataset.anio)); }));
     $$('#pe-res-b [data-cmp]').forEach((s) => s.addEventListener('change', () => { const prod = TEMA[st.tema].prod; const c = (st.comparar[prod] ||= {}); c[s.dataset.cmp] = Number(s.value); renderPanel(); }));
     $('#pe-rank-cl')?.addEventListener('change', (e) => { st.rankClase[TEMA[st.tema].prod] = Number(e.target.value); renderPanel(); });
@@ -697,9 +698,12 @@
     // ¿Qué tan fragmentado?
     const tam = FG.porTamano(areas).map((y) => ({ etiqueta: `${y.etiqueta} (${number(y.n, 0)} parches)`, valor: y.ha, color: y.color, n: y.n }));
     const chicos = tam[0].n + tam[1].n;
-    const lecturaBorde = c.densidad_borde_m_ha >= 80 ? 'alta: el bosque está muy recortado y expuesto a efectos de borde (más luz, viento, especies invasoras)' : c.densidad_borde_m_ha >= 40 ? 'media' : 'baja: bosque compacto';
-    const frag = card(`${ttl('¿Qué tan fragmentado está el bosque?')}
-      <p class="pc-lectura">El bosque cubre el ${pct(c.porcentaje_paisaje_bosque, 1)} de ${nombre}, repartido en <b>${number(c.numero_parches, 0)} parches</b>. ${feats.length ? `<b>${number(chicos, 0)}</b> miden menos de 5 ha. ` : ''}La mitad de los parches mide menos de ${hectares(c.area_mediana_parche_ha, 2)} (mediana), pero el promedio es ${hectares(c.area_media_parche_ha, 1)} porque unos pocos parches grandes concentran casi todo el bosque: el mayor ocupa el ${pct(c.indice_parche_mayor_pct, 1)} del territorio. La densidad de borde es ${lecturaBorde}.</p>
+    const pb = c.porcentaje_paisaje_bosque, db = c.densidad_borde_m_ha;
+    const lecturaSimple = `<div class="pe-lectura-simple"><h4 class="pe-h4">Lectura sencilla de fragmentación</h4>
+      <p>El bosque representa el <b>${pct(pb, 2)}</b> del paisaje. ${pb >= 60 ? 'Esto indica que el bosque todavía domina el paisaje.' : pb >= 30 ? 'Esto indica que todavía existe una cobertura forestal relevante dentro del territorio.' : 'Esto indica que el bosque ya es minoría en el paisaje: cada parche cuenta.'}</p>
+      <p>${pb >= 30 ? 'Sin embargo, esa' : 'Esa'} cobertura se encuentra distribuida en <b>${number(c.numero_parches, 0)} parches</b>. La densidad de borde de <b>${number(db, 2)} m/ha</b> ${db >= 80 ? 'sugiere una exposición alta al efecto de borde, especialmente en parches pequeños, alargados o irregulares.' : db >= 40 ? 'sugiere una exposición moderada al efecto de borde, mayor en los parches pequeños o alargados.' : 'sugiere un bosque compacto, con poca exposición al efecto de borde.'}</p></div>`;
+    const frag = card(`${ttl('¿Qué tan fragmentado está el bosque?')}${lecturaSimple}
+      <p class="pc-lectura">${feats.length ? `De esos parches, <b>${number(chicos, 0)}</b> miden menos de 5 ha. ` : ''}La mitad de los parches mide menos de ${hectares(c.area_mediana_parche_ha, 2)} (mediana), pero el promedio es ${hectares(c.area_media_parche_ha, 1)} porque unos pocos parches grandes concentran casi todo el bosque: el mayor ocupa el ${pct(c.indice_parche_mayor_pct, 1)} del territorio.</p>
       ${feats.length ? `<h4 class="pe-h4">Bosque por tamaño de parche</h4>${G.barrasClases(tam, { ordenar: false })}` : ''}
       ${mp.area_nucleo?.por_profundidad ? `<h4 class="pe-h4">Bosque interior según la distancia al borde</h4>${G.barrasClases(mp.area_nucleo.por_profundidad.map((y, k) => ({ etiqueta: `A más de ${number(y.profundidad_m, 0)} m del borde (${number(y.parches_con_nucleo, 0)} parches)`, valor: y.area_nucleo_ha, color: ['#74c476', '#31a354', '#006d2c'][k] || '#006d2c' })), { total: mp.area_nucleo.area_bosque_ha, ordenar: false })}<p class="hint-p small">Porcentaje sobre el bosque total. El bosque interior es el hábitat de las especies que evitan los bordes; ${ref ? `a 100 m, solo ${number(ref.parches_con_nucleo, 0)} parches conservan algo de interior.` : ''}</p>` : ''}`);
     // ¿Qué tan conectado? La persona elige la distancia y el tamaño mínimo; la red se recalcula aquí.
@@ -707,12 +711,15 @@
     const uA = aj ? aj.u : u;
     const sens = aj ? [250, 500, 1000].map((d) => ({ d, x: redAjustada(d, aj.min) })) : [];
     const opcU = [250, 500, 1000].map((d) => `<option value="${d}" ${d === uA ? 'selected' : ''}>${number(d, 0)} m${d === u ? ' (oficial)' : ''}</option>`).join('');
-    const opcM = [[0, 'Todos'], [1, '1 ha o más'], [5, '5 ha o más'], [10, '10 ha o más']].map(([v, n]) => `<option value="${v}" ${v === (aj?.min || 0) ? 'selected' : ''}>${n}</option>`).join('');
-    const controles = aj ? `<div class="pe-frag-ctl"><label>Distancia para unir parches <select id="pe-frag-u">${opcU}</select></label><label>Parches que se cuentan <select id="pe-frag-min">${opcM}</select></label></div>` : '';
-    const nG = aj ? aj.grupos : r.numero_componentes, pR = aj ? aj.pctRed : pctRed, nA = aj ? aj.aislados : r.numero_parches_aislados, nP = aj ? aj.parches : r.numero_nodos;
-    const conect = card(`${ttl('¿Qué tan conectado está?', `Distancia de conexión: ${number(uA, 0)} m${aj?.min ? `, parches de ${number(aj.min, 0)} ha o más` : ''}`)}
+    const controles = aj ? `<div class="pe-frag-ctl"><label>Distancia para unir parches <select id="pe-frag-u">${opcU}</select></label></div>` : '';
+    const oficial = !aj || aj.u === u;  // con la distancia oficial, las cifras del cálculo oficial (las mismas de la ficha)
+    const nG = oficial ? r.numero_componentes : aj.grupos, pR = oficial ? pctRed : aj.pctRed, nA = oficial ? r.numero_parches_aislados : aj.aislados, nP = oficial ? r.numero_nodos : aj.parches;
+    const nC = oficial ? r.numero_aristas : aj.conexiones, dM = oficial ? r.distancia_media_conexiones_m : aj.distMedia;
+    const conect = card(`${ttl('¿Qué tan conectado está?', `Distancia de conexión: ${number(uA, 0)} m`)}
       ${controles}
-      <div class="pe-ms pe-ms4">${tarjeta('Parches que se cuentan', number(nP, 0), aj?.excluidos ? `${number(aj.excluidos, 0)} más pequeños fuera` : 'todos los parches')}${tarjeta('Grupos separados', number(nG, 0), nG === 1 ? 'una sola red' : 'redes que no se tocan')}${tarjeta('En la red principal', pct(pR, 1), 'de los parches')}${tarjeta('Parches aislados', number(nA, 0), `sin vecino a menos de ${number(uA, 0)} m`)}</div>
+      <h4 class="pe-h4">Estado general de conectividad</h4>
+      <div class="pe-ms pe-ms3">${tarjeta('Distancia usada', `${number(uA, 0)} m`, 'para conectar parches')}${tarjeta('Parches evaluados', number(nP, 0))}${tarjeta('Conexiones encontradas', number(nC, 0), 'pares de parches a menos de la distancia')}${tarjeta('Grupos desconectados', number(nG, 0), nG === 1 ? 'una sola red' : 'redes que no se tocan')}${tarjeta('Parches en la red principal', pct(pR, 2))}${tarjeta('Distancia promedio', dM == null ? '—' : `${number(dM, 0)} m`, 'entre parches conectados')}</div>
+      ${nA ? `<p class="hint-p small">${number(nA, 0)} ${nA === 1 ? 'parche queda aislado' : 'parches quedan aislados'}: sin ningún vecino a menos de ${number(uA, 0)} m.</p>` : ''}
       <p class="pc-lectura">${nG === 1 ? `Todo el bosque de ${nombre} forma <b>una sola red</b>: desde cualquier parche se llega a otro sin cruzar claros de más de ${number(uA, 0)} m.` : `El bosque está dividido en <b>${number(nG, 0)} grupos</b> que no se tocan a ${number(uA, 0)} m; la red principal reúne el ${pct(pR, 1)} de los parches.`} ${nA ? `${number(nA, 0)} ${nA === 1 ? 'parche queda aislado' : 'parches quedan aislados'}.` : 'Ningún parche queda aislado.'} Es conectividad <b>estructural</b>: se basa en la distancia entre parches, no demuestra que la fauna se mueva entre ellos.</p>
       ${sens.length ? `<h4 class="pe-h4">¿Cambia con la distancia?</h4>${G.barrasClases(sens.map(({ d, x }) => ({ etiqueta: `${number(d, 0)} m: ${number(x.grupos, 0)} ${x.grupos === 1 ? 'grupo' : 'grupos'}, ${number(x.aislados, 0)} aislados`, valor: x.pctRed, color: d === uA ? '#1b7837' : '#a1d99b' })), { total: 100, ordenar: false, sinHa: true })}<p class="hint-p small">Porcentaje de parches en la red principal con cada distancia. 250 m se acerca a especies que no cruzan claros anchos (aves de sotobosque, anfibios); 1 000 m, a especies que se mueven más (murciélagos, aves grandes). Si el resultado cambia mucho entre distancias, la conectividad depende de pocos claros.</p>` : ''}
       ${mp.iic != null ? `<p class="hint-p small">Con la distancia oficial de ${number(u, 0)} m, el índice integral de conectividad (IIC) es ${number(mp.iic, 3)} (0 a 1).</p>` : ''}`);
