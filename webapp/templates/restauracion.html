@@ -11,54 +11,68 @@
     <div class="rs-block" id="rs-paso2">
       <span class="rs-paso-t">¿Qué quiere lograr?</span>
       <div class="rs-modos rs-tareas" role="radiogroup" aria-label="Tarea del simulador">
-        <button type="button" class="rs-modo on" id="rs-modo-rest" data-tarea="red" role="radio" aria-checked="true"><b>Reconectar el bosque</b><small>Unir las redes de bosque de la subcuenca y llevar la red principal al corredor</small></button>
+        <button type="button" class="rs-modo on" id="rs-modo-rest" data-tarea="red" role="radio" aria-checked="true"><b>Reconectar el bosque</b><small>Elegir qué parches unir y llevar el bosque hasta el Corredor Mesoamericano</small></button>
         <button type="button" class="rs-modo" id="rs-rutas-btn" data-tarea="corredor" role="radio" aria-checked="false"><b>Conectar con el Corredor Mesoamericano</b><small>Ruta desde la red principal, o desde el parche que usted elija</small></button>
         <button type="button" class="rs-modo" id="rs-modo-mio" data-tarea="finca" role="radio" aria-checked="false"><b>Trabajar con mi finca</b><small>Armar mi propio corredor dentro de mi área, hasta el Mesoamericano</small></button>
       </div>
       <p class="rs-hint" id="rs-hint"></p>
     </div>
+    <div class="rs-block rs-ajustes-b" id="rs-ajustes" data-tareas="red finca">
+      <span class="rs-paso-t">Ajustes</span>
+      <div class="rs-ajustes">
+        <label data-solo="red"><span>Unir parches de al menos <button type="button" class="rs-i" data-def="minimo" aria-label="Qué significa">i</button></span><select id="rs-min"><option value="1" selected>1 ha</option><option value="5">5 ha</option><option value="10">10 ha</option><option value="25">25 ha</option></select></label>
+        <label><span>Ancho de cada corredor <button type="button" class="rs-i" data-def="ancho" aria-label="Qué significa">i</button></span><select id="rs-ancho"><option value="30">30 m</option><option value="60">60 m</option><option value="100" selected>100 m</option><option value="150">150 m</option><option value="200">200 m</option></select></label>
+        <label data-solo="red"><span>Parches unidos si están a menos de <button type="button" class="rs-i" data-def="umbral" aria-label="Qué significa">i</button></span><select id="rs-umbral-sel"><option value="500">500 m</option></select></label>
+      </div>
+    </div>
     <div class="rs-block" id="rs-mio" data-tareas="finca" hidden>
       <span class="rs-paso-t">Mi finca o polígono</span>
-      <p class="rs-note">Traiga el polígono que dibujó o subió en «Mi geometría» de la Plataforma, o suba aquí un KML o GeoJSON (por ejemplo, varias fincas). Sirve una finca o varias, dibujadas o subidas. El simulador traza las franjas que unen el bosque de sus fincas entre sí, con el bosque principal y hasta el Corredor Mesoamericano.</p>
+      <p class="rs-note">Traiga el polígono que dibujó en «Mi geometría» de la Plataforma o suba un KML o GeoJSON (una finca o varias). El simulador traza los corredores que unen el bosque de sus fincas entre sí, con el bosque principal y hasta el Corredor Mesoamericano.</p>
       <div class="rs-tools">
         <button class="btn btn-s" id="rs-mio-traer" type="button">Traer de la Plataforma</button>
         <label class="btn btn-s" for="rs-mio-file">Subir archivo</label>
         <input id="rs-mio-file" type="file" accept=".geojson,.json,.kml" hidden>
       </div>
       <p class="rs-hint" id="rs-mio-info"></p>
+      <button class="btn rs-sugerir" id="rs-mio-disenar" type="button" disabled>Diseñar el corredor de mis fincas</button>
       <div class="rs-tools" id="rs-mio-acciones" hidden>
         <button class="rs-link" id="rs-mio-quitar" type="button">Quitar</button>
       </div>
     </div>
-    <div class="rs-block rs-accion" id="rs-accion" data-tareas="red finca">
-      <button class="btn rs-sugerir" id="rs-sugerir" type="button">Sugerirme dónde restaurar</button>
-      <p class="rs-note" id="rs-sugerir-nota">Elige, una tras otra, las franjas que más mejoran la conectividad por hectárea y las pone en el mapa. También puede hacer clic en una <b class="rs-rojo">línea roja</b> <button type="button" class="rs-i" data-def="brecha" aria-label="Qué significa">i</button> del mapa para añadir una brecha a mano.</p>
-      <label class="rs-check" id="rs-rios-l"><input type="checkbox" id="rs-rios" checked> Dar preferencia a franjas junto a ríos y quebradas <button type="button" class="rs-i" data-def="rios" aria-label="Qué significa">i</button></label>
+    <div class="rs-block rs-accion" id="rs-accion" data-tareas="red">
+      <span class="rs-paso-t">¿Qué parches quiere unir?</span>
+      <div class="rs-elegir" id="rs-elegir-b">
+        <button class="btn rs-elegir-btn" id="rs-unir" type="button" aria-pressed="false">Elegir en el mapa los parches que quiero unir</button>
+        <div id="rs-elegidos" hidden></div>
+        <p class="rs-note" id="rs-elegir-nota"></p>
+      </div>
+      <button class="btn rs-asistente-btn" id="rs-asistente-btn" type="button" aria-expanded="false">Asistente de diseño: que el simulador proponga</button>
+      <div class="rs-asistente" id="rs-asistente" hidden>
+        <p class="rs-note">El asistente busca dónde restaurar rinde más: los tramos sin bosque que más mejoran la conectividad por hectárea (líneas rojas en el mapa). Puede aceptar su propuesta, tocar una línea roja para añadirla o ignorarlo.</p>
+        <button class="btn rs-sugerir" id="rs-sugerir" type="button">Sugerirme dónde restaurar</button>
+        <p class="rs-note" id="rs-sugerir-nota"></p>
+        <label class="rs-check" id="rs-rios-l"><input type="checkbox" id="rs-rios" checked> Preferir corredores junto a ríos y quebradas <button type="button" class="rs-i" data-def="rios" aria-label="Qué significa">i</button></label>
+        <div id="rs-paso4"><h2>Opciones del asistente</h2>
+          <p class="rs-note" id="rs-prior-nota"></p><ol class="rs-prior" id="rs-prior"></ol>
+          <button class="btn btn-s" type="button" id="rs-plan-btn">Ver el plan de 8 corredores paso a paso</button><div id="rs-plan"></div></div>
+        <button class="rs-link rs-todos" id="rs-todos" type="button">Ver como referencia el plan para unir todos los parches</button>
+        <details class="rs-help rs-avanzado" id="rs-avanzado">
+          <summary>Supuestos del asistente</summary>
+          <label class="rs-field"><span>Ancho funcional de referencia <button type="button" class="rs-i" data-def="efectividad" aria-label="Qué significa">i</button></span><select id="rs-ref"><option value="60">60 m</option><option value="100" selected>100 m</option><option value="200">200 m</option></select></label>
+          <label class="rs-check"><input type="checkbox" id="rs-excluir" checked> No proponer tramos que cruzan agua o zonas construidas</label>
+        </details>
+      </div>
     </div>
     <div class="rs-block" id="rs-paso3" data-tareas="red">
-      <span class="rs-paso-t">Sus franjas de restauración <button type="button" class="rs-i" data-def="franja" aria-label="Qué significa">i</button></span>
+      <span class="rs-paso-t">Sus corredores <button type="button" class="rs-i" data-def="franja" aria-label="Qué significa">i</button></span>
       <div class="rs-scen" role="tablist" id="rs-scen">
         <button role="tab" data-s="A" aria-selected="true">Propuesta A</button>
         <button role="tab" data-s="B" aria-selected="false">Propuesta B</button>
       </div>
-      <p class="rs-note rs-scen-nota">Dos versiones para comparar en la misma subcuenca <button type="button" class="rs-i" data-def="escenario" aria-label="Qué significa">i</button>. Por ejemplo, A con la sugerencia y B con su propia versión. <button class="rs-link" id="rs-copiar" type="button">Copiar esta propuesta en la otra para variarla</button></p>
-      <div class="rs-tools">
-        <button class="btn btn-s" id="rs-unir" type="button">Unir dos parches</button>
-        <label><span>Ancho de la franja <button type="button" class="rs-i" data-def="ancho" aria-label="Qué significa">i</button></span><select id="rs-ancho"><option value="30">30 m</option><option value="60">60 m</option><option value="100" selected>100 m</option><option value="150">150 m</option><option value="200">200 m</option></select></label>
-      </div>
+      <p class="rs-note rs-scen-nota">Dos versiones para comparar <button type="button" class="rs-i" data-def="escenario" aria-label="Qué significa">i</button>. <button class="rs-link" id="rs-copiar" type="button">Copiar esta propuesta en la otra para variarla</button></p>
       <ul class="rs-list" id="rs-list"></ul>
-      <button class="rs-link" id="rs-limpiar" type="button">Quitar todas las franjas</button>
+      <button class="rs-link" id="rs-limpiar" type="button">Quitar todos los corredores</button>
     </div>
-    <div class="rs-block" id="rs-paso4" data-tareas="red"><h2>Las mejores brechas</h2>
-      <p class="rs-note" id="rs-prior-nota"></p><ol class="rs-prior" id="rs-prior"></ol>
-      <button class="btn btn-s" type="button" id="rs-plan-btn">Ver el plan de 8 enlaces paso a paso</button><div id="rs-plan"></div></div>
-    <details class="rs-help rs-avanzado" id="rs-avanzado">
-      <summary>Supuestos del análisis</summary>
-      <label class="rs-field"><span>Distancia de análisis <button type="button" class="rs-i" data-def="umbral" aria-label="Qué significa">i</button></span><select id="rs-umbral-sel"><option value="500">500 m (original)</option></select></label>
-      <label class="rs-field"><span>Ancho funcional de referencia <button type="button" class="rs-i" data-def="efectividad" aria-label="Qué significa">i</button></span><select id="rs-ref"><option value="60">60 m</option><option value="100" selected>100 m</option><option value="200">200 m</option></select></label>
-      <label class="rs-check"><input type="checkbox" id="rs-excluir" checked> Excluir brechas que cruzan agua o zonas construidas</label>
-      <p class="rs-note">Parches a menos de <b id="rs-umbral">500 m</b> forman una misma red. El bosque con borde punteado está fuera de la subcuenca (hasta 1 km) y se incluye para no partir la red en la divisoria.</p>
-    </details>
   </aside>
   <section class="rs-main">
     <section class="rs-resumen" id="rs-resumen" aria-live="polite"></section>

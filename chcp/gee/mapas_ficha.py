@@ -108,6 +108,14 @@ CAPAS: list[dict[str, Any]] = [
                  {"valor": 2, "color": "#f4a261", "etiqueta": "Franja sin bosque, pendiente < 30 %"},
                  {"valor": 3, "color": "#c62828", "etiqueta": "Franja sin bosque, pendiente ≥ 30 %"}],
      "lectura": "Cauces con ≥ 1 km² de drenaje (MERIT Hydro, 90 m). Posición indicativa: verificar con hidrografía local."},
+    # Pendiente para el simulador de restauración (y como capa de consulta). Criterio técnico de
+    # erosión y aptitud forestal: la Ley 1 de 1994 protege riberas y nacimientos, no fija pendientes.
+    {"clave": "pendiente", "titulo": "Pendiente del terreno", "tipo": "categorias",
+     "leyenda": [{"valor": 1, "color": "#f2f0d8", "etiqueta": "Menos de 15 %"},
+                 {"valor": 2, "color": "#d9c98c", "etiqueta": "15 a 30 %"},
+                 {"valor": 3, "color": "#c9822b", "etiqueta": "30 a 50 %"},
+                 {"valor": 4, "color": "#7a2e12", "etiqueta": "50 % o más"}],
+     "lectura": "Copernicus DEM GLO-30 (2024). Por encima de 30 % un suelo sin bosque se erosiona con facilidad: el simulador da preferencia a restaurar esas laderas."},
 ]
 CAPAS_POR_CLAVE = {c["clave"]: c for c in CAPAS}
 
@@ -215,6 +223,9 @@ def _imagen_capa(clave: str, geometria, ee):
         gedi_valido = _gedi(geometria, ee).mask()
         return (ee.Image(0).add(base.unmask(0).gt(0)).add(valido.unmask(0).multiply(2))
                 .add(descenso.unmask(0).multiply(4)).add(gedi_valido.unmask(0).gt(0).multiply(8)))
+    if clave == "pendiente":
+        p = _pendiente_pct(geometria, ee)
+        return ee.Image(1).where(p.gte(15), 2).where(p.gte(30), 3).where(p.gte(50), 4).updateMask(p.mask()).rename("pendiente")
     if clave == "riparia":
         distancia = _distancia_cauce_m(ee)
         bosque = _bosque_sinia_2021(ee)

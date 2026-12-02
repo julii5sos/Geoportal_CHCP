@@ -300,3 +300,43 @@ Los resultados del simulador siguen el formato de las tarjetas de GFW que usa la
   - «Brechas» solo en la tarea de la subcuenca.
   - «Mi polígono» solo con un polígono cargado.
   - «Llegada al Corredor Mesoamericano» solo en el diseño de fincas.
+
+### Plan completo: unir todos los remanentes de una subcuenca (2026-12-01)
+
+Responde a la pregunta «¿cómo uniría un técnico de restauración todos los remanentes de bosque de la subcuenca?» con la información disponible.
+
+1. **Proteger primero:** todo el bosque SINIA 2021 que queda, y en especial el bosque de galería. Se informa la franja riparia de 50 m: con bosque, sin bosque con pendiente menor de 30 % y sin bosque con pendiente de 30 % o más (cauces MERIT Hydro, pendiente Copernicus DEM GLO-30).
+2. **Unir todos los remanentes de 0.5 ha o más** que tocan la subcuenca, con 1 km de margen exterior, sobre la malla de la cuenca. Se calcula el costo acumulado de restauración desde todos los remanentes a la vez: cada celda queda asignada al remanente más barato. Donde dos zonas se tocan hay un enlace candidato, y el árbol de expansión mínima (Kruskal) elige los que unen todo al menor costo. Es el mismo principio de Linkage Mapper (`franjas_restauracion.js`, `unirTodos`). Las manchas menores de 0.5 ha no son nodos, pero las franjas pasan por ellas.
+3. **Costos:** los mismos de las franjas sobre el terreno, más la pendiente cuando está calculada (corrida `solo-capa-pendiente`): una celda sin bosque en ladera de 30 a 50 % cuesta ×0.7 y una de 50 % o más ×0.6. Es un criterio técnico de control de erosión y aptitud forestal. La Ley 1 de 1994 protege riberas (art. 23: al menos el ancho del cauce y nunca menos de 10 m por lado) y nacimientos, pero no fija pendientes.
+4. **Prioridad:** bosque que cada franja deja de aislar (el lado menor del árbol al quitarla) por hectárea a restaurar, en tercios. Se informa cuánto bosque tendría la red principal con la prioridad 1, con las prioridades 1 y 2, y con todas.
+
+**Resultado en Río Trinidad**, con franjas de 100 m y sin la capa de pendiente:
+- 438 remanentes (10 733 ha) se unen con 437 franjas: 36.4 km y unas 400 ha.
+- Con las 146 de prioridad 1 (98 ha), la red principal pasa de 8 742 ha a 10 170 ha.
+- El plan pasa 9.2 km por orillas sin bosque.
+- En la franja riparia hay 508 ha de bosque de galería que mantener y 394 ha sin bosque, 29 de ellas en pendiente de 30 % o más.
+
+### Elegir los parches que se quieren unir (2026-12-01)
+
+En la práctica no se puede conectar todo: quien diseña decide qué parches unir, según la tenencia de la tierra, el acceso y los acuerdos que tenga. Con «Elegir yo los parches que quiero unir», la persona toca en el mapa dos o más parches (hasta 15) y el simulador hace lo siguiente:
+
+1. Traza la franja sobre el terreno entre cada par de parches elegidos que estén a menos de 8 km, con el mismo costo de restauración y la misma segunda revisión 2023.
+2. Con un árbol de expansión mínima, elige las franjas que los unen todos con la menor superficie a restaurar. Las franjas que pasan por bosque existente pesan muy poco.
+3. Pone esas franjas en la propuesta activa, cada una con su número y su «por qué aquí», y recalcula las cifras.
+
+Esto reemplaza a «Unir dos parches», que era el caso particular de dos parches. «Sugerirme dónde restaurar» sigue siendo la forma automática. El plan para unir todos los remanentes queda como referencia de lo que costaría unirlo todo.
+
+### Simulador más simple: la persona elige y el asistente es aparte (2026-12-01)
+
+Después de probarlo, la conclusión fue que mostrar todas las opciones a la vez abruma y que «franja» y «brecha» confundían. Por eso se hicieron estos cambios:
+
+- **Una sola palabra:** «corredor» para lo que se restaura. Las «brechas» pasan a ser «opciones del asistente» y solo se ven al abrirlo.
+- **La acción principal es elegir:** «Elegir en el mapa los parches que quiero unir». El simulador traza los corredores entre los parches elegidos.
+- **Asistente de diseño, aparte:** reúne «Sugerirme dónde restaurar», sus opciones (líneas rojas), el plan paso a paso, el plan de referencia para unir todos los parches y sus supuestos (ancho funcional de referencia y exclusión de agua o zonas construidas). No se llama «IA» porque es un algoritmo de optimización.
+- **Ajustes arriba, con su explicación:**
+  - «Unir parches de al menos» (1, 5, 10 o 25 ha; 1 ha por defecto);
+  - ancho de cada corredor;
+  - «Parches unidos si están a menos de» (la distancia de análisis).
+
+  Una opción del asistente se considera pequeña cuando la red que suma no llega al mínimo, aunque su parche de extremo sea diminuto. Los parches pequeños se siguen viendo y protegiendo, pero no se pueden elegir.
+- **Ficha resumen:** una hoja con mapa esquemático (SVG), cifras, lista de corredores con su «por qué aquí», supuestos, fuentes y aviso. Se puede imprimir o guardar en PDF. Sirve para la propuesta, para la finca y para el plan de referencia.
