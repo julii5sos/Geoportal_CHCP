@@ -268,3 +268,35 @@ Una franja ya no es la línea recta entre dos parches. Es el camino de **menor c
 - **Superficie:** metros fuera del bosque del trazado × ancho elegido. Con eso se ordena por ganancia de IIC por hectárea y se arma el plan; el enlace del grafo sigue siendo el mismo par de parches.
 - **Dibujo:** la franja se dibuja con su ancho real según el zoom: gruesa donde hay que restaurar y punteada donde pasa por bosque existente.
 - **Exportación GeoJSON:** la línea del trazado, con distancia recta, recorrido, metros a restaurar, metros por bosque, orilla, rastrojo y metros que ya figuran como bosque en 2023.
+
+### Corredor de la finca o de varias fincas (2026-12-01)
+
+Al traer o subir una o varias fincas (dibujadas en la Plataforma, KML o GeoJSON en WGS 84; con huecos, diminutas o grandes), «Diseñar el corredor de mis fincas» traza dos tramos con el mismo costo de restauración y la misma segunda revisión 2023 que las franjas de la subcuenca:
+
+1. **Dentro del área.** Los nodos son:
+   - cada parche de bosque (8 vecinos, al menos 0.5 ha) que toca alguna finca;
+   - cada finca sin bosque propio, que entra como nodo ella misma;
+   - el bosque principal del entorno (3 km alrededor).
+
+   Se unen con un árbol de expansión mínima de menor costo de restauración. A diferencia de la versión anterior, lo que cae dentro de las fincas **sí** cuenta como superficie a restaurar, porque ahí es donde el propietario puede actuar. Cada franja informa cuántos metros caen dentro de sus fincas y cuántos en terrenos vecinos.
+2. **Hasta el Corredor Mesoamericano.** Es la franja de menor costo de restauración desde cualquiera de las fincas hasta el tramo más cercano (Almanaque Azul), sobre la malla de rutas de la cuenca y su entorno. Si una finca ya toca un tramo, se indica.
+
+Las franjas se numeran en el mapa y en el panel, con su «por qué por aquí», y se exportan en GeoJSON. Se rechazan con un mensaje claro los archivos sin polígonos (solo puntos o líneas), con coordenadas que no están en grados y los polígonos fuera del área con cobertura.
+
+### Resultados explicados y leyenda que solo muestra lo visible (2026-12-01)
+
+Los resultados del simulador siguen el formato de las tarjetas de GFW que usa la ficha: cada uno es una pregunta, una gráfica y una lectura en palabras.
+
+- **Subcuenca:** cuatro tarjetas.
+  - ¿En cuántas partes está dividido el bosque? (redes).
+  - ¿Cuánto del bosque está unido a la red principal?
+  - ¿Cuánto mejora la conectividad? (IIC con las tres distancias, para mostrar la robustez).
+  - ¿Qué hay que restaurar y dónde conviene empezar? (cobertura SINIA 2021 de las franjas, rastrojo, orilla y lo que ya figura como bosque en 2023).
+  - La tabla técnica completa queda en un desplegable.
+- **Fincas:** dos tarjetas: qué hay que restaurar y dónde cae, dentro de sus fincas, en terrenos vecinos o en el tramo hasta el Mesoamericano. Debajo va la lista de franjas con su «por qué por aquí».
+- **Leyenda:** muestra solo lo que de verdad está en el mapa.
+  - «Otras redes» solo si hay más de una red.
+  - «Bosque del margen exterior» solo si existe ese bosque (se dibuja más visible).
+  - «Brechas» solo en la tarea de la subcuenca.
+  - «Mi polígono» solo con un polígono cargado.
+  - «Llegada al Corredor Mesoamericano» solo en el diseño de fincas.

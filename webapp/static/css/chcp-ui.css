@@ -1503,3 +1503,19 @@ html.fi-pdf .fi-visita-nota[hidden] { display:block; }
 .rs-porque { margin:2px 0 0; padding-left:16px; font-size:12.5px; line-height:1.45; color:var(--azul-tinta); }
 .rs-porque-c { display:block; font-size:12px; color:var(--azul-tinta); margin-top:3px; }
 .rs-num-mapa { display:grid !important; place-items:center; border-radius:50%; background:#2e7d32; color:#fff; font:800 12.5px/1 inherit; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.45); }
+.rs-num-cbm { background:#7b1fa2 !important; }
+.rs-ancho-mio { display:inline-flex; gap:4px; align-items:center; font-weight:700; }
+.rs-ancho-mio select { padding:2px 6px; border:1px solid var(--azul-linea); border-radius:6px; font-weight:700; }
+.rs-list-mio { margin:8px 0; }
+.rs-list-mio li.rs-franja { grid-template-columns:auto 1fr; }
+/* simulador: resultados explicados (pregunta, gráfica y lectura) */
+.rs-explicado { display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:4px 28px; margin-bottom:10px; }
+.rs-bloque h3 { text-transform:none !important; letter-spacing:0 !important; font-size:15px !important; color:var(--azul-tinta) !important; }
+.rs-bloque > p { font-size:14px !important; }
+.rs-segs { display:grid; gap:6px; margin:6px 0 8px; }
+.rs-seg-ley { display:flex; gap:14px; font-size:12px; color:var(--muted); }
+.rs-seg-ley i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+.rs-seg-fila { display:grid; grid-template-columns:92px 1fr 56px; align-items:center; gap:8px; font-size:12.5px; }
+.rs-seg-fila b { text-align:right; font-variant-numeric:tabular-nums; }
+.rs-seg-fila .g-seg { height:14px; margin:0; }
+.rs-list .rs-porque li { display:list-item; grid-template-columns:none; border:0; padding:1px 0; font-weight:400; }
