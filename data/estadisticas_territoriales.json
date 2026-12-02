@@ -6,9 +6,9 @@
  "procesamiento": {
   "tipo": "B",
   "descripcion": "Precalculado con Earth Engine (proceso reproducible)",
-  "fecha_procesamiento": "2026-12-01T23:24:24+00:00",
-  "version_codigo": "6fdb950d9f5c",
-  "workflow_run": "46769342861",
+  "fecha_procesamiento": "2026-12-02T01:39:03+00:00",
+  "version_codigo": "b0376d596bdb",
+  "workflow_run": "46788814963",
   "repositorio": "julii5sos/Geoportal_CHCP",
   "metodologia": "MT-2026.7-DIAGNOSTICO-INTEGRADO",
   "version_datos": 4,
@@ -310,6 +310,34 @@
     }
    ],
    "lectura": "Cauces con ≥ 1 km² de drenaje (MERIT Hydro, 90 m). Posición indicativa: verificar con hidrografía local."
+  },
+  {
+   "clave": "pendiente",
+   "titulo": "Pendiente del terreno",
+   "tipo": "categorias",
+   "leyenda": [
+    {
+     "valor": 1,
+     "color": "#f2f0d8",
+     "etiqueta": "Menos de 15 %"
+    },
+    {
+     "valor": 2,
+     "color": "#d9c98c",
+     "etiqueta": "15 a 30 %"
+    },
+    {
+     "valor": 3,
+     "color": "#c9822b",
+     "etiqueta": "30 a 50 %"
+    },
+    {
+     "valor": 4,
+     "color": "#7a2e12",
+     "etiqueta": "50 % o más"
+    }
+   ],
+   "lectura": "Copernicus DEM GLO-30 (2024). Por encima de 30 % un suelo sin bosque se erosiona con facilidad: el simulador da preferencia a restaurar esas laderas."
   }
  ],
  "codificacion_valores": {
@@ -338,6 +366,9 @@
    }
   },
   "riparia": {
+   "tipo": "categorias"
+  },
+  "pendiente": {
    "tipo": "categorias"
   },
   "ndvi_cambio": {
@@ -731,6 +762,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -745,6 +777,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -1325,6 +1358,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -1339,6 +1373,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -2010,15 +2045,16 @@
      2867
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -2030,6 +2066,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -2697,6 +2734,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -2711,6 +2749,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -3373,6 +3412,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -3387,6 +3427,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -4024,6 +4065,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -4038,6 +4080,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -4674,6 +4717,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -4688,6 +4732,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -5337,6 +5382,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -5351,6 +5397,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -5945,6 +5992,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -5959,6 +6007,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -6596,6 +6645,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -6610,6 +6660,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -7266,6 +7317,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -7280,6 +7332,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -7936,15 +7989,16 @@
      749
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -7956,6 +8010,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -8612,6 +8667,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -8626,6 +8682,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -9292,6 +9349,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -9306,6 +9364,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -9974,6 +10033,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -9988,6 +10048,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -10645,15 +10706,16 @@
      951
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -10665,6 +10727,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -11255,6 +11318,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -11269,6 +11333,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -11935,6 +12000,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -11949,6 +12015,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -12538,6 +12605,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -12552,6 +12620,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -13126,6 +13195,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -13140,6 +13210,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -13802,6 +13873,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -13816,6 +13888,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -14472,6 +14545,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -14486,6 +14560,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -15147,15 +15222,16 @@
      2696
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -15167,6 +15243,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -15743,6 +15820,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -15757,6 +15835,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -16419,15 +16498,16 @@
      1229
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -16439,6 +16519,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -17112,6 +17193,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -17126,6 +17208,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -17782,6 +17865,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -17796,6 +17880,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -18452,15 +18537,16 @@
      3600
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -18472,6 +18558,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -19061,6 +19148,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -19075,6 +19163,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -19623,15 +19712,16 @@
      988
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -19643,6 +19733,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -20287,15 +20378,16 @@
      963
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -20307,6 +20399,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -20970,6 +21063,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -20984,6 +21078,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -21651,6 +21746,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "ventana_2026_8"
@@ -21665,6 +21761,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -22322,15 +22419,16 @@
      474
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -22342,6 +22440,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -23003,15 +23102,16 @@
      586
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -23023,6 +23123,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -23666,15 +23767,16 @@
      1015
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -23686,6 +23788,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -24337,15 +24440,16 @@
      546
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -24357,6 +24461,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -25008,15 +25113,16 @@
      1732
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -25028,6 +25134,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -25653,15 +25760,16 @@
      1152
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -25673,6 +25781,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -26330,15 +26439,16 @@
      297
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -26350,6 +26460,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -27006,15 +27117,16 @@
      890
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -27026,6 +27138,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -27683,15 +27796,16 @@
      1083
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -27703,6 +27817,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -28353,15 +28468,16 @@
      582
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -28373,6 +28489,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -29030,15 +29147,16 @@
      846
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -29050,6 +29168,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -29619,15 +29738,16 @@
      338
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -29639,6 +29759,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -30253,15 +30374,16 @@
      1997
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -30273,6 +30395,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -30924,15 +31047,16 @@
      900
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -30944,6 +31068,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -31582,15 +31707,16 @@
      1473
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -31602,6 +31728,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -32263,15 +32390,16 @@
      751
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -32283,6 +32411,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -32934,15 +33063,16 @@
      1635
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -32954,6 +33084,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -33611,15 +33742,16 @@
      3601
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -33631,6 +33763,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -34293,15 +34426,16 @@
      2535
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -34313,6 +34447,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -34985,15 +35120,16 @@
      2832
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -35005,6 +35141,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -35580,15 +35717,16 @@
      76
     ],
     "capas": [
-     "sinia_2021",
-     "jrc_2025",
-     "hansen",
-     "esri_cambio",
-     "ndvi_cambio",
-     "eri",
      "coincidencia",
-     "ventana_2026_8",
-     "riparia"
+     "eri",
+     "esri_cambio",
+     "hansen",
+     "jrc_2025",
+     "ndvi_cambio",
+     "pendiente",
+     "riparia",
+     "sinia_2021",
+     "ventana_2026_8"
     ],
     "valores": [
      "aux",
@@ -35600,6 +35738,7 @@
      "hansen",
      "jrc_2025",
      "ndvi_cambio",
+     "pendiente",
      "riparia",
      "sinia_2021",
      "sinia_2021_detalle",
@@ -35658,5 +35797,5 @@
   }
  },
  "errores": {},
- "generado": "2026-12-02T00:26:56"
+ "generado": "2026-12-02T01:43:06"
 }
