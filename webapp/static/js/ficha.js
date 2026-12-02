@@ -491,6 +491,19 @@
           `<p>A ${umbral} m de distancia hay <b>${number(mr?.numero_componentes || 0, 0)} ${mr?.numero_componentes === 1 ? 'red' : 'redes'}</b>, ${number(mr?.numero_parches_aislados || 0, 0)} ${mr?.numero_parches_aislados === 1 ? 'parche aislado' : 'parches aislados'}${brec ? ` y <b>${brec === 1 ? 'una brecha candidata' : `${number(brec, 0)} brechas candidatas`}</b> a reconexión` : ''}.${top.length ? ` El parche que más sostiene la red es el <b>#${top[0].parche_id}</b> (${pct(top[0].diic_pct, 0)} de la conectividad).` : ''}${t.id !== 'chcp' && !t.poligono && (mr?.numero_componentes > 1 || brec) ? ' El simulador permite probar dónde restaurar para unirlas.' : ''}</p>`, '',
           'Es conectividad estructural por cercanía: no demuestra que la fauna se mueva entre parches, y el resultado depende de la distancia de análisis.',
           `Distancia de ${umbral} m | índice integral de conectividad (IIC) y dIIC`));
+        // Semáforo y mensajes, como en la Plataforma (módulo compartido).
+        const FG = window.CHCP_FRAG;
+        let g0 = st.geoFicha?.id === t.id ? st.geoFicha.g : null;
+        if (!g0 && !t.poligono) { try { g0 = await api(`/api/v1/panel/geometry/${t.id}`); } catch (_) { g0 = null; } }
+        if (FG && g0?.parches?.features?.length) {
+          const fmt = { number, hectares, pct }, prio = FG.porPrioridad(g0.parches.features), cl = FG.clasificacion(mr);
+          bloques.push(bloqueGfw('Qué parches conservar primero',
+            `<p>La conectividad estructural es <b>${cl.nivel}</b>: el ${pct(cl.pct, 1)} de los parches está en la red principal. ${FG.EXPLICA_INDICE} Los ${number(prio[0].n, 0)} parches de prioridad alta reúnen ${hectares(prio[0].ha, 0)}.</p>`,
+            bars(prio.map((y) => ({ l: `Prioridad ${y.k.toLowerCase()} (${number(y.n, 0)} parches)`, v: y.ha, c: y.color })), (v) => hectares(v, 0)),
+            '', `Índice conector del motor | ${FG.REGLA_CLASE}`));
+          const msgs = FG.mensajes(e, prio, enlaceSimulador(t), fmt);
+          if (msgs.length) bloques.push(bloqueGfw('Mensajes clave para decidir', `<ul class="fi-list">${msgs.map((m) => `<li>${m}</li>`).join('')}</ul>`, '', 'Conectividad estructural potencial por cercanía: antes de actuar hay que verificar en campo.', ''));
+        }
       } else if (a21) {
         corta = `Sí, está dividido: el bosque oficial 2021 de ${sujeto(t)} forma <b>${number(a21.numero_parches, 0)} parches</b> que a ${number(c.umbral_m, 0)} m quedan en <b>${number(a21.redes_separadas, 0)} redes separadas</b>. El parche mayor tiene ${haCorto(a21.parche_mayor_ha)} y ${number(a21.parches_menores_1ha, 0)} parches miden menos de 1 ha.`;
         bloques.push(bloqueGfw('Parches de bosque en toda la cuenca',
@@ -547,6 +560,33 @@
     return [p1.join(' '), p2.join(' '), p3].filter(Boolean);
   }
 
+  const enlaceSimulador = (t) => (t.id === 'chcp' || t.poligono ? '' : `${window.CHCP_STATIC ? 'restauracion.html' : '/restauracion'}?id=${encodeURIComponent(t.id)}`);
+  /**
+   * Lo mismo que muestra la Plataforma: clasificación de la conectividad, bosque por tamaño de parche,
+   * semáforo de prioridad, mensajes para decidir y anexo técnico (módulo compartido fragmentacion_lectura.js).
+   * Sin la geometría (aún cargando o en la cuenca) muestra lo que sale de las métricas.
+   */
+  function fragExtra(t, g) {
+    const FG = window.CHCP_FRAG, e = t.estructura_2021;
+    if (!FG || !e?.metricas_clase || !e?.metricas_red) return '';
+    const fmt = { number, hectares, pct };
+    const cl = FG.clasificacion(e.metricas_red);
+    const feats = g?.parches?.features || [];
+    const prio = feats.length ? FG.porPrioridad(feats) : null;
+    const tam = feats.length ? FG.porTamano(feats.map((f) => f.properties.area_ha)) : null;
+    const msgs = FG.mensajes(e, prio, enlaceSimulador(t), fmt);
+    return `<div class="fi-frag-clase" style="--c:${cl.color}"><b>Conectividad estructural ${cl.nivel}</b><span>${pct(cl.pct, 1)} de los parches está en la red principal. ${FG.REGLA_CLASE}</span></div>
+      ${tam ? `<h3>Bosque por tamaño de parche</h3>${bars(tam.map((y) => ({ l: `${y.etiqueta} (${number(y.n, 0)} parches)`, v: y.ha, c: y.color })), (v) => hectares(v, 0))}<p class="fi-note">La mitad de los parches mide menos de ${hectares(e.metricas_clase.area_mediana_parche_ha, 2)} (mediana); el promedio es ${hectares(e.metricas_clase.area_media_parche_ha, 1)} porque unos pocos parches grandes concentran casi todo el bosque.</p>` : ''}
+      ${prio ? `<h3>Prioridad de conectividad de cada parche (semáforo)</h3><p>${FG.EXPLICA_INDICE}</p>${bars(prio.map((y) => ({ l: `Prioridad ${y.k.toLowerCase()} (${number(y.n, 0)} parches)`, v: y.ha, c: y.color })), (v) => hectares(v, 0))}` : ''}
+      ${msgs.length ? `<h3>Mensajes clave para decidir</h3><ul class="fi-list fi-frag-msg">${msgs.map((m) => `<li>${m}</li>`).join('')}</ul>` : ''}
+      <details class="fi-frag-anexo"><summary><b>Anexo técnico: métricas de fragmentación y conectividad</b></summary>
+        <table class="fi-table"><thead><tr><th>Métrica</th><th>Código</th><th>Valor</th><th>Unidad</th><th>Lectura simple</th></tr></thead><tbody>${FG.anexo(e, fmt).map(([n, cod, v, u, l]) => `<tr><td>${n}</td><td><code>${cod}</code></td><td>${v}</td><td>${u}</td><td>${l}</td></tr>`).join('')}</tbody></table>
+        ${feats.length ? '<p class="no-print"><button type="button" class="btn btn-s" id="fi-csv-parches">Descargar métricas por parche (CSV)</button></p>' : ''}
+        <p class="fi-note">Códigos equivalentes a los de landscapemetrics. Parches de 8 vecinos sobre el bosque SINIA 2021 en UTM 17N.</p></details>`;
+  }
+  function conectarFragExtra(t, g) {
+    document.getElementById('fi-csv-parches')?.addEventListener('click', () => window.CHCP_FRAG.descargar(window.CHCP_FRAG.csvParches(g.parches.features, g.red, t.estructura_2021?.metricas_paisaje?.diic_principales), `parches_${t.id}.csv`));
+  }
   /** Qué significan las cifras de fragmentación, en palabras, y qué dicen de este territorio. */
   function lecturaFragmentacion(t) {
     const e = t.estructura_2021, mc = e?.metricas_clase, mr = e?.metricas_red, mp = e?.metricas_paisaje;
@@ -611,6 +651,7 @@
       <section class="fi-sec" id="fi-estructura"><h2>${icon('network', 22)} Fragmentación y conectividad, bosque oficial 2021</h2>
         ${e ? `<div class="fi-kv"><div><span>Parches</span><b>${number(e.metricas_clase.numero_parches, 0)}</b></div><div><span>Bosque</span><b>${hectares(e.metricas_clase.area_total_bosque_ha)}</b></div><div><span>Redes separadas</span><b>${number(e.metricas_red.numero_componentes, 0)}</b></div><div><span>Conexiones</span><b>${e.metricas_red.numero_aristas == null ? '—' : number(e.metricas_red.numero_aristas, 0)}</b></div><div><span>Aislados</span><b>${number(e.metricas_red.numero_parches_aislados, 0)}</b></div><div><span>Cohesión</span><b>${mp?.cohesion == null ? '—' : number(mp.cohesion, 1)}</b></div><div><span>IIC</span><b>${mp?.iic == null ? '—' : number(mp.iic, 4)}</b></div><div><span>Distancia entre parches</span><b>${mp?.enn_medio_m == null ? '—' : `${number(mp.enn_medio_m, 0)} m`}</b></div></div>
         ${lecturaFragmentacion(t)}
+        <div id="fi-frag-extra">${fragExtra(t, null)}</div>
         <h3>Bosque interior (área núcleo)</h3>${nucleoTabla}
         ${diic.length ? `<h3>Parches más importantes para la red (dIIC)</h3><table class="fi-table" id="fi-diic-tabla"><thead><tr><th>Parche</th><th>Superficie</th><th>Aporte a la conectividad</th><th>Función</th></tr></thead><tbody>${diic.map((x) => `<tr><td><a href="${enlaceParche(t.id, x.parche_id)}" title="Ver el parche en la Plataforma">#${x.parche_id}</a></td><td>${hectares(x.area_ha)}</td><td>${pct(x.diic_pct)}</td><td>${x.es_puente ? 'Puente entre grupos' : 'Gran hábitat'}</td></tr>`).join('')}</tbody></table><p class="fi-note">dIIC: cuánto bajaría el índice integral de conectividad si se perdiera el parche (Pascual-Hortal y Saura, 2006). Distancia umbral ${number(mp.umbral_m, 0)} m.</p>
         <h3>Dónde están estos parches</h3><div id="fi-diic-map" class="fi-diic-map"></div><p class="fi-note no-print">Los parches resaltados son los de la tabla. Haga clic en uno (o en su número en la tabla) para abrirlo en la Plataforma y acercarse.</p>` : ''}` : '<p>Sin estructura calculada.</p>'}</section>
@@ -812,6 +853,8 @@
       if (t.poligono) { velo(map, t, 0.5); area.bringToFront(); }
       mapaDiic(t, g);
       st.geoFicha = { id: t.id, g };
+      const ex = document.getElementById('fi-frag-extra');
+      if (ex && !t.poligono) { ex.innerHTML = fragExtra(t, g); conectarFragExtra(t, g); }
       (st.esperaGeo || []).forEach((fn) => fn(g)); st.esperaGeo = [];
     } catch (_) {
       // Geometrías aún no calculadas: el mapa muestra límites, ríos y corredores, y se avisa.
@@ -1231,6 +1274,28 @@
             style: (f) => (top.has(f.properties.patch_id) ? { color: '#ffeb3b', weight: 1.2, fillColor: '#1b5e20', fillOpacity: 0.95 } : { color: '#8bc34a', weight: 0.4, fillColor: '#c5e1a5', fillOpacity: 0.6 }),
             onEachFeature: (f, l) => { if (top.has(f.properties.patch_id)) l.bindTooltip(`#${f.properties.patch_id}`, { permanent: true, direction: 'center', className: 'fi-diic-et' }); },
           }).addTo(m);
+          m._borde.bringToFront();
+          return m;
+        },
+      });
+    }
+    // 7. Semáforo de prioridad y mensajes para decidir (lo mismo que la Plataforma).
+    const FG = window.CHCP_FRAG, eS = t.estructura_2021;
+    if (FG && eS?.metricas_red && st.geoFicha?.id === t.id && st.geoFicha.g?.parches?.features?.length) {
+      const fmt = { number, hectares, pct }, prio = FG.porPrioridad(st.geoFicha.g.parches.features), cl = FG.clasificacion(eS.metricas_red);
+      const msgs = FG.mensajes(eS, prio, '', fmt).slice(0, 4);
+      B.push({
+        orden: 3.5,
+        html: `<h2>¿Qué parches conservar primero?</h2>
+          <p>Conectividad estructural <b>${cl.nivel}</b>: el ${pct(cl.pct, 1)} de los parches está en la red principal. Los ${number(prio[0].n, 0)} parches de prioridad alta reúnen <b>${haCorto(prio[0].ha)}</b>.</p>
+          ${bars(prio.map((y) => ({ l: `Prioridad ${y.k.toLowerCase()} (${number(y.n, 0)})`, v: y.ha, c: y.color })), (v) => haCorto(v))}
+          <ul class="fi-rp-msg">${msgs.map((m) => `<li>${m}</li>`).join('')}</ul>
+          <p class="fi-rp-param">Índice conector: conexiones 40 %, paso 30 %, tamaño 20 %, fuerza 10 % | alta desde el percentil 75 | ${FG.REGLA_CLASE}</p>`,
+        mapa: 'Prioridad de conectividad de cada parche',
+        leyenda: `<span><i style="background:${FG.COLOR_PRIORIDAD.Alta}"></i>Alta: conservar primero</span><span><i style="background:${FG.COLOR_PRIORIDAD.Media}"></i>Media: soporte</span><span><i style="background:${FG.COLOR_PRIORIDAD.Baja}"></i>Baja: valor local</span>`,
+        dibujar: (div) => {
+          const m = mapaRespuesta(div, t);
+          L.geoJSON(st.geoFicha.g.parches, { style: (f) => ({ color: '#0b3d17', weight: 0.4, fillColor: FG.COLOR_PRIORIDAD[f.properties.prioridad_conectividad] || '#9ccc65', fillOpacity: 0.9 }), interactive: false }).addTo(m);
           m._borde.bringToFront();
           return m;
         },

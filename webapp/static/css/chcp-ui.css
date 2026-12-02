@@ -1573,3 +1573,22 @@ html.fi-pdf .fi-visita-nota[hidden] { display:block; }
 .pe-lg-modo4 button { font-size:11px; padding:3px 6px; }
 .pe-mensajes { margin:4px 0 8px; padding-left:18px; font-size:13.5px; line-height:1.55; }
 .pe-mensajes li { margin-bottom:4px; }
+.rs-ficha-h { font-size:15px; margin:14px 0 4px; color:var(--azul-tinta); }
+.rs-ficha .rs-explicado { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+.rs-ficha .rs-bloque > p { font-size:12.5px !important; }
+.rs-ficha-anexo { margin:10px 0; font-size:12px; }
+.rs-ficha-anexo table { font-size:11.5px; }
+@media print {
+  body.rs-imprimiendo .rs-ficha .rs-explicado { grid-template-columns:1fr 1fr; }
+  body.rs-imprimiendo .rs-bloque, body.rs-imprimiendo .rs-ficha table { break-inside:avoid; }
+  body.rs-imprimiendo .g-pista b, body.rs-imprimiendo .g-seg i, body.rs-imprimiendo .g-nombre i, body.rs-imprimiendo .rs-seg-ley i { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+/* ficha: fragmentación ampliada (igual que la Plataforma) */
+.fi-frag-clase { display:grid; gap:2px; margin:12px 0; padding:9px 12px; border-left:5px solid var(--c); background:#f7faf5; border-radius:8px; font-size:13px; }
+.fi-frag-clase b { color:var(--c); font-size:15px; }
+.fi-frag-msg li { margin-bottom:4px; }
+.fi-frag-anexo { margin:12px 0; }
+.fi-frag-anexo summary { cursor:pointer; }
+.fi-rp-msg { margin:6px 0; padding-left:16px; font-size:11.5px; line-height:1.45; }
+.fi-rp-msg li { margin-bottom:2px; }
+@media print { .fi-frag-anexo[open] summary, .fi-frag-anexo summary { list-style:none; } .fi-frag-anexo { display:block; } .fi-frag-anexo > *:not(summary) { display:block; } }
