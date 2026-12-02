@@ -27,16 +27,17 @@
   const tip = (html) => `data-tip="${esc(html)}"`;
 
   /** Barras horizontales ordenadas (parte de un todo): una por clase, mayor primero. */
-  function barrasClases(filas, { total, ordenar = true } = {}) {
+  function barrasClases(filas, { total, ordenar = true, sinHa = false } = {}) {
     const suma = total ?? filas.reduce((s, f) => s + (f.valor || 0), 0);
     const max = Math.max(...filas.map((f) => f.valor || 0), 1e-9);
     const orden = ordenar ? [...filas].sort((a, b) => (b.valor || 0) - (a.valor || 0)) : filas;
     return `<div class="g-barras">${orden.map((f) => {
       const pct = suma ? (f.valor || 0) / suma * 100 : 0;
-      return `<div class="g-fila" ${tip(`<b>${ha(f.valor)}</b>, ${nf(pct, 1)} %<br>${esc(f.etiqueta)}`)} tabindex="0">
+      const ancho = sinHa ? pct : (f.valor || 0) / max * 100;
+      return `<div class="g-fila" ${tip(`${sinHa ? '' : `<b>${ha(f.valor)}</b>, `}${nf(pct, 1)} %<br>${esc(f.etiqueta)}`)} tabindex="0">
         <span class="g-nombre"><i style="background:${f.color}"></i>${esc(f.etiqueta)}</span>
-        <span class="g-pista"><b style="width:${Math.max((f.valor || 0) / max * 100, f.valor ? 0.8 : 0)}%;background:${f.color}"></b></span>
-        <span class="g-valor">${nf(pct, 1)} %<small>${ha(f.valor)}</small></span></div>`;
+        <span class="g-pista"><b style="width:${Math.max(ancho, f.valor ? 0.8 : 0)}%;background:${f.color}"></b></span>
+        <span class="g-valor">${nf(pct, 1)} %${sinHa ? '' : `<small>${ha(f.valor)}</small>`}</span></div>`;
     }).join('')}</div>`;
   }
 

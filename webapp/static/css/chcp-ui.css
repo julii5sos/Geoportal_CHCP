@@ -1592,3 +1592,14 @@ html.fi-pdf .fi-visita-nota[hidden] { display:block; }
 .fi-rp-msg { margin:6px 0; padding-left:16px; font-size:11.5px; line-height:1.45; }
 .fi-rp-msg li { margin-bottom:2px; }
 @media print { .fi-frag-anexo[open] summary, .fi-frag-anexo summary { list-style:none; } .fi-frag-anexo { display:block; } .fi-frag-anexo > *:not(summary) { display:block; } }
+
+/* Fragmentación: distancia y tamaño elegidos por la persona, y lectura de las vistas del mapa */
+.pe-frag-ctl { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 4px 0 12px; }
+.pe-frag-ctl label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--ink, #1b2433); }
+.pe-frag-ctl select { font: inherit; font-weight: 400; padding: 6px 8px; border: 1px solid #c9d6cb; border-radius: 8px; background: #fff; min-width: 150px; }
+.pe-vistas { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; font-size: .88rem; line-height: 1.45; }
+.pe-vistas dt { font-weight: 700; color: #14382f; }
+.pe-vistas dd { margin: 0; color: #3b4658; }
+.pe-det { margin: 10px 0 4px; border-top: 1px solid #e3ebe4; padding-top: 8px; }
+.pe-det > summary { cursor: pointer; font-size: .9rem; color: #14382f; }
+.pe-det[open] > summary { margin-bottom: 8px; }
