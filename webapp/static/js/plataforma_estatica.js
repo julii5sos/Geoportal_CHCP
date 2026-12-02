@@ -1182,20 +1182,18 @@
   }
   // ------------------------------------------------------------ ficha del área dibujada
   // Guarda el análisis del polígono y abre la misma ficha técnica que tienen las subcuencas
-  // (ficha.html?poligono=1), con sus secciones, textos y descargas en PDF.
+  // (ficha.html?poligono=1), con sus secciones, textos y descargas en PDF, en la misma ventana.
   async function abrirFichaPoligono() {
     const R0 = pg.resultado;
     if (!R0 || !pg.geo) return;
-    const ventana = window.open('', '_blank');  // se abre ya, durante el clic, para que el navegador no la bloquee
-    if (ventana) ventana.document.write('<p style="font:16px system-ui;padding:24px">Preparando la ficha del área dibujada…</p>');
     window.CHCP.toast?.('Preparando la ficha del área dibujada…');
     if (!R0.fragmentacion) { try { R0.fragmentacion = await fragmentacionPoligono(); } catch (_) { /* sin parches */ } }
     let jrc = null;
     try { if (st.series?.productos?.jrc) jrc = await seriePoligono('jrc', [2020, 2021, 2022, 2023, 2024, 2025]); } catch (_) { jrc = null; }
     const paquete = { version: 1, creado: new Date().toISOString(), geo: pg.geo, ids: pg.vista?.ids || [], resultado: R0, jrc_por_anio: jrc?.por_anio || null };
-    try { localStorage.setItem('chcp-poligono', JSON.stringify(paquete)); } catch (_) { mostrarError('El navegador no permitió guardar el análisis para abrir la ficha.'); if (ventana) ventana.close(); return; }
+    try { localStorage.setItem('chcp-poligono', JSON.stringify(paquete)); } catch (_) { mostrarError('El navegador no permitió guardar el análisis para abrir la ficha.'); return; }
     const url = `${enlace('ficha')}?poligono=1`;
-    if (ventana) ventana.location.href = url; else window.location.href = url;
+    window.location.href = url;  // en la misma ventana; «Atrás» vuelve a la Plataforma
   }
   function mostrarError(texto) {
     $('#pe-res-eyebrow').textContent = 'Polígono'; $('#pe-res-title').textContent = 'No se pudo analizar'; $('#pe-res-sub').textContent = '';
