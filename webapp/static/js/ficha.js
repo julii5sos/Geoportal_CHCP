@@ -68,6 +68,24 @@
     { k: 'eri', label: 'Resiliencia ecológica (ERI)', unit: '', better: 'high', get: (t) => (t.eri?.valor == null ? null : t.eri.valor * 100),
       lee: 'Índice indicativo 0–100 que combina integridad, conectividad local, estabilidad del relieve y cercanía a ríos.' },
   ];
+  // Toda la cuenca no tiene un cálculo propio de fragmentación (se mide por subcuenca). Donde la
+  // cifra se puede reunir sin cambiar su sentido, se da la de las 53 subcuencas juntas; si no, se dice.
+  const MEDIDA_POR_SUBCUENCA = new Set(['lpi', 'enn', 'cohesion']);
+  function agregadoCuenca(k) {
+    const rows = subs().filter((x) => x.estructura_2021?.metricas_clase);
+    if (!rows.length) return null;
+    const sum = (g) => rows.reduce((acc, x) => acc + (g(x) || 0), 0);
+    const paisaje = sum((x) => x.area_ha);
+    if (k === 'borde') return { v: sum((x) => (x.estructura_2021.metricas_clase.densidad_borde_m_ha || 0) * (x.area_ha || 0)) / (paisaje || 1), nota: `Promedio de las ${rows.length} subcuencas, ponderado por su superficie` };
+    if (k === 'componentes') return { v: sum((x) => x.estructura_2021.metricas_red?.numero_componentes), nota: `Suma de las ${rows.length} subcuencas; ${rows.filter((x) => x.estructura_2021.metricas_red?.numero_componentes === 1).length} tienen todo su bosque en una sola red` };
+    if (k === 'nucleo') {
+      const n100 = (x) => x.estructura_2021.metricas_paisaje?.area_nucleo?.por_profundidad?.find((y) => y.profundidad_m === 100);
+      const conN = rows.filter(n100);
+      if (!conN.length) return null;
+      return { v: sum.call(null, (x) => (conN.includes(x) ? n100(x).area_nucleo_ha : 0)) / (conN.reduce((acc, x) => acc + (x.estructura_2021.metricas_paisaje.area_nucleo.area_bosque_ha || 0), 0) || 1) * 100, nota: `Bosque interior de las ${conN.length} subcuencas juntas` };
+    }
+    return null;
+  }
   function rank(ind, t) {
     // Se compara con las demás subcuencas, sin incluirse a sí mismo (un área dibujada no está en la lista).
     const vals = subs().map(ind.get).filter((v) => v != null && !Number.isNaN(v));
@@ -621,7 +639,7 @@
   function render(t) {
     const p = t.preevaluacion, e = t.estructura_2021, mp = e?.metricas_paisaje, serie = t.serie_anual || [];
     const toneP = { 'Muy alta': 'bad', Alta: 'bad', Media: 'mid', Preventiva: 'mid', 'Con señal': 'mid', Baja: 'good', 'Sin señal': 'good' }[p.prioridad] || 'na';
-    const indicadores = IND.map((ind) => { const v = ind.get(t), r = rank(ind, t); return `<div class="fi-ind${v == null ? ' fi-ind-vacio' : ''}" data-tone="${tone(r)}"><span>${esc(ind.label)}</span><b>${fmt(ind, v)}</b><small>${r ? `Más favorable que el ${number(r.good, 0)} % de las ${r.n} subcuencas` : t.poligono ? 'No se calcula para un área dibujada' : (window.CHCP.pendiente().includes('en curso') ? 'Se está calculando' : 'Se calculará en la próxima actualización')}</small><p>${esc(ind.lee)}</p></div>`; }).join('');
+    const indicadores = IND.map((ind) => { const cuenca = t.id === 'chcp' && ind.get(t) == null ? agregadoCuenca(ind.k) : null; const v = cuenca ? cuenca.v : ind.get(t), r = cuenca ? null : rank(ind, t); return `<div class="fi-ind${v == null ? ' fi-ind-vacio' : ''}" data-tone="${tone(r)}"><span>${esc(ind.label)}</span><b>${v == null && t.id === 'chcp' && MEDIDA_POR_SUBCUENCA.has(ind.k) ? 'Por subcuenca' : fmt(ind, v)}</b><small>${cuenca ? cuenca.nota : r ? `Más favorable que el ${number(r.good, 0)} % de las ${r.n} subcuencas` : t.poligono ? 'No se calcula para un área dibujada' : t.id === 'chcp' && v == null ? (MEDIDA_POR_SUBCUENCA.has(ind.k) ? 'Depende del límite de cada subcuenca: no se suma para toda la cuenca. Elija una subcuenca.' : 'Se mide por subcuenca. Elija una subcuenca.') : (window.CHCP.pendiente().includes('en curso') ? 'Se está calculando' : 'Se calculará en la próxima actualización')}</small><p>${esc(ind.lee)}</p></div>`; }).join('');
     // Colores oficiales de JRC TMF; «Otra cobertura» es blanca en JRC y aquí va en gris muy claro para verse sobre fondo blanco.
     const jrc = [{ l: 'Bosque estable', v: t.jrc_ha.tmf_estable, c: '#005a00' }, { l: 'Degradado', v: t.jrc_ha.tmf_degradacion, c: '#649b23' }, { l: 'Deforestado', v: t.jrc_ha.tmf_deforestacion, c: '#ff870f' }, { l: 'Regeneración', v: t.jrc_ha.tmf_recuperacion, c: '#d2fa3c' }, { l: 'Agua', v: t.jrc_ha.tmf_agua, c: '#008cbe' }, { l: 'Otra cobertura', v: t.jrc_ha.tmf_otra_cobertura, c: '#ececec' }];
     const nucleoTabla = mp && !mp.error ? `<table class="fi-table"><thead><tr><th>Profundidad de borde</th><th>Bosque interior</th><th>% del bosque</th><th>Parches sin interior</th></tr></thead><tbody>${mp.area_nucleo.por_profundidad.map((x) => `<tr><td>${number(x.profundidad_m, 0)} m</td><td>${hectares(x.area_nucleo_ha)}</td><td>${pct(x.porcentaje_bosque_nucleo)}</td><td>${number(x.parches_sin_nucleo, 0)}</td></tr>`).join('')}</tbody></table><p class="fi-note">Sensibilidad: el bosque interior depende de la profundidad de borde elegida; 100 m es una referencia de análisis, no un valor comprobado para una especie.</p>` : `<p class="fi-note">Área núcleo, distancia entre parches, cohesión e IIC se incorporan ${window.CHCP.pendiente()}.</p>`;
