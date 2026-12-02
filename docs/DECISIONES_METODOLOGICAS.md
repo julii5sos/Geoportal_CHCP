@@ -315,3 +315,28 @@ Responde a la pregunta «¿cómo uniría un técnico de restauración todos los 
 - Con las 146 de prioridad 1 (98 ha), la red principal pasa de 8 742 ha a 10 170 ha.
 - El plan pasa 9.2 km por orillas sin bosque.
 - En la franja riparia hay 508 ha de bosque de galería que mantener y 394 ha sin bosque, 29 de ellas en pendiente de 30 % o más.
+
+### Elegir los parches que se quieren unir (2026-12-01)
+
+En la práctica no se puede conectar todo: quien diseña decide qué parches unir, según la tenencia de la tierra, el acceso y los acuerdos que tenga. Con «Elegir yo los parches que quiero unir», la persona toca en el mapa dos o más parches (hasta 15) y el simulador hace lo siguiente:
+
+1. Traza la franja sobre el terreno entre cada par de parches elegidos que estén a menos de 8 km, con el mismo costo de restauración y la misma segunda revisión 2023.
+2. Con un árbol de expansión mínima, elige las franjas que los unen todos con la menor superficie a restaurar. Las franjas que pasan por bosque existente pesan muy poco.
+3. Pone esas franjas en la propuesta activa, cada una con su número y su «por qué aquí», y recalcula las cifras.
+
+Esto reemplaza a «Unir dos parches», que era el caso particular de dos parches. «Sugerirme dónde restaurar» sigue siendo la forma automática. El plan para unir todos los remanentes queda como referencia de lo que costaría unirlo todo.
+
+### Simulador más simple: la persona elige y el asistente es aparte (2026-12-01)
+
+Después de probarlo, la conclusión fue que mostrar todas las opciones a la vez abruma y que «franja» y «brecha» confundían. Por eso se hicieron estos cambios:
+
+- **Una sola palabra:** «corredor» para lo que se restaura. Las «brechas» pasan a ser «opciones del asistente» y solo se ven al abrirlo.
+- **La acción principal es elegir:** «Elegir en el mapa los parches que quiero unir». El simulador traza los corredores entre los parches elegidos.
+- **Asistente de diseño, aparte:** reúne «Sugerirme dónde restaurar», sus opciones (líneas rojas), el plan paso a paso, el plan de referencia para unir todos los parches y sus supuestos (ancho funcional de referencia y exclusión de agua o zonas construidas). No se llama «IA» porque es un algoritmo de optimización.
+- **Ajustes arriba, con su explicación:**
+  - «Unir parches de al menos» (1, 5, 10 o 25 ha; 1 ha por defecto);
+  - ancho de cada corredor;
+  - «Parches unidos si están a menos de» (la distancia de análisis).
+
+  Una opción del asistente se considera pequeña cuando la red que suma no llega al mínimo, aunque su parche de extremo sea diminuto. Los parches pequeños se siguen viendo y protegiendo, pero no se pueden elegir.
+- **Ficha resumen:** una hoja con mapa esquemático (SVG), cifras, lista de corredores con su «por qué aquí», supuestos, fuentes y aviso. Se puede imprimir o guardar en PDF. Sirve para la propuesta, para la finca y para el plan de referencia.
