@@ -86,6 +86,34 @@
     }
     return null;
   }
+  // Qué significa estar arriba o abajo en cada indicador, en palabras sencillas.
+  const SENTIDO = {
+    bosque_sinia: ['más bosque oficial', 'menos bosque oficial'], estable: ['más bosque estable', 'menos bosque estable'],
+    perturbado: ['más superficie deforestada o degradada', 'menos superficie deforestada o degradada'], hansen: ['más pérdida reciente', 'menos pérdida reciente'],
+    borde: ['más borde (bosque más recortado)', 'menos borde (bosque más compacto)'], lpi: ['un bloque de bosque más grande', 'un bloque de bosque más pequeño'],
+    nucleo: ['más bosque interior', 'menos bosque interior'], enn: ['parches más separados entre sí', 'parches más cercanos entre sí'],
+    cohesion: ['bosque más continuo', 'bosque menos continuo'], componentes: ['más redes de bosque separadas', 'menos redes de bosque separadas'],
+    corredor: ['más área en corredores', 'menos área en corredores'], ndvi: ['más ganancia de vigor', 'más pérdida de vigor'],
+    ripario: ['más bosque en las orillas', 'menos bosque en las orillas'], eri: ['más resiliencia', 'menos resiliencia'],
+  };
+  // Posición del valor entre todas las subcuencas: puesto de mayor a menor y fracción con valor menor (para el anillo).
+  function posicion(ind, t) {
+    const v = ind.get(t);
+    const vals = subs().map(ind.get).filter((x) => x != null && !Number.isNaN(x));
+    if (v == null || vals.length < 5) return null;
+    const mayores = vals.filter((x) => x > v).length, menores = vals.filter((x) => x < v).length, iguales = vals.length - mayores - menores;
+    const n = vals.length + (vals.includes(v) ? 0 : 1);
+    const q = (menores + 0.5 * Math.max(iguales - (vals.includes(v) ? 1 : 0), 0)) / Math.max(n - 1, 1);
+    return { puesto: mayores + 1, n, q };
+  }
+  function significado(ind, pos) {
+    const [alto, bajo] = SENTIDO[ind.k] || ['valores más altos', 'valores más bajos'];
+    return pos.q >= 0.75 ? `Está entre las subcuencas con ${alto}.` : pos.q <= 0.25 ? `Está entre las subcuencas con ${bajo}.` : 'Está cerca del medio de las subcuencas.';
+  }
+  function anillo(frac, tono) {
+    const r = 34, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac));
+    return `<svg class="fi-anillo" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" class="fi-an-pista"/>${f > 0 ? `<circle cx="42" cy="42" r="${r}" class="fi-an-arco" data-tone="${tono}" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 42 42)"/>` : ''}</svg>`;
+  }
   function rank(ind, t) {
     // Se compara con las demás subcuencas, sin incluirse a sí mismo (un área dibujada no está en la lista).
     const vals = subs().map(ind.get).filter((v) => v != null && !Number.isNaN(v));
@@ -639,7 +667,14 @@
   function render(t) {
     const p = t.preevaluacion, e = t.estructura_2021, mp = e?.metricas_paisaje, serie = t.serie_anual || [];
     const toneP = { 'Muy alta': 'bad', Alta: 'bad', Media: 'mid', Preventiva: 'mid', 'Con señal': 'mid', Baja: 'good', 'Sin señal': 'good' }[p.prioridad] || 'na';
-    const indicadores = IND.map((ind) => { const cuenca = t.id === 'chcp' && ind.get(t) == null ? agregadoCuenca(ind.k) : null; const v = cuenca ? cuenca.v : ind.get(t), r = cuenca ? null : rank(ind, t); return `<div class="fi-ind${v == null ? ' fi-ind-vacio' : ''}" data-tone="${tone(r)}"><span>${esc(ind.label)}</span><b>${v == null && t.id === 'chcp' && MEDIDA_POR_SUBCUENCA.has(ind.k) ? 'Por subcuenca' : fmt(ind, v)}</b><small>${cuenca ? cuenca.nota : r ? `Más favorable que el ${number(r.good, 0)} % de las ${r.n} subcuencas` : t.poligono ? 'No se calcula para un área dibujada' : t.id === 'chcp' && v == null ? (MEDIDA_POR_SUBCUENCA.has(ind.k) ? 'Depende del límite de cada subcuenca: no se suma para toda la cuenca. Elija una subcuenca.' : 'Se mide por subcuenca. Elija una subcuenca.') : (window.CHCP.pendiente().includes('en curso') ? 'Se está calculando' : 'Se calculará en la próxima actualización')}</small><p>${esc(ind.lee)}</p></div>`; }).join('');
+    const indicadores = IND.map((ind) => {
+      const cuenca = t.id === 'chcp' && ind.get(t) == null ? agregadoCuenca(ind.k) : null;
+      const v = cuenca ? cuenca.v : ind.get(t), r = cuenca ? null : rank(ind, t), pos = cuenca ? null : posicion(ind, t), tono = tone(r);
+      const cifra = v == null && t.id === 'chcp' && MEDIDA_POR_SUBCUENCA.has(ind.k) ? 'Por subcuenca' : fmt(ind, v);
+      const sinPos = cuenca ? cuenca.nota : t.poligono ? 'No se compara: un área dibujada no es una subcuenca.' : t.id === 'chcp' && v == null ? (MEDIDA_POR_SUBCUENCA.has(ind.k) ? 'Depende del límite de cada subcuenca: no se suma para toda la cuenca. Elija una subcuenca.' : 'Se mide por subcuenca. Elija una subcuenca.') : v == null ? (window.CHCP.pendiente().includes('en curso') ? 'Se está calculando' : 'Se calculará en la próxima actualización') : '';
+      const lectura = pos ? `<strong>${significado(ind, pos)}</strong> Puesto ${pos.puesto} de ${pos.n}, de mayor a menor valor.` : sinPos;
+      return `<div class="fi-ind${v == null ? ' fi-ind-vacio' : ''}${pos ? '' : ' fi-ind-sinpos'}" data-tone="${tono}"><span>${esc(ind.label)}</span><div class="fi-an-caja">${anillo(pos ? pos.q : 0, tono)}<b>${cifra}</b></div><small>${lectura}</small><p>${esc(ind.lee)}</p></div>`;
+    }).join('');
     // Colores oficiales de JRC TMF; «Otra cobertura» es blanca en JRC y aquí va en gris muy claro para verse sobre fondo blanco.
     const jrc = [{ l: 'Bosque estable', v: t.jrc_ha.tmf_estable, c: '#005a00' }, { l: 'Degradado', v: t.jrc_ha.tmf_degradacion, c: '#649b23' }, { l: 'Deforestado', v: t.jrc_ha.tmf_deforestacion, c: '#ff870f' }, { l: 'Regeneración', v: t.jrc_ha.tmf_recuperacion, c: '#d2fa3c' }, { l: 'Agua', v: t.jrc_ha.tmf_agua, c: '#008cbe' }, { l: 'Otra cobertura', v: t.jrc_ha.tmf_otra_cobertura, c: '#ececec' }];
     const nucleoTabla = mp && !mp.error ? `<table class="fi-table"><thead><tr><th>Profundidad de borde</th><th>Bosque interior</th><th>% del bosque</th><th>Parches sin interior</th></tr></thead><tbody>${mp.area_nucleo.por_profundidad.map((x) => `<tr><td>${number(x.profundidad_m, 0)} m</td><td>${hectares(x.area_nucleo_ha)}</td><td>${pct(x.porcentaje_bosque_nucleo)}</td><td>${number(x.parches_sin_nucleo, 0)}</td></tr>`).join('')}</tbody></table><p class="fi-note">Sensibilidad: el bosque interior depende de la profundidad de borde elegida; 100 m es una referencia de análisis, no un valor comprobado para una especie.</p>` : `<p class="fi-note">Área núcleo, distancia entre parches, cohesión e IIC se incorporan ${window.CHCP.pendiente()}.</p>`;
@@ -658,7 +693,7 @@
       <section class="fi-sec fi-map-sec"><h2>${icon('map', 22)} ${t.poligono ? 'Mapa del área' : t.id === 'chcp' ? 'Mapa de la cuenca' : 'Mapa de la subcuenca'}</h2><div id="fi-map"></div><p class="fi-pending" id="fi-map-nota" hidden></p>
         ${t.id === 'chcp' ? '<div class="fi-legend"><span><i style="background:#237A4B"></i>Bosques y otras tierras boscosas (MiAMBIENTE 2021)</span><span><i style="background:#D8C49C"></i>Otras tierras</span><span><i style="background:#388FC4"></i>Cuerpos de agua</span><span><i style="background:transparent;border:1px solid #ffffff;outline:1px solid #78909c"></i>Subcuencas: clic para abrir su ficha</span><span><i style="background:transparent;border:2px solid #ffffff;outline:1px solid #263238"></i>Límite de la cuenca</span></div><p class="fi-note">Los parches de bosque, las brechas y los ríos se ven en la ficha de cada subcuenca: en toda la cuenca serían demasiado pequeños para leerse.</p>' : `<div class="fi-legend"><span><i style="background:#1b5e20"></i>Parche clave (conectividad alta)</span><span><i style="background:#66bb6a"></i>Parche de importancia media</span><span><i style="background:#c5e1a5"></i>Parche de importancia baja</span><span><i class="dash"></i>Brecha candidata a reconexión</span><span><i style="background:#1f78b4;height:3px"></i>Ríos (${esc(t.mapas?.rios_fuente || 'IGNTG 2022, hidrografía 1:25 000')})</span></div>`}</section>
       <section class="fi-sec fi-gal-sec"><h2>${icon('layers', 22)} Mapas temáticos</h2><p class="fi-note">Cada mapa muestra una fuente distinta sobre el mismo territorio, con los colores que usa cada fuente. Los ríos están en el mapa de la subcuenca y los corredores del Almanaque Azul tienen su propio mapa. El mapa base se cambia con el selector del mapa de arriba.</p>${seccionGaleria(t)}</section>
-      <section class="fi-sec" id="fi-indicadores"><h2>${icon('chart', 22)} Indicadores y comparación con las demás subcuencas</h2><p class="fi-note">Verde: mejor que la mayoría de subcuencas; ámbar: intermedio; rojo: entre las más desfavorables. La comparación es relativa a la CHCP, no un umbral normativo.</p><div class="fi-inds">${indicadores}</div></section>
+      <section class="fi-sec" id="fi-indicadores"><h2>${icon('chart', 22)} Indicadores y comparación con las demás subcuencas</h2><p class="fi-note">El número del centro es el valor de esta subcuenca. El anillo muestra dónde queda entre las subcuencas de la CHCP: casi vacío si está entre los valores más bajos, casi lleno si está entre los más altos. El color dice si esa posición es buena para el bosque: azul, favorable; ámbar, intermedia; rojo, desfavorable. Por ejemplo, un anillo lleno en pérdida reciente sale en rojo. La comparación es relativa a la CHCP, no un umbral normativo.</p><div class="fi-inds">${indicadores}</div></section>
       ${seccionRelativa(t)}
       <section class="fi-sec fi-two fi-dinamica" id="fi-dinamica"><div><h2>${icon('forest', 22)} Estado del bosque en 2025 (JRC)</h2>${donut(jrc, hectares(t.area_ha, 0))}
         <h3>Pérdida de cobertura arbórea por año (Hansen)</h3>${bars(serie.filter((x) => x.hansen_perdida_ha != null).map((x) => ({ l: String(x.anio), v: x.hansen_perdida_ha, c: colorHansen(x.anio) })), (v) => hectares(v))}</div>
@@ -1764,7 +1799,7 @@
     { sel: '.fi-score', titulo: 'La preevaluación', texto: window.CHCP.mt8Activa(st.data) ? 'Pérdida de bosque entre 2020 y 2025, en % del bosque de 2020 por año, según JRC y Hansen en el mismo píxel. Alta ≥ 0,5 %; Media ≥ 0,2 %. Indica dónde verificar primero, no confirma deforestación.' : 'Puntaje de 0 a 6,5 que suma señales de deterioro de varias fuentes según reglas transparentes. «Alta» significa <b>prioridad para verificar en campo</b>, no daño confirmado.' },
     { sel: '#fi-map', titulo: 'El mapa', texto: 'Parches de bosque oficial 2021 por importancia para la conectividad, brechas que convendría cerrar y ríos del IGNTG. Los corredores del Almanaque Azul están en su propio mapa, en «Mapas temáticos».' },
     { sel: '.fi-gal-sec', titulo: 'Mapas temáticos', texto: 'Cada mapa muestra una fuente distinta sobre el mismo territorio: cobertura oficial, estado del bosque (JRC), pérdida (Hansen), cambio (ESRI), vigor (NDVI) y dónde coinciden las señales.' },
-    { sel: '#fi-indicadores', titulo: 'Comparación con las demás subcuencas', texto: 'Cada indicador dice si esta subcuenca está mejor o peor que las otras. Verde = más favorable; rojo = de las más afectadas.' },
+    { sel: '#fi-indicadores', titulo: 'Comparación con las demás subcuencas', texto: 'Cada anillo muestra dónde queda esta subcuenca entre las demás. Azul = posición favorable para el bosque; rojo = de las más afectadas.' },
     { sel: '#fi-estructura', titulo: 'Fragmentación', texto: 'Cuántos parches hay, cuánto bosque interior queda (lejos del borde) y qué parches sostienen la red.' },
     { sel: '.fi-actions', titulo: 'Qué hacer', texto: 'Recomendaciones a partir de los indicadores, después de las conclusiones, con enlace al simulador para probar escenarios de restauración.' },
     { titulo: 'Recuerde', texto: '<p>Es una <b>evaluación preliminar</b> con datos satelitales. La sección «Confiabilidad e incertidumbre» explica las limitaciones de cada fuente.</p>' },

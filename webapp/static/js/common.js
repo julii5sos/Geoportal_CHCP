@@ -45,7 +45,9 @@
     const version = territorio && territorio.version_datos != null ? `<span>Datos v${escapeHtml(String(territorio.version_datos))}</span>` : '';
     const parcial = datos && datos.estado_actualizacion && !datos.estado_actualizacion.completa ? '<span class="pr-warn">actualización parcial</span>' : '';
     // Cada dato en su propia etiqueta (sin separadores de puntos).
-    return `<div class="procedencia" data-tipo="${tipo}"><b>Tipo ${tipo}</b><span>${escapeHtml(TIPOS_PROCESAMIENTO[tipo])}</span><span>Cálculo: ${escapeHtml(fecha || 'sin fecha')}</span>${version}<span>${escapeHtml(p.metodologia || (datos && datos.metodologia) || '')}</span><span>Código ${escapeHtml(String(p.version_codigo || 'no registrado').slice(0, 12))}</span>${extra}${parcial}</div>`;
+    // Plegado por defecto: lo técnico (tipo, versión, código) queda a un clic, sin ocupar la pantalla.
+    const dia = (fecha || '').slice(0, 10);
+    return `<details class="procedencia-d" data-tipo="${tipo}"><summary>Cómo se calculó: ${escapeHtml(TIPOS_PROCESAMIENTO[tipo].charAt(0).toLowerCase() + TIPOS_PROCESAMIENTO[tipo].slice(1))}${dia ? `, ${escapeHtml(dia)}` : ''}</summary><div class="procedencia" data-tipo="${tipo}"><b>Tipo ${tipo}</b><span>${escapeHtml(TIPOS_PROCESAMIENTO[tipo])}</span><span>Cálculo: ${escapeHtml(fecha || 'sin fecha')}</span>${version}<span>${escapeHtml(p.metodologia || (datos && datos.metodologia) || '')}</span><span>Código ${escapeHtml(String(p.version_codigo || 'no registrado').slice(0, 12))}</span>${extra}${parcial}</div></details>`;
   }
 
 
