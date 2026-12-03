@@ -1072,7 +1072,7 @@
     const subcuencas = (st.territory.subbasins?.features || []).map((f) => ruta(anillos(f))).join('');
     return `<svg class="fi-rp-loc" viewBox="-2 -2 ${W + 4} ${(H + 4).toFixed(1)}" aria-label="Localización en la cuenca"><path d="${subcuencas}" class="s"/><path d="${ruta(cuenca)}" class="c"/><path d="${ruta(anillos(featureDe(t)))}" class="a"/></svg>`;
   }
-  const NORTE = '<svg class="fi-rp-norte" viewBox="0 0 24 34" aria-label="Norte"><path d="M12 2 L20 24 L12 19 L4 24 Z" fill="#0a221c"/><path d="M12 2 L12 19 L4 24 Z" fill="#5fb04a"/><text x="12" y="33" text-anchor="middle">N</text></svg>';
+  const NORTE = '<svg class="fi-rp-norte" viewBox="0 0 24 34" aria-label="Norte"><path d="M12 2 L20 24 L12 19 L4 24 Z" fill="#0b2a5c"/><path d="M12 2 L12 19 L4 24 Z" fill="#f2b134"/><text x="12" y="33" text-anchor="middle">N</text></svg>';
   /** Columnas pequeñas de 2021 a 2025 para la tarjeta de cambio reciente. */
   function miniColumnas(serie) {
     const f = serie.filter((x) => x.hansen_perdida_ha != null);
@@ -1426,7 +1426,7 @@
     L.control.scale({ imperial: false, position: 'bottomleft', maxWidth: 130 }).addTo(map);
     // Límite blanco con un filete oscuro debajo: se lee sobre la imagen satelital y sobre el velo.
     const borde = L.featureGroup([
-      L.geoJSON(featureDe(t), { style: { color: '#0a221c', weight: 5, opacity: 0.6, fill: false }, interactive: false }),
+      L.geoJSON(featureDe(t), { style: { color: '#0b2a5c', weight: 5, opacity: 0.6, fill: false }, interactive: false }),
       L.geoJSON(featureDe(t), { style: { color: '#ffffff', weight: 2.2, fill: false }, interactive: false }),
     ]);
     map._borde = borde;
