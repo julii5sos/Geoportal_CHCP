@@ -64,7 +64,7 @@
 .kpi-priority[data-tone="high"] em { background:#fde2dd; color:#b42318; }
 .kpi-priority[data-tone="medium"] { border-left-color:var(--naranja); }
 .kpi-priority[data-tone="medium"] em { background:#fff0de; color:#b45309; }
-.kpi-priority[data-tone="low"] { border-left-color:#3a7ca5; }
+.kpi-priority[data-tone="low"] { border-left-color:#f2c230; }
 .kpi-priority[data-tone="none"] { border-left-color:var(--ok); }
 .kpi-priority[data-tone="none"] em { background:#e6f4e7; color:var(--ok); }
 
@@ -334,11 +334,17 @@
 .fi-legend i.dash { height:0; border-top:3px dashed #ff5252; border-radius:0; }
 .fi-legend i.pt { border-radius:50%; background:#f04438; border:1.5px solid #fff; box-shadow:0 0 0 1px #999; width:10px; height:10px; }
 .fi-inds { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
-.fi-ind { border:1px solid var(--line); border-left:5px solid #b0bec5; border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:3px; }
-.fi-ind[data-tone=good] { border-left-color:var(--ok); } .fi-ind[data-tone=mid] { border-left-color:var(--naranja); } .fi-ind[data-tone=bad] { border-left-color:var(--alerta); }
-.fi-ind span { font-size:12.5px; font-weight:700; color:var(--azul-tinta); }
-.fi-ind b { font-size:24px; }
-.fi-ind small { font-size:12px; color:var(--muted); }
+.fi-ind { border:1px solid var(--azul-linea); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:6px; background:#fff; }
+.fi-ind > span { font-size:12.5px; font-weight:700; color:var(--azul-tinta); min-height:2.6em; }
+.fi-an-caja { position:relative; width:92px; height:92px; margin:2px auto 4px; }
+.fi-anillo { width:100%; height:100%; display:block; }
+.fi-an-pista { fill:none; stroke:#e1e7f2; stroke-width:9; }
+.fi-an-arco { fill:none; stroke-width:9; stroke-linecap:round; stroke:#9aa9c4; }
+.fi-an-arco[data-tone=good] { stroke:var(--ok); } .fi-an-arco[data-tone=mid] { stroke:#e3a72f; } .fi-an-arco[data-tone=bad] { stroke:#c8553d; }
+.fi-an-caja b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; font-size:17px; line-height:1.1; color:var(--azul-tinta); padding:0 14px; font-variant-numeric:tabular-nums; }
+.fi-ind-sinpos .fi-an-caja b { font-size:15px; }
+.fi-ind small { font-size:12px; color:var(--muted); line-height:1.4; }
+.fi-ind small strong { display:block; color:var(--azul-tinta); font-weight:600; font-size:12.5px; }
 .fi-ind p { font-size:12.5px; margin:4px 0 0; color:#455a64; line-height:1.4; }
 .fi-donut { display:flex; align-items:center; gap:16px; }
 .fi-donut svg { width:170px; flex:none; } .fi-donut text { font-size:11px; font-weight:700; fill:var(--azul-tinta); }
@@ -778,7 +784,7 @@ html.app #main-content:has(.pg) { overflow-y:auto; background:#f3f6fa; }
 .pc-hero span { font-size:12px; color:#5b6675; display:block; }
 .pc-hero b { font-size:48px; line-height:1; color:var(--azul-tinta); font-weight:700; }
 .pc-hero b small { font-size:16px; color:#6b7686; font-weight:500; }
-.pc-prio { font-style:normal; font-weight:800; font-size:14px; padding:6px 12px; border-radius:999px; color:#fff; background:var(--c); }
+.pc-prio { font-style:normal; font-weight:800; font-size:14px; padding:6px 12px; border-radius:999px; color:var(--ct,#fff); background:var(--c); }
 .pc-puntos { display:flex; gap:2px; margin:12px 0 8px; }
 .pc-puntos span { display:flex; flex-direction:column; gap:4px; font-size:11px; color:#5b6675; flex-grow:1; }
 .pc-puntos span i { display:block; height:8px; border-radius:4px; background:#dfe6ef; }
@@ -1075,7 +1081,7 @@ html.fi-pdf .fi-fig .fi-note { font-size:9.5px; line-height:1.35; margin:4px 0 0
 html.fi-pdf .fi-ramp span { font-size:9.5px; }
 html.fi-pdf .fi-inds { grid-template-columns:repeat(3,1fr); gap:8px; }
 html.fi-pdf .fi-ind { padding:8px 10px; }
-html.fi-pdf .fi-ind b { font-size:19px; }
+html.fi-pdf .fi-an-caja { width:74px; height:74px; } html.fi-pdf .fi-an-caja b { font-size:14px; }
 html.fi-pdf .fi-two { grid-template-columns:1fr 1fr; gap:18px; }
 html.fi-pdf .fi-cmp { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); }
 html.fi-pdf .fi-diic-map { height:80mm; }
@@ -1107,7 +1113,7 @@ html.fi-pdf .fi-rp-flujo .fi-fig { padding:0; border:0; background:none; }
 html.fi-pdf .fi-rp-flujo .fi-gal .fi-mini { height:46mm; border-radius:8px; border:1px solid var(--azul-linea); }
 html.fi-pdf .fi-rp-flujo .fi-inds { gap:3mm; }
 html.fi-pdf .fi-rp-flujo .fi-ind { padding:2mm 3mm; }
-html.fi-pdf .fi-rp-flujo .fi-ind b { font-size:16px; }
+html.fi-pdf .fi-rp-flujo .fi-an-caja { width:60px; height:60px; } html.fi-pdf .fi-rp-flujo .fi-an-caja b { font-size:12px; padding:0 8px; }
 html.fi-pdf .fi-rp-flujo .fi-ind span, html.fi-pdf .fi-rp-flujo .fi-ind small, html.fi-pdf .fi-rp-flujo .fi-ind p { font-size:9px; line-height:1.35; }
 html.fi-pdf .fi-rp-flujo .fi-two { gap:7mm; }
 html.fi-pdf .fi-rp-flujo .fi-kv { gap:2mm; } .fi-rp-flujo .fi-kv div { padding:1.5mm 2.5mm; } .fi-rp-flujo .fi-kv b { font-size:14px; } .fi-rp-flujo .fi-kv span { font-size:9px; }
@@ -1603,3 +1609,13 @@ html.fi-pdf .fi-visita-nota[hidden] { display:block; }
 .pe-det { margin: 10px 0 4px; border-top: 1px solid #e1e7f2; padding-top: 8px; }
 .pe-det > summary { cursor: pointer; font-size: .9rem; color: #1a4fa0; }
 .pe-det[open] > summary { margin-bottom: 8px; }
+
+/* Procedencia plegada: una línea discreta; el detalle técnico se abre al tocarla */
+.procedencia-d { margin:8px 0; font-size:12px; color:var(--muted); }
+.procedencia-d > summary { cursor:pointer; list-style:none; display:inline-flex; align-items:center; gap:6px; }
+.procedencia-d > summary::-webkit-details-marker { display:none; }
+.procedencia-d > summary::before { content:""; width:6px; height:6px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(-45deg); transition:transform .15s; }
+.procedencia-d[open] > summary::before { transform:rotate(45deg); }
+.procedencia-d[open] > .procedencia { margin-top:6px; }
+.fi-sec .fi-ind > p { font-size:12.5px; line-height:1.45; color:#455a64; margin:2px 0 0; border-top:1px solid var(--azul-linea); padding-top:8px; }
+.fi-head .procedencia-d { color:rgba(255,255,255,.78); }

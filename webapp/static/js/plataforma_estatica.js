@@ -6,7 +6,7 @@
   const { $, $$, escapeHtml: esc, number, hectares, api, mapFile, serieFile } = window.CHCP;
   const icon = window.CHCP_ICON || (() => '');
   const G = window.CHCP_GRAF;
-  const PRIO = { Alta: '#d0442c', Media: '#f28e2b', Preventiva: '#fabc20', Baja: '#77cc09' };
+  const PRIO = { Alta: '#d0442c', Media: '#f28e2b', Preventiva: '#f2c230', Baja: '#77cc09' };
   const COLOR_CORREDOR = { Alta: '#1b5e20', Mediana: '#9ccc65', 'Media-baja': '#ffb74d' };
   const BASES = [
     ['gris', 'Gris claro', 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', '#e9ecef'],
@@ -601,7 +601,7 @@
       : '<b>Sin señal reciente:</b> JRC y Hansen no marcan pérdida de bosque entre 2020 y 2025 (menos de 0.18 ha).');
     const fila = (n, v, nota) => `<div class="mc"><span>${n}</span><b>${v == null ? '—' : hectares(v, 1)}</b>${nota ? `<small>${nota}</small>` : ''}</div>`;
     return `${resp}
-      ${card(`<div class="pc-hero"><div><span>Pérdida 2020–2025 (${esc(q.version)})</span><b>${number(q.valor ?? 0, 2)}<small> % del bosque por año</small></b></div><em class="pc-prio" style="--c:${c}">${esc(q.clase)}</em></div>
+      ${card(`<div class="pc-hero"><div><span>Pérdida 2020–2025 (${esc(q.version)})</span><b>${number(q.valor ?? 0, 2)}<small> % del bosque por año</small></b></div><em class="pc-prio" style="--c:${c};--ct:${window.CHCP.tintaSobre(c)}">${esc(q.clase)}</em></div>
         <div class="score"><div class="score-track"><i style="width:${Math.min(100, (q.valor || 0) / 1.5 * 100)}%;background:${c}"></i></div><div class="score-scale"><span>0</span><span>0.2 Media</span><span>0.5 Alta</span><span>1.5 %/año</span></div></div>
         <p class="pc-lectura">Prioridad de visita: <b>${esc(q.visita)}</b>. ${p.corroboracion_pct == null ? '' : `El ${number(p.corroboracion_pct, 0)} % de la superficie con señal también la marca ESRI o NDVI (Sentinel-2).`}</p>`, 'pc-score')}
       ${card(`<h3 class="pc-t">De dónde sale la cifra</h3><div class="cards2">${fila('Bosque de 2020', p.bosque_2020_ha, 'JRC 2020 sin perturbar o degradado, o copa Hansen ≥ 30 %')}${fila('Con señal en el mismo píxel', p.nucleo_ha, 'JRC o Hansen, 2020–2025')}</div>
@@ -620,7 +620,7 @@
       : `<b>Hay pérdida reciente:</b> ${rg('nucleo')} del bosque de 2020 tienen señal de JRC o Hansen entre 2020 y 2025. ${comp}`;
     const tablaPartes = m.partes.length > 1 ? `<details ${m.partes.length <= 20 ? 'open' : ''}><summary><b>Por parte (${m.partes.length})</b></summary>${tabla(['Parte', 'Bosque de 2020', 'Con señal 2020–2025', 'Tasa', 'Prioridad', 'Visita'], m.partes.map((q) => [String(q.parte), `${hectares(q.c.bosque_2020, 2)}`, `${hectares(q.c.nucleo, 2)} <small>(entre ${number(Math.min(q.mn.nucleo, q.mx.nucleo), 2)} y ${number(Math.max(q.mn.nucleo, q.mx.nucleo), 2)})</small>`, q.tasa_anual_pct == null ? '—' : `${number(q.tasa_anual_pct, 2)} %/año`, esc(q.clase), esc(q.visita || q.clase)]))}</details>` : '';
     return `${respuesta(texto)}
-      ${card(`<div class="pc-hero"><div><span>Pérdida 2020–2025 en el área (MT-2026.8)</span><b>${hectares(c.nucleo, 2)}</b></div><em class="pc-prio" style="--c:${col}">${esc(m.clase)}</em></div>
+      ${card(`<div class="pc-hero"><div><span>Pérdida 2020–2025 en el área (MT-2026.8)</span><b>${hectares(c.nucleo, 2)}</b></div><em class="pc-prio" style="--c:${col};--ct:${window.CHCP.tintaSobre(col)}">${esc(m.clase)}</em></div>
         <p class="pc-lectura">Prioridad del área: <b>${esc(m.clase)}</b>. Prioridad de visita: <b>${esc(m.visita || m.clase)}</b>${m.visita === 'Muy alta' ? ', por estar en corredores' : ''}.</p>
         ${m.clases.length > 1 ? `<p class="hint-p small">Por el borde del área, la prioridad podría ser ${esc(m.clases.join(' o '))}.</p>` : ''}
         ${tabla(['', 'Valor y límites por borde'], [['Bosque de 2020', rg('bosque_2020')], ['Con señal JRC o Hansen', rg('nucleo')], ['Señal JRC', rg('jrc')], ['Señal Hansen', rg('hansen')], ['Corroborada por ESRI o NDVI', rg('corroborada')]])}
@@ -654,7 +654,7 @@
     const fuente = (k, nombre, periodo, umbral, cuerpo, tema) => `<article class="pc-fuente-c ${p.senales[k] ? 'on' : ''}"><header><b>${nombre}</b><small>${periodo}</small>${estado(k)}</header>${cuerpo}<p class="pc-umbral">Se activa con: ${umbral}</p>${tema ? `<button type="button" class="rs-link" data-ir-tema="${tema}">Ver la serie en el mapa</button>` : ''}</article>`;
     const jrcFilas = JRC_C.map(([n, c], i) => ({ etiqueta: n, color: c, valor: d.jrc[i] }));
     const html = `${resp}
-      ${card(`<div class="pc-hero"><div><span>Puntaje MT-2026.7</span><b>${number(p.puntaje, 1)}<small> / ${number(p.max, 1)}</small></b></div><em class="pc-prio" style="--c:${PRIO[p.prioridad] || '#90a4ae'}">${esc(p.prioridad)}</em></div>
+      ${card(`<div class="pc-hero"><div><span>Puntaje MT-2026.7</span><b>${number(p.puntaje, 1)}<small> / ${number(p.max, 1)}</small></b></div><em class="pc-prio" style="--c:${PRIO[p.prioridad] || '#90a4ae'};--ct:${window.CHCP.tintaSobre(PRIO[p.prioridad] || '#90a4ae')}">${esc(p.prioridad)}</em></div>
         <div class="pc-puntos">${Object.entries({ tmf: 'JRC', hansen: 'Hansen', esri: 'ESRI', gedi: 'GEDI', ndvi: 'NDVI' }).map(([k, n]) => `<span class="${p.senales[k] ? 'on' : ''}" title="${n}: ${p.senales[k] ? 'señal activa' : 'sin señal'}"><i style="flex-grow:${{ tmf: 2, hansen: 2, esri: 1.5, gedi: 0.5, ndvi: 0.5 }[k]}"></i>${n}</span>`).join('')}</div>
         <p class="pc-lectura">Prioridad de visita: <b>${esc(p.visita)}</b>, ${esc(p.consistencia)}. Cada fuente suma una sola vez; el mapa muestra dónde coinciden JRC, Hansen y ESRI.</p>`, 'pc-score')}
       <div class="pc-fuentes">
