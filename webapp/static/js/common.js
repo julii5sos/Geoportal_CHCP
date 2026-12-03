@@ -53,7 +53,11 @@
 
   // Preevaluación vigente. MT-2026.8 (tasa de pérdida 2020–2025 en el mismo píxel) se muestra solo
   // cuando data/metodologia_activa.json la declara; si no, MT-2026.7 (puntaje de indicios).
-  const COLOR_PRIORIDAD = { 'Muy alta': '#7a1408', Alta: '#c8321e', Media: '#e08214', Preventiva: '#3a7ca5', Baja: '#2e7d32', 'Sin señal': '#2e7d32', 'Con señal': '#e08214' };
+  const COLOR_PRIORIDAD = { 'Muy alta': '#7a1408', Alta: '#c8321e', Media: '#e08214', Preventiva: '#f2c230', Baja: '#2e7d32', 'Sin señal': '#2e7d32', 'Con señal': '#e08214' };
+  // Tinta legible para escribir sobre un color de prioridad (o con él): los tonos claros, como el amarillo de Preventiva, llevan texto oscuro.
+  function luz(hex) { const h = String(hex || '').replace('#', ''); if (h.length !== 6) return 0; const [r, g, b] = [0, 2, 4].map((k) => parseInt(h.slice(k, k + 2), 16) / 255); return 0.299 * r + 0.587 * g + 0.114 * b; }
+  function tintaSobre(hex) { return luz(hex) > 0.6 ? '#2b2200' : '#fff'; }
+  function tintaTexto(hex) { return luz(hex) > 0.6 ? '#7a5f00' : hex; }
   const ORDEN_PRIORIDAD = ['Muy alta', 'Alta', 'Media', 'Preventiva', 'Baja'];
   const mt8Activa = (datos) => datos?.metodologia_activa?.version === 'MT-2026.8';
   function preev(t, datos) {
@@ -274,6 +278,6 @@
 
   // Alcance de la preevaluación: la misma frase en todo el geoportal.
   const ALCANCE_PREEV = 'La preevaluación es una herramienta de priorización por convergencia de evidencia satelital que orienta la verificación de campo. No estima la superficie de pérdida de bosque ni tiene una exactitud validada.';
-  window.CHCP = {ALCANCE_PREEV, preev, desgloseFuentes, mt8Activa, COLOR_PRIORIDAD, ORDEN_PRIORIDAD, $, $$, escapeHtml, number, hectares, api, mapFile, valFile, hidroFile, serieFile, cobFile, consultarActualizacion, pendiente, procedencia, toast, readPortalState, writePortalState, normalizeSearch, mapaBase, BASES_MAPA, divisor};
+  window.CHCP = {ALCANCE_PREEV, preev, desgloseFuentes, mt8Activa, COLOR_PRIORIDAD, tintaSobre, tintaTexto, ORDEN_PRIORIDAD, $, $$, escapeHtml, number, hectares, api, mapFile, valFile, hidroFile, serieFile, cobFile, consultarActualizacion, pendiente, procedencia, toast, readPortalState, writePortalState, normalizeSearch, mapaBase, BASES_MAPA, divisor};
 })();
 

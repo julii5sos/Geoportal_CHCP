@@ -64,7 +64,7 @@
 .kpi-priority[data-tone="high"] em { background:#fde2dd; color:#b42318; }
 .kpi-priority[data-tone="medium"] { border-left-color:var(--naranja); }
 .kpi-priority[data-tone="medium"] em { background:#fff0de; color:#b45309; }
-.kpi-priority[data-tone="low"] { border-left-color:#3a7ca5; }
+.kpi-priority[data-tone="low"] { border-left-color:#f2c230; }
 .kpi-priority[data-tone="none"] { border-left-color:var(--ok); }
 .kpi-priority[data-tone="none"] em { background:#e6f4e7; color:var(--ok); }
 
@@ -340,7 +340,7 @@
 .fi-anillo { width:100%; height:100%; display:block; }
 .fi-an-pista { fill:none; stroke:#e1e7f2; stroke-width:9; }
 .fi-an-arco { fill:none; stroke-width:9; stroke-linecap:round; stroke:#9aa9c4; }
-.fi-an-arco[data-tone=good] { stroke:var(--azul); } .fi-an-arco[data-tone=mid] { stroke:#e3a72f; } .fi-an-arco[data-tone=bad] { stroke:#c8553d; }
+.fi-an-arco[data-tone=good] { stroke:var(--ok); } .fi-an-arco[data-tone=mid] { stroke:#e3a72f; } .fi-an-arco[data-tone=bad] { stroke:#c8553d; }
 .fi-an-caja b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; font-size:17px; line-height:1.1; color:var(--azul-tinta); padding:0 14px; font-variant-numeric:tabular-nums; }
 .fi-ind-sinpos .fi-an-caja b { font-size:15px; }
 .fi-ind small { font-size:12px; color:var(--muted); line-height:1.4; }
@@ -784,7 +784,7 @@ html.app #main-content:has(.pg) { overflow-y:auto; background:#f3f6fa; }
 .pc-hero span { font-size:12px; color:#5b6675; display:block; }
 .pc-hero b { font-size:48px; line-height:1; color:var(--azul-tinta); font-weight:700; }
 .pc-hero b small { font-size:16px; color:#6b7686; font-weight:500; }
-.pc-prio { font-style:normal; font-weight:800; font-size:14px; padding:6px 12px; border-radius:999px; color:#fff; background:var(--c); }
+.pc-prio { font-style:normal; font-weight:800; font-size:14px; padding:6px 12px; border-radius:999px; color:var(--ct,#fff); background:var(--c); }
 .pc-puntos { display:flex; gap:2px; margin:12px 0 8px; }
 .pc-puntos span { display:flex; flex-direction:column; gap:4px; font-size:11px; color:#5b6675; flex-grow:1; }
 .pc-puntos span i { display:block; height:8px; border-radius:4px; background:#dfe6ef; }

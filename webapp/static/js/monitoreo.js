@@ -6,7 +6,7 @@
   const icon = window.CHCP_ICON || (() => '');
   if (!window.L) return;
 
-  const PRIORITY_COLORS = { Alta: '#c8321e', Media: '#f28e2b', Preventiva: '#3a7ca5', Baja: '#2e7d32' };
+  const PRIORITY_COLORS = { Alta: '#c8321e', Media: '#f28e2b', Preventiva: '#f2c230', Baja: '#2e7d32' };
   const VISIT_ORDER = ['Muy alta', 'Alta', 'Media', 'Preventiva', 'Baja'];
   const SEQ = {
     green: ['#edf8e9', '#bae4b3', '#74c476', '#31a354', '#006d2c'],
@@ -145,7 +145,7 @@
     const escala = Math.min(100, (q.valor || 0) / 1.5 * 100);
     const f = p.fuentes_ha || {};
     const fuentes = [['jrc', 'JRC TMF'], ['hansen', 'Hansen'], ['esri', 'ESRI'], ['ndvi', 'NDVI']].map(([k, n]) => `<div class="mc"><span>${n}${k === 'esri' || k === 'ndvi' ? ' <small>(corrobora)</small>' : ''}</span><b>${f[k] == null ? '—' : hectares(f[k], 1)}</b></div>`).join('');
-    return wg('prio', 'Prioridad territorial', `<div class="cards2"><div class="mc" style="border-left:5px solid ${tone}"><span>Pérdida 2020–2025</span><b>${q.fmt(q.valor)}</b><small style="color:${tone};font-weight:700">${esc(q.clase)}</small></div><div class="mc"><span>Prioridad de visita</span><b>${esc(q.visita || '—')}</b><small>${q.visita === 'Muy alta' ? 'Alta y dentro de corredores' : 'con el aporte del corredor'}</small></div></div>
+    return wg('prio', 'Prioridad territorial', `<div class="cards2"><div class="mc" style="border-left:5px solid ${tone}"><span>Pérdida 2020–2025</span><b>${q.fmt(q.valor)}</b><small style="color:${window.CHCP.tintaTexto(tone)};font-weight:700">${esc(q.clase)}</small></div><div class="mc"><span>Prioridad de visita</span><b>${esc(q.visita || '—')}</b><small>${q.visita === 'Muy alta' ? 'Alta y dentro de corredores' : 'con el aporte del corredor'}</small></div></div>
       <div class="score"><div class="score-track"><i style="width:${escala}%;background:${tone}"></i></div><div class="score-scale"><span>0</span><span>0.2 Media</span><span>0.5 Alta</span><span>1.5 %/año</span></div></div>
       <div class="cards2"><div class="mc"><span>Bosque de 2020</span><b>${hectares(p.bosque_2020_ha, 0)}</b></div><div class="mc"><span>Con señal en el mismo píxel</span><b>${hectares(p.nucleo_ha, 1)}</b><small>${p.corroboracion_pct == null ? '' : `${number(p.corroboracion_pct, 0)} % corroborado por ESRI o NDVI`}</small></div></div>
       <div class="cards2">${fuentes}</div>${(p.avisos || []).map((a) => `<p class="note">${esc(a)}</p>`).join('')}<p class="note">Preevaluación indicativa: orienta la visita de campo; no estima la superficie de pérdida ni predice deforestación.</p>`,
@@ -164,7 +164,7 @@
     const tone = PRIORITY_COLORS[p.prioridad] || '#0a4393';
     const signals = Object.entries(p.senales || {}).map(([k, on]) => `<span class="chip ${on ? 'on' : ''}">${{ tmf: 'JRC TMF', hansen: 'Hansen', esri: 'ESRI', gedi: 'GEDI', ndvi: 'NDVI' }[k] || k}${on ? `, +${number(p.aportes?.[k] || 0, 1)}` : ''}</span>`).join('');
     const scoreBar = `<div class="score"><div class="score-track"><i style="width:${p.puntaje / p.puntaje_maximo * 100}%;background:${tone}"></i></div><div class="score-scale"><span>0</span><span>1.5 Media</span><span>3 Alta</span><span>6.5</span></div></div>`;
-    let html = wg('prio', 'Prioridad territorial', `<div class="cards2"><div class="mc" style="border-left:5px solid ${tone}"><span>Índice de indicios</span><b>${number(p.puntaje, 1)} / ${number(p.puntaje_maximo, 1)}</b><small style="color:${tone};font-weight:700">${esc(p.prioridad)}</small></div><div class="mc"><span>Prioridad de visita</span><b>${esc(p.prioridad_visita || '—')}</b><small>${esc(p.combinacion_territorial || '')}</small></div></div>${scoreBar}<div class="chips">${signals}</div><p class="note">Consistencia de fuentes: <b>${esc(p.consistencia || '—')}</b>. Preevaluación indicativa; no predice deforestación ni certifica cumplimiento.</p>`,
+    let html = wg('prio', 'Prioridad territorial', `<div class="cards2"><div class="mc" style="border-left:5px solid ${tone}"><span>Índice de indicios</span><b>${number(p.puntaje, 1)} / ${number(p.puntaje_maximo, 1)}</b><small style="color:${window.CHCP.tintaTexto(tone)};font-weight:700">${esc(p.prioridad)}</small></div><div class="mc"><span>Prioridad de visita</span><b>${esc(p.prioridad_visita || '—')}</b><small>${esc(p.combinacion_territorial || '')}</small></div></div>${scoreBar}<div class="chips">${signals}</div><p class="note">Consistencia de fuentes: <b>${esc(p.consistencia || '—')}</b>. Preevaluación indicativa; no predice deforestación ni certifica cumplimiento.</p>`,
       'Índice MT-2026.7: JRC 2.0 + Hansen 2.0 + ESRI 1.5 + GEDI 0.5 + NDVI 0.5 (máximo 6.5). La prioridad de visita añade hasta 1.5 puntos por valor estratégico del corredor.');
     const rows = jrcRows(u);
     html += wg('jrc', 'Dinámica del bosque (JRC TMF 2025)', `<div class="wg-row">${kv(rows)}${donut(rows, hectares(u.area_ha), 'área analizada')}</div>`,
@@ -212,7 +212,7 @@
     }
     const counts = {};
     subs().forEach((t) => { const k = t.preevaluacion?.prioridad_visita || '—'; counts[k] = (counts[k] || 0) + 1; });
-    const colors = { 'Muy alta': '#8b1e1e', Alta: '#c8321e', Media: '#f28e2b', Preventiva: '#3a7ca5', Baja: '#2e7d32' };
+    const colors = { 'Muy alta': '#8b1e1e', Alta: '#c8321e', Media: '#f28e2b', Preventiva: '#f2c230', Baja: '#2e7d32' };
     let html = wg('rank-prio', 'Ranking por puntaje de preevaluación', ranking(u, (t) => t.preevaluacion?.puntaje, (v) => `${number(v, 1)} pts`, 'puntaje de preevaluación'), 'Ordena las subcuencas por el índice de indicios MT-2026.7. Empates conservan el orden alfabético.');
     html += wg('dist-prio', 'Subcuencas por prioridad de visita', bars(VISIT_ORDER.filter((k) => counts[k]).map((k) => ({ label: k, value: counts[k], color: colors[k], me: k === u.preevaluacion?.prioridad_visita })), (v) => `${number(v, 0)}`));
     const top = subs().slice().sort((a, b) => (b.preevaluacion?.puntaje_visita || 0) - (a.preevaluacion?.puntaje_visita || 0)).slice(0, 8);

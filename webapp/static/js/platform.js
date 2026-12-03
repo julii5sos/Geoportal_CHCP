@@ -1145,7 +1145,7 @@
     const signalRows = Object.entries(result.signals).map(([key,active]) => ({label:labels[key],value:active ? result.contributions[key] : 0,formatted:active ? `Activa, +${number(result.contributions[key],1)}` : 'Sin señal',color:active ? colors[key] : '#c9d2df'}));
     const metrics = result.metrics;
     const signalCards = Object.entries(result.signals).map(([key,active]) => metric(labels[key], active ? 'Señal activa' : 'Sin señal', `${number(result.contributions[key],1)} de ${number(result.weights[key],1)} puntos`)).join('');
-    const priorityColor = {Alta:'#b42318',Media:'#e9a23b',Preventiva:'#3a7ca5',Baja:'#1f8a70'}[result.priority] || '#0a4393';
+    const priorityColor = {Alta:'#b42318',Media:'#e9a23b',Preventiva:'#a07c00',Baja:'#1f8a70'}[result.priority] || '#0a4393';
     $('#results-title').textContent = 'Preevaluación territorial';
     $('#results-subtitle').textContent = `${response.area.label}, diagnóstico multifuente`;
     const area = metrics.area_ha || 0;
