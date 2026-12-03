@@ -26,5 +26,19 @@
   "por_version": {
    "4": 54
   }
+ },
+ {
+  "inicio": "2026-12-03T07:15:49",
+  "fin": "2026-12-03T07:15:49",
+  "version_codigo": "a51e9ff04541",
+  "workflow_run": "47056397256",
+  "metodologia": "MT-2026.7-DIAGNOSTICO-INTEGRADO",
+  "version_datos": 4,
+  "territorios_procesados": 0,
+  "errores": [],
+  "estado": "completa",
+  "por_version": {
+   "4": 54
+  }
  }
 ]
