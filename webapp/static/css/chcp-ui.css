@@ -717,7 +717,8 @@ html.app #main-content:has(.pg) { overflow-y:auto; background:#f3f6fa; }
 /* Aviso al abrir el sitio como archivo (file://) */
 #chcp-file-aviso { position:sticky; top:0; z-index:5000; display:grid; gap:4px; padding:14px 20px; background:#fff4d6; border-bottom:2px solid #e0a800; color:#3a2c00; font-size:14px; line-height:1.45; }
 #chcp-file-aviso a { color:#1a4fa0; font-weight:700; }
-.foot .foot-links a { color:#fff; font-weight:700; text-decoration:underline; }
+.foot .foot-links a, .foot .foot-lic a { color:#fff; font-weight:700; text-decoration:underline; text-underline-offset:2px; }
+.foot .foot-links a:hover, .foot .foot-lic a:hover, .foot .foot-links a:focus-visible, .foot .foot-lic a:focus-visible { color:#ffd98a; }
 
 /* Plataforma SIG: el mapa manda. Resultados en un panel más estrecho que se oculta con la flecha
    y se vuelve a abrir con la pestaña «‹ Resultados» del borde derecho del mapa. */
