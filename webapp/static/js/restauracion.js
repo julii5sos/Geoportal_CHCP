@@ -90,6 +90,7 @@
     // Verde según la distancia a la red principal (con las aristas a hasta 1 km y los corredores propuestos).
     const dist = R.distanciaAPrincipal(r.red, st.aristasDist);
     st.clasesRedes = new Set([...r.red.values()].map((x) => R.claseDistanciaRed(x, dist)));
+    st.colorRed = new Map([...r.red].map(([id, x]) => [id, R.verdeRed(x, dist)]));  // también para el mapa de la ficha
     if (st.geo.contexto?.features?.length) {
       st.capas.contexto = L.geoJSON(st.geo.contexto, {
         style: (f) => { const red = r.red.get(f.properties.patch_id); return { color: st.unir?.has?.(f.properties.patch_id) ? '#f9a825' : '#455a64', weight: st.unir?.has?.(f.properties.patch_id) ? 4 : 0.8, dashArray: '3 3', fillColor: R.verdeRed(red ?? 0, dist), fillOpacity: 0.45 }; },
@@ -375,11 +376,12 @@
       barras(filasP.map(([n, x, c]) => ({ n, v: x.r.redes, c })), (v) => `${number(v, 0)} ${v === 1 ? 'red' : 'redes'}`),
       '', `Bosque SINIA 2021 | parches a ${number(st.umbral, 0)} m o menos forman una red`));
     // 2. Bosque en la red principal
-    const segs = filasP.map(([n, x]) => `<div class="rs-seg-fila"><span>${n}</span>${G ? G.segmentada([{ etiqueta: 'Red principal', valor: x.r.red_mayor_ha, color: '#1b7837' }, { etiqueta: 'Otras redes y parches aislados', valor: Math.max(0, x.r.area_total_ha ?? (x.r.red_mayor_ha / Math.max(x.r.red_mayor_pct, 1e-9) * 100) - x.r.red_mayor_ha), color: '#b2df8a' }]) : ''}<b>${pct(x.r.red_mayor_pct, 1)}</b></div>`).join('');
+    const segs = filasP.map(([n, x]) => `<div class="rs-seg-fila"><span>${n}</span>${G ? G.segmentada([{ etiqueta: 'Red principal', valor: x.r.red_mayor_ha, color: '#145A32' }, { etiqueta: 'Otras redes y parches aislados', valor: Math.max(0, x.r.area_total_ha ?? (x.r.red_mayor_ha / Math.max(x.r.red_mayor_pct, 1e-9) * 100) - x.r.red_mayor_ha), color: '#D6F0A2' }]) : ''}<b>${pct(x.r.red_mayor_pct, 1)}</b></div>`).join('');
+    const estado = (p) => (p >= 75 ? 'alta' : p >= 50 ? 'media' : 'baja');
     const dP = X.r.red_mayor_pct - base.r.red_mayor_pct;
     out.push(bloque('¿Cuánto del bosque está unido a la red principal?',
       `La red principal es el bloque de bosque conectado más grande: hoy reúne <b>${hectares(base.r.red_mayor_ha, 0)}</b>, el ${pct(base.r.red_mayor_pct, 1)} del bosque de la subcuenca. ${X.n ? (dP >= 0.05 ? `Con la propuesta ${st.esc} pasaría a <b>${pct(X.r.red_mayor_pct, 1)}</b> (${hectares(X.r.red_mayor_ha, 0)}).` : base.r.redes - X.r.redes > 0 ? `Con la propuesta ${st.esc} casi no cambia, porque las redes que se unen son pequeñas frente a la principal.` : `La propuesta ${st.esc} no cambia esta cifra: no une redes distintas, sino que acorta caminos dentro de la red (por eso sí mejora la conectividad).`) : ''} ${base.r.red_mayor_pct >= 95 ? 'Casi todo el bosque ya está unido: aquí restaurar sirve sobre todo para no dejar aislados los parches pequeños.' : 'Hay bastante bosque fuera de la red principal: unirlo es donde más se gana.'}`,
-      `<div class="rs-segs"><div class="rs-seg-ley"><span><i style="background:#1b7837"></i>Red principal</span><span><i style="background:#b2df8a"></i>Otras redes y parches aislados</span></div>${segs}</div>`, '', ''));
+      `<div class="rs-segs"><div class="rs-seg-ley"><span><i style="background:#145A32"></i>Red principal</span><span><i style="background:#D6F0A2"></i>Otras redes y parches aislados</span></div>${segs}</div><p class="rs-note">Conectividad estructural <b>${estado(base.r.red_mayor_pct)}</b> hoy${X.n && estado(X.r.red_mayor_pct) !== estado(base.r.red_mayor_pct) ? ` y <b>${estado(X.r.red_mayor_pct)}</b> con la propuesta ${st.esc}` : ''}. Alta: 75 % o más del bosque en la red principal; media: 50 a 75 %; baja: menos de 50 %. Aquí se cuenta también el bosque del margen de 1 km.</p>`, '', ''));
     // 3. Conectividad
     if (hay) {
       const ts = umbralesDisponibles();
@@ -473,7 +475,7 @@
     const linea = (ll) => `M${ll.map(([lat, lon]) => `${X(lon)},${Y(lat)}`).join('L')}`;
     return `<svg class="rs-ficha-mapa" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa esquemático de la propuesta">
       <rect width="${W}" height="${H}" fill="#f7f5ee"/>
-      ${parches.map((f) => `<path d="${d(f.geometry)}" fill="#2e7d32" fill-opacity="0.75" stroke="none"/>`).join('')}
+      ${parches.map((f) => `<path d="${d(f.geometry)}" fill="${st.colorRed?.get(f.properties.patch_id) || '#145A32'}" fill-opacity="0.85" stroke="#145A32" stroke-width="0.3"/>`).join('')}
       ${limite ? `<path d="${d(limite)}" fill="none" stroke="#37474f" stroke-width="1.6"/>` : ''}
       ${poligonos.map((g) => `<path d="${d(g)}" fill="#f2c94c" fill-opacity="0.8" stroke="#8a6d00" stroke-width="1.2"/>`).join('')}
       ${corredores.map((c) => `<path d="${linea(c.linea)}" fill="none" stroke="${c.color || COLOR_CORREDOR}" stroke-opacity="0.35" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="${linea(c.linea)}" fill="none" stroke="${!c.color || c.color === COLOR_CORREDOR ? '#e0b400' : c.color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}
@@ -2075,11 +2077,11 @@
   const caja = (c, borde = '#0b3d17', op = 0.85) => `<rect x="4" y="2" width="26" height="12" rx="2" fill="${c}" fill-opacity="${op}" stroke="${borde}" stroke-width="1"/>`;
   const item = (simbolo, titulo, nota, capa) => `<li>${capa ? `<button type="button" class="rs-lg-btn" data-capa="${capa}" aria-pressed="true" title="Mostrar u ocultar en el mapa">` : ''}${simbolo}<span><b>${titulo}</b>${nota ? `<small>${nota}</small>` : ''}</span>${capa ? '</button>' : ''}</li>`;
   const marcar = (clave, html) => html.replace('<li>', `<li data-si="${clave}">`);
-  const otrasRedes = `<svg class="rs-sym" viewBox="0 0 34 16" aria-hidden="true">${R.VERDES_RED.slice(1).map((c, k) => `<rect x="${2 + k * 10.5}" y="2" width="9.5" height="12" rx="1.5" fill="${c}" fill-opacity="0.8"/>`).join('')}</svg>`;
+  const otrasRedes = `<svg class="rs-sym" viewBox="0 0 34 16" aria-hidden="true">${R.VERDES_RED.slice(1).map((c, k) => `<rect x="${3 + k * 15}" y="2" width="13" height="12" rx="1.5" fill="${c}" fill-opacity="0.85" stroke="#3F9337" stroke-width="0.6"/>`).join('')}</svg>`;
   $('#rs-legend').innerHTML = `
     <div class="rs-lg-grupo"><h3>Bosque (SINIA 2021)</h3><ul>
       ${item(sim(caja(R.VERDES_RED[0])), 'Red principal', 'el conjunto de parches conectados más grande', 'parches')}
-      ${marcar('otras', item(otrasRedes, 'Otras redes, más claras cuanto más lejos', 'separadas de la principal: a 500 m o menos, a 1 km o menos, a más de 1 km', 'parches'))}
+      ${marcar('otras', item(otrasRedes, 'Otras redes, más claras cuanto más lejos', 'separadas de la principal: verde medio a 500 m o menos; verde claro, más lejos', 'parches'))}
       <li data-si="ampliada" hidden><button type="button" class="rs-lg-btn" data-capa="contexto" aria-pressed="true" title="Mostrar u ocultar en el mapa">${sim('<rect x="4" y="2" width="26" height="12" rx="2" fill="#1b7837" fill-opacity="0.3" stroke="#455a64" stroke-width="1" stroke-dasharray="3 2"/>')}<span><b>Bosque del margen exterior</b><small>hasta 1 km fuera de la subcuenca</small></span></button></li>
     </ul></div>
     <div class="rs-lg-grupo" data-modo="restaurar"><h3>Restauración</h3><ul>
