@@ -473,26 +473,24 @@
       ${parches.map((f) => `<path d="${d(f.geometry)}" fill="#2e7d32" fill-opacity="0.75" stroke="none"/>`).join('')}
       ${limite ? `<path d="${d(limite)}" fill="none" stroke="#37474f" stroke-width="1.6"/>` : ''}
       ${poligonos.map((g) => `<path d="${d(g)}" fill="#f2c94c" fill-opacity="0.8" stroke="#8a6d00" stroke-width="1.2"/>`).join('')}
-      ${corredores.map((c) => `<path d="${linea(c.linea)}" fill="none" stroke="#263238" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="${linea(c.linea)}" fill="none" stroke="${c.color || COLOR_CORREDOR}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}
+      ${corredores.map((c) => `<path d="${linea(c.linea)}" fill="none" stroke="${c.color || COLOR_CORREDOR}" stroke-opacity="0.35" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="${linea(c.linea)}" fill="none" stroke="${!c.color || c.color === COLOR_CORREDOR ? '#e0b400' : c.color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}
       ${corredores.filter((c) => c.n).map((c) => { const p = c.linea[Math.floor(c.linea.length / 2)]; return `<circle cx="${X(p[1])}" cy="${Y(p[0])}" r="9" fill="#1b5e20" stroke="#fff" stroke-width="1.5"/><text x="${X(p[1])}" y="${Number(Y(p[0])) + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${c.n}</text>`; }).join('')}
       ${llegada ? `<circle cx="${X(llegada[1])}" cy="${Y(llegada[0])}" r="7" fill="#7b1fa2" stroke="#fff" stroke-width="2"/>` : ''}
     </svg>`;
   }
   // Corredor propuesto: banda amarilla con halo y línea central oscura, para que resalte sobre el satélite y el bosque.
-  const COLOR_CORREDOR = '#ffe14d', COLOR_CORREDOR_CBM = '#b2ff59', TINTA_CORREDOR = '#263238';
+  const COLOR_CORREDOR = '#ffe14d', COLOR_CORREDOR_CBM = '#b2ff59';
   function trazoCorredor(linea, grosor, color = COLOR_CORREDOR, interactivo = true) {
-    // Línea fina y constante (5 px), sin importar el zoom: el ancho real del corredor se lee en la ficha y en el tooltip.
-    const g = 5;
+    // Línea fina y constante (3 px) con un halo suave, sin borde: el ancho real del corredor se lee en la ficha y en el tooltip.
     const o = (extra) => ({ lineJoin: 'round', lineCap: 'round', interactive: interactivo, ...extra });
     return [
-      L.polyline(linea, o({ color, weight: g + 7, opacity: 0.3 })),
-      L.polyline(linea, o({ color: TINTA_CORREDOR, weight: g + 2.5, opacity: 0.85 })),
-      L.polyline(linea, o({ color, weight: g, opacity: 1 })),
+      L.polyline(linea, o({ color, weight: 9, opacity: 0.25 })),
+      L.polyline(linea, o({ color, weight: 3, opacity: 1 })),
     ];
   }
   // Tramo que ya va por bosque existente: punteado amarillo sobre sombra oscura.
   function trazoPorBosque(linea, color = COLOR_CORREDOR) {
-    return [L.polyline(linea, { color: TINTA_CORREDOR, weight: 5, opacity: 0.55 }), L.polyline(linea, { color, weight: 2.5, dashArray: '2 6', opacity: 1, lineCap: 'round' })];
+    return [L.polyline(linea, { color, weight: 2, dashArray: '2 6', opacity: 1, lineCap: 'round' })];
   }
   const sinEtiquetas = (h) => String(h).replace(/<[^>]+>/g, '');
   function datosFicha() {
@@ -1127,7 +1125,7 @@
       const color = COLOR_PRIOR[e.prioridad];
       e.tramos.forEach((tr) => {
         if (tr.linea.length < 2) return;
-        if (tr.fuera) { const [halo, borde, cuerpo] = trazoCorredor(tr.linea, grosor, color); halo.options.interactive = borde.options.interactive = false; capas.push(halo, borde, cuerpo.bindTooltip(`<b>Corredor ${e.n}, prioridad ${e.prioridad}</b><br>${razonesPlan(e).join('<br>')}`, { sticky: true })); }
+        if (tr.fuera) { const [halo, cuerpo] = trazoCorredor(tr.linea, grosor, color); halo.options.interactive = false; capas.push(halo, cuerpo.bindTooltip(`<b>Corredor ${e.n}, prioridad ${e.prioridad}</b><br>${razonesPlan(e).join('<br>')}`, { sticky: true })); }
         else capas.push(...trazoPorBosque(tr.linea, color).map((l) => { l.options.interactive = false; return l; }));
       });
       if (e.n <= 15) {
@@ -1347,9 +1345,8 @@
       lineas.push(...ll);
       const principal = k === 0;
       // Misma línea amarilla que los corredores propuestos; las alternativas, punteadas.
-      if (principal) capas.push(L.polyline(ll, { color: COLOR_CORREDOR, weight: 12, opacity: 0.3, interactive: false, lineJoin: 'round' }));
-      capas.push(L.polyline(ll, { color: TINTA_CORREDOR, weight: principal ? 7.5 : 5.5, opacity: 0.85, interactive: false, lineJoin: 'round' }));
-      const linea = L.polyline(ll, { color: COLOR_CORREDOR, weight: principal ? 5 : 3, dashArray: principal ? null : '8 6', lineJoin: 'round' });
+      if (principal) capas.push(L.polyline(ll, { color: COLOR_CORREDOR, weight: 9, opacity: 0.25, interactive: false, lineJoin: 'round' }));
+      const linea = L.polyline(ll, { color: COLOR_CORREDOR, weight: principal ? 3 : 2, dashArray: principal ? null : '8 6', lineJoin: 'round' });
       linea.bindTooltip(`Ruta ${principal ? 'de menor costo' : 'alternativa'} al tramo ${esc(r.tramo.nombre)}: ${number(r.resumen.longitud_km, 1)} km, ${number(r.resumen.fuera_bosque_km, 1)} km fuera del bosque`);
       capas.push(linea);
       capas.push(L.circleMarker(ll[ll.length - 1], { radius: 6, color: '#fff', weight: 2, fillColor: '#7b1fa2', fillOpacity: 1 }).bindTooltip(`Llega al Corredor Mesoamericano, tramo ${esc(r.tramo.nombre)}`));
@@ -2085,13 +2082,13 @@
     <div class="rs-lg-grupo" data-modo="restaurar"><h3>Restauración</h3><ul>
       ${marcar('brechas', item(sim('<line x1="5" y1="8" x2="29" y2="8" stroke="#e53935" stroke-width="3" stroke-dasharray="5 4"/><circle cx="5" cy="8" r="3.2" fill="#e53935" stroke="#fff"/><circle cx="29" cy="8" r="3.2" fill="#e53935" stroke="#fff"/>'), 'Opción del asistente', 'tramo sin bosque que convendría cerrar; haga clic para añadirlo a su propuesta', 'candidatos'))}
       ${marcar('brechas', item(sim('<line x1="5" y1="8" x2="29" y2="8" stroke="#78909c" stroke-width="3" stroke-dasharray="1.5 4"/><circle cx="5" cy="8" r="3.2" fill="#78909c" stroke="#fff"/><circle cx="29" cy="8" r="3.2" fill="#78909c" stroke="#fff"/>'), 'Opción que cruza agua o zona construida', 'excluida de las prioridades', 'candidatos'))}
-      ${item(sim('<line x1="5" y1="8" x2="29" y2="8" stroke="#ffe14d" stroke-opacity="0.35" stroke-width="11" stroke-linecap="round"/><line x1="5" y1="8" x2="29" y2="8" stroke="#263238" stroke-width="7" stroke-linecap="round"/><line x1="5" y1="8" x2="29" y2="8" stroke="#ffe14d" stroke-width="4.5" stroke-linecap="round"/>'), 'Corredor propuesto', 'sigue el terreno: continua donde hay que restaurar, punteada donde usa bosque que ya existe', 'restaurado')}
+      ${item(sim('<line x1="5" y1="8" x2="29" y2="8" stroke="#ffe14d" stroke-opacity="0.4" stroke-width="9" stroke-linecap="round"/><line x1="5" y1="8" x2="29" y2="8" stroke="#e0b400" stroke-width="3" stroke-linecap="round"/>'), 'Corredor propuesto', 'sigue el terreno: continua donde hay que restaurar, punteada donde usa bosque que ya existe', 'restaurado')}
       <li data-si="clave" hidden>${sim('<rect x="4" y="2" width="26" height="12" rx="3" fill="#00e5ff" fill-opacity="0.15" stroke="#0b2a5c" stroke-width="4" stroke-opacity="0.7"/><rect x="4" y="2" width="26" height="12" rx="3" fill="none" stroke="#00e5ff" stroke-width="2"/>')}<span><b>Parche clave a conservar</b><small>su pérdida es la que más bajaría la conectividad</small></span></li>
       <li data-si="finca" hidden>${sim('<circle cx="17" cy="8" r="5.5" fill="#7b1fa2" stroke="#fff" stroke-width="2"/>')}<span><b>Llegada al Corredor Mesoamericano</b><small>donde el corredor de sus fincas toca el corredor</small></span></li>
     </ul></div>
     <div class="rs-lg-grupo" data-modo="rutas" hidden><h3>Rutas al corredor</h3><ul>
-      ${item(sim('<line x1="5" y1="8" x2="29" y2="8" stroke="#ffe14d" stroke-opacity="0.35" stroke-width="11" stroke-linecap="round"/><line x1="5" y1="8" x2="29" y2="8" stroke="#263238" stroke-width="7" stroke-linecap="round"/><line x1="5" y1="8" x2="29" y2="8" stroke="#ffe14d" stroke-width="4.5" stroke-linecap="round"/>'), 'Ruta de menor costo', 'evita agua y zonas sin bosque', 'rutas')}
-      ${item(sim('<line x1="3" y1="8" x2="31" y2="8" stroke="#263238" stroke-width="5"/><line x1="3" y1="8" x2="31" y2="8" stroke="#ffe14d" stroke-width="2.6" stroke-dasharray="6 4"/>'), 'Ruta a otro tramo', 'una opción por cada tramo del corredor', 'rutas')}
+      ${item(sim('<line x1="5" y1="8" x2="29" y2="8" stroke="#ffe14d" stroke-opacity="0.4" stroke-width="9" stroke-linecap="round"/><line x1="5" y1="8" x2="29" y2="8" stroke="#e0b400" stroke-width="3" stroke-linecap="round"/>'), 'Ruta de menor costo', 'evita agua y zonas sin bosque', 'rutas')}
+      ${item(sim('<line x1="3" y1="8" x2="31" y2="8" stroke="#e0b400" stroke-width="2" stroke-dasharray="6 4"/>'), 'Ruta a otro tramo', 'una opción por cada tramo del corredor', 'rutas')}
       ${item(sim('<rect x="2" y="3" width="30" height="10" rx="2" fill="#7b1fa2" fill-opacity="0.38"/>'), 'Zona de rutas alternativas', 'la ruta podría ir por cualquier parte de esta zona con un costo parecido', 'rutas')}
     </ul></div>
     <div class="rs-lg-grupo"><h3>Referencia</h3><ul>
