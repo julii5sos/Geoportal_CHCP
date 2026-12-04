@@ -683,47 +683,43 @@
    },
    "estructura_2021": null,
    "eri": {
-    "valor": 0.5671,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6262,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.3925365398322904,
-     "conectividad": 0.5563454985671055,
-     "estabilidad_topografica": 0.8959231406092307,
-     "proximidad_riparia": 0.5573131104465384
+     "integridad_estructural": 0.3925597767223389,
+     "conectividad": 0.8488129499861525,
+     "estabilidad_topografica": 0.8725531109366386,
+     "proximidad_riparia": 0.5105943572862102
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 3468.806204969509
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 53172.234011830755
+      "color": "#B42318",
+      "area_ha": 34224.49754744763
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 34220.136951898865
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 126184.45877483867
+      "area_ha": 192230.31387399943
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 107248.28672779801
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 44961.15635987285
+      "color": "#2E7D32",
+      "area_ha": 83288.4651303063
      }
     ],
     "pesos": {
@@ -732,13 +728,31 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": null,
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6136,
+     "maximo": 0.6388,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -797,7 +811,8 @@
     ],
     "errores": {},
     "rios": 749,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_metodo": "ERI-2026.2"
    },
    "riparia": {
     "longitud_cauces_km": 1969.6,
@@ -2694,47 +2709,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.6662,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.5958,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.47464203737408955,
-     "conectividad": 0.7963727735329351,
-     "estabilidad_topografica": 0.93001834759115,
-     "proximidad_riparia": 0.5750108963081171
+     "integridad_estructural": 0.47461117960029664,
+     "conectividad": 0.4713222968361601,
+     "estabilidad_topografica": 0.9153691213491131,
+     "proximidad_riparia": 0.6440935602609748
     },
-    "componente_limitante_etiqueta": "Integridad estructural",
+    "componente_limitante": "conectividad",
+    "componente_limitante_etiqueta": "Conectividad de la red de bosque",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 11.08578477677177
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 398.6372710868423
+      "color": "#B42318",
+      "area_ha": 880.9987988532777
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 961.6286889231299
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 1937.6026852516566
+      "area_ha": 7960.009147387136
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 4139.574899749198
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 3048.8529197632097
+      "color": "#2E7D32",
+      "area_ha": 212.3297105113694
      }
     ],
     "pesos": {
@@ -2743,13 +2754,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 7.82,
+     "parches": 75,
+     "uniones": 217,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.5878,
+     "maximo": 0.6038,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -2809,7 +2843,7 @@
     "errores": {},
     "rios": 30,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 22.1
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -3372,47 +3406,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.6996,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6629,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.5214562272796034,
-     "conectividad": 0.8969961050232874,
-     "estabilidad_topografica": 0.9043570591773461,
-     "proximidad_riparia": 0.5600399614246279
+     "integridad_estructural": 0.5225450956453643,
+     "conectividad": 0.9769595487033407,
+     "estabilidad_topografica": 0.8820898365217634,
+     "proximidad_riparia": 0.2966686983935958
     },
-    "componente_limitante_etiqueta": "Integridad estructural",
+    "componente_limitante": "proximidad_riparia",
+    "componente_limitante_etiqueta": "Proximidad riparia",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 0.0
+      "color": "#B42318",
+      "area_ha": 5.679934659286395
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 34.48960323922319
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 93.885192694851
+      "area_ha": 1171.2865257785481
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 865.8216127977653
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 337.46164711643667
+      "color": "#2E7D32",
+      "area_ha": 217.14750198310574
      }
     ],
     "pesos": {
@@ -3421,13 +3451,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 24.24,
+     "parches": 12,
+     "uniones": 16,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6524,
+     "maximo": 0.6734,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -3486,7 +3539,8 @@
     ],
     "errores": {},
     "rios": 2,
-    "rios_fuente": "HydroSHEDS · drenaje ≥ 10 km²"
+    "rios_fuente": "HydroSHEDS · drenaje ≥ 10 km²",
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -4025,47 +4079,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.6945,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6853,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.4965331114860707,
-     "conectividad": 0.8674261905315984,
-     "estabilidad_topografica": 0.8938506624721688,
-     "proximidad_riparia": 0.6255637353545054
+     "integridad_estructural": 0.49643206914362775,
+     "conectividad": 0.9789399700123664,
+     "estabilidad_topografica": 0.8782444511857901,
+     "proximidad_riparia": 0.45576370727971083
     },
-    "componente_limitante_etiqueta": "Integridad estructural",
+    "componente_limitante": "proximidad_riparia",
+    "componente_limitante_etiqueta": "Proximidad riparia",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 0.0
+      "color": "#B42318",
+      "area_ha": 1.1299965925539337
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 11.87996417658472
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 42.706823679980104
+      "area_ha": 386.1488355882314
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 292.59278958591756
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 103.80593125165676
+      "color": "#2E7D32",
+      "area_ha": 116.38964903305516
      }
     ],
     "pesos": {
@@ -4074,13 +4124,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 60.0,
+     "parches": 6,
+     "uniones": 9,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6751,
+     "maximo": 0.6955,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -4139,7 +4212,8 @@
     ],
     "errores": {},
     "rios": 3,
-    "rios_fuente": "HydroSHEDS · drenaje ≥ 10 km²"
+    "rios_fuente": "HydroSHEDS · drenaje ≥ 10 km²",
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -4677,47 +4751,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.6833,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.688,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.4315400947037138,
-     "conectividad": 0.7771215490374696,
-     "estabilidad_topografica": 0.9647134401973291,
-     "proximidad_riparia": 0.7249533979890886
+     "integridad_estructural": 0.4305998975833771,
+     "conectividad": 0.940658776411892,
+     "estabilidad_topografica": 0.9514229796989635,
+     "proximidad_riparia": 0.5591329441318311
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 0.0
+      "color": "#B42318",
+      "area_ha": 3.269935808563628
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 18.79963094831688
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 95.07474544048308
+      "area_ha": 511.40996061639464
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 345.0828121937957
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 147.63565806337434
+      "color": "#2E7D32",
+      "area_ha": 197.39612495732726
      }
     ],
     "pesos": {
@@ -4726,13 +4796,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 40.0,
+     "parches": 6,
+     "uniones": 6,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6741,
+     "maximo": 0.7018,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -4791,7 +4884,8 @@
     ],
     "errores": {},
     "rios": 3,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -5342,47 +5436,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.5826,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.5776,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.3493032155187199,
-     "conectividad": 0.5445811742968489,
-     "estabilidad_topografica": 0.9521059132502685,
-     "proximidad_riparia": 0.6689881722281551
+     "integridad_estructural": 0.34939231550470123,
+     "conectividad": 0.9451029636449761,
+     "estabilidad_topografica": 0.933590713205626,
+     "proximidad_riparia": 0.1615523066347647
     },
-    "componente_limitante_etiqueta": "Integridad estructural",
+    "componente_limitante": "proximidad_riparia",
+    "componente_limitante_etiqueta": "Proximidad riparia",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 19.548674712461583
+      "color": "#B42318",
+      "area_ha": 53.16140263693283
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 182.87482506049486
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 347.47142132403815
+      "area_ha": 640.1168891629177
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 383.27244391254357
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 16.694177210330963
+      "color": "#2E7D32",
+      "area_ha": 13.480355672420139
      }
     ],
     "pesos": {
@@ -5391,13 +5481,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 52.78,
+     "parches": 9,
+     "uniones": 19,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.5653,
+     "maximo": 0.5899,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -5456,7 +5569,8 @@
     ],
     "errores": {},
     "rios": 0,
-    "rios_fuente": "HydroSHEDS · drenaje ≥ 10 km²"
+    "rios_fuente": "HydroSHEDS · drenaje ≥ 10 km²",
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -5952,47 +6066,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.7709,
-    "clase": "Muy alta",
-    "color": "#00544D",
-    "lectura": "Condición ecológica comparativamente favorable dentro del modelo.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.7084,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.6122252330461428,
-     "conectividad": 0.9898124522988503,
-     "estabilidad_topografica": 0.9217769500269036,
-     "proximidad_riparia": 0.6239316335178515
+     "integridad_estructural": 0.6113890999055962,
+     "conectividad": 0.9967543522187083,
+     "estabilidad_topografica": 0.908611893805646,
+     "proximidad_riparia": 0.3174757220837919
     },
-    "componente_limitante_etiqueta": "Integridad estructural",
+    "componente_limitante": "proximidad_riparia",
+    "componente_limitante_etiqueta": "Proximidad riparia",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
+      "clave": "baja",
+      "clase": "Baja",
       "color": "#B42318",
       "area_ha": 0.0
      },
      {
-      "clave": "baja",
-      "clase": "Baja",
+      "clave": "intermedia",
+      "clase": "Intermedia",
       "color": "#F79009",
-      "area_ha": 0.0
+      "area_ha": 3.200003722526439
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 1.7351074821808758
+      "area_ha": 478.4105565293355
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 203.59786711393622
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 410.16335462098016
+      "color": "#2E7D32",
+      "area_ha": 217.42025292240572
      }
     ],
     "pesos": {
@@ -6001,13 +6111,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 100.0,
+     "parches": 2,
+     "uniones": 1,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6986,
+     "maximo": 0.7182,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -6066,7 +6199,8 @@
     ],
     "errores": {},
     "rios": 1,
-    "rios_fuente": "HydroSHEDS · drenaje ≥ 10 km²"
+    "rios_fuente": "HydroSHEDS · drenaje ≥ 10 km²",
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -6605,47 +6739,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.7399,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.7112,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.5617160861607519,
-     "conectividad": 0.9276621541032789,
-     "estabilidad_topografica": 0.9357244758168055,
-     "proximidad_riparia": 0.6214431829927575
+     "integridad_estructural": 0.5614935961471441,
+     "conectividad": 0.9906453966631747,
+     "estabilidad_topografica": 0.918372026704807,
+     "proximidad_riparia": 0.41694847286225695
     },
-    "componente_limitante_etiqueta": "Integridad estructural",
+    "componente_limitante": "proximidad_riparia",
+    "componente_limitante_etiqueta": "Proximidad riparia",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 1.9877457875831455
+      "color": "#B42318",
+      "area_ha": 3.9400111290016997
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 28.600080784124014
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 56.25402702046375
+      "area_ha": 926.9926183942349
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 599.1387642233981
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 756.5583268569966
+      "color": "#2E7D32",
+      "area_ha": 591.8016716099507
      }
     ],
     "pesos": {
@@ -6654,13 +6784,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 46.67,
+     "parches": 6,
+     "uniones": 7,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.7019,
+     "maximo": 0.7206,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -6719,7 +6872,8 @@
     ],
     "errores": {},
     "rios": 3,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -7277,47 +7431,43 @@
     "corredor_nombre": null
    },
    "eri": {
-    "valor": 0.4482,
-    "clase": "Media",
-    "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.474,
+    "clase": "Intermedia",
+    "color": "#F79009",
+    "lectura": "Entre baja y moderada (tramo que el artículo de referencia no define); conviene revisar los componentes más débiles.",
     "componentes": {
-     "integridad_estructural": 0.22465901572981012,
-     "conectividad": 0.286738746811878,
-     "estabilidad_topografica": 0.8886413787690639,
-     "proximidad_riparia": 0.6009257402604586
+     "integridad_estructural": 0.22579627289169069,
+     "conectividad": 0.8132961490901613,
+     "estabilidad_topografica": 0.8634691608134294,
+     "proximidad_riparia": 0.09458089656543019
     },
-    "componente_limitante_etiqueta": "Integridad estructural",
+    "componente_limitante": "proximidad_riparia",
+    "componente_limitante_etiqueta": "Proximidad riparia",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 29.964510649092055
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 932.0791418533697
+      "color": "#B42318",
+      "area_ha": 769.5548587247388
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 920.5938496569397
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 1423.6185888458697
+      "area_ha": 1165.5622130617414
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 294.7235467298357
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 0.7950417399406433
+      "color": "#2E7D32",
+      "area_ha": 12.33991755894703
      }
     ],
     "pesos": {
@@ -7326,13 +7476,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 7.19,
+     "parches": 92,
+     "uniones": 301,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.4606,
+     "maximo": 0.4873,
+     "clases": [
+      "Intermedia"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -7392,7 +7565,7 @@
     "errores": {},
     "rios": 1,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 11.5
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -7955,47 +8128,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.7042,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6496,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.5116736752473063,
-     "conectividad": 0.8950514924715688,
-     "estabilidad_topografica": 0.9175175647963388,
-     "proximidad_riparia": 0.5890573181650613
+     "integridad_estructural": 0.5090462980326534,
+     "conectividad": 0.9737818576292776,
+     "estabilidad_topografica": 0.8950372945050884,
+     "proximidad_riparia": 0.2448234302050674
     },
-    "componente_limitante_etiqueta": "Integridad estructural",
+    "componente_limitante": "proximidad_riparia",
+    "componente_limitante_etiqueta": "Proximidad riparia",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 0.0
+      "color": "#B42318",
+      "area_ha": 9.175806012738665
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 83.88436405880601
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 191.6174634568831
+      "area_ha": 2129.9365138904473
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 1332.952273539936
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 763.683935636866
+      "color": "#2E7D32",
+      "area_ha": 287.7052612552937
      }
     ],
     "pesos": {
@@ -8004,13 +8173,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 10.8,
+     "parches": 30,
+     "uniones": 47,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6388,
+     "maximo": 0.6604,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -8070,7 +8262,7 @@
     "errores": {},
     "rios": 6,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -8627,47 +8819,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.7011,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.716,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.5725555049550344,
-     "conectividad": 0.8416872233304402,
-     "estabilidad_topografica": 0.9232067046770979,
-     "proximidad_riparia": 0.5281353767369138
+     "integridad_estructural": 0.5696974124395833,
+     "conectividad": 0.9951484997633476,
+     "estabilidad_topografica": 0.8958462818731118,
+     "proximidad_riparia": 0.44310922159903743
     },
+    "componente_limitante": "proximidad_riparia",
     "componente_limitante_etiqueta": "Proximidad riparia",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 0.0
+      "color": "#B42318",
+      "area_ha": 1.1299977549819962
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 15.069970059804142
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 114.55857359895518
+      "area_ha": 1109.5277956505965
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 1051.0431498041341
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 431.9090360982745
+      "color": "#2E7D32",
+      "area_ha": 635.4687374853178
      }
     ],
     "pesos": {
@@ -8676,13 +8864,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 47.22,
+     "parches": 9,
+     "uniones": 17,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.7067,
+     "maximo": 0.7253,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -8741,7 +8952,8 @@
     ],
     "errores": {},
     "rios": 1,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -9309,47 +9521,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.6942,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.7362,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.5283170409525293,
-     "conectividad": 0.8506222152065097,
-     "estabilidad_topografica": 0.9182948047428139,
-     "proximidad_riparia": 0.5650616217555141
+     "integridad_estructural": 0.5289740622964367,
+     "conectividad": 0.9799604064094818,
+     "estabilidad_topografica": 0.9019819373879677,
+     "proximidad_riparia": 0.6282673947543291
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 4.101901601342594
+      "color": "#B42318",
+      "area_ha": 0.09999949007551179
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 37.97980633067938
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 499.7592401371285
+      "area_ha": 1723.7812099726648
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 1626.3780848863078
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 1037.07731776518
+      "color": "#2E7D32",
+      "area_ha": 1610.0517899097852
      }
     ],
     "pesos": {
@@ -9358,13 +9566,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 21.21,
+     "parches": 22,
+     "uniones": 49,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.725,
+     "maximo": 0.7473,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -9424,7 +9655,7 @@
     "errores": {},
     "rios": 8,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 12.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -9993,47 +10224,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.6348,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6776,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.42426349657469603,
-     "conectividad": 0.7384560505761394,
-     "estabilidad_topografica": 0.9315015054614875,
-     "proximidad_riparia": 0.577112101172224
+     "integridad_estructural": 0.4247491805750577,
+     "conectividad": 0.9253552995102676,
+     "estabilidad_topografica": 0.9112058020377723,
+     "proximidad_riparia": 0.5768282536789853
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 47.959192948481615
+      "color": "#B42318",
+      "area_ha": 88.47085366439146
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 390.34376646726076
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 1972.7691753791821
+      "area_ha": 3721.145905720625
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 3131.772172760261
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 696.1363217082678
+      "color": "#2E7D32",
+      "area_ha": 1944.5987636340267
      }
     ],
     "pesos": {
@@ -10042,13 +10269,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 5.38,
+     "parches": 133,
+     "uniones": 472,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.664,
+     "maximo": 0.6912,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -10108,7 +10358,7 @@
     "errores": {},
     "rios": 17,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 13.6
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -10672,47 +10922,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.6867,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.749,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.5188398951511171,
-     "conectividad": 0.8328831567262568,
-     "estabilidad_topografica": 0.9265789477199328,
-     "proximidad_riparia": 0.5578959743703227
+     "integridad_estructural": 0.519313494175546,
+     "conectividad": 0.9736355082343748,
+     "estabilidad_topografica": 0.9139129191232137,
+     "proximidad_riparia": 0.7053540748221485
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 23.50013051594005
+      "color": "#B42318",
+      "area_ha": 9.069954653237357
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 40.789796064559184
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 519.1822172076091
+      "area_ha": 1115.2944238980842
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 1252.4774287396788
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 878.2688285007195
+      "color": "#2E7D32",
+      "area_ha": 1686.9815656521375
      }
     ],
     "pesos": {
@@ -10721,13 +10967,37 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 30.77,
+     "parches": 14,
+     "uniones": 28,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.7367,
+     "maximo": 0.7614,
+     "clases": [
+      "Alta",
+      "Moderada"
+     ],
+     "estable": false
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -10787,7 +11057,7 @@
     "errores": {},
     "rios": 12,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -11278,47 +11548,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.7643,
-    "clase": "Muy alta",
-    "color": "#00544D",
-    "lectura": "Condición ecológica comparativamente favorable dentro del modelo.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6864,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.5972188425658206,
-     "conectividad": 0.9733924990605786,
-     "estabilidad_topografica": 0.9160919699181205,
-     "proximidad_riparia": 0.6437101615581835
+     "integridad_estructural": 0.5950166258308232,
+     "conectividad": 0.9939191246486099,
+     "estabilidad_topografica": 0.8992077343521191,
+     "proximidad_riparia": 0.2489357104342859
     },
-    "componente_limitante_etiqueta": "Integridad estructural",
+    "componente_limitante": "proximidad_riparia",
+    "componente_limitante_etiqueta": "Proximidad riparia",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 0.0
+      "color": "#B42318",
+      "area_ha": 0.09000015453547283
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 6.440011057871611
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 7.0084975008871035
+      "area_ha": 429.7007378210297
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 157.8733179106432
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 324.3625164819698
+      "color": "#2E7D32",
+      "area_ha": 129.30022201596262
      }
     ],
     "pesos": {
@@ -11327,13 +11593,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 100.0,
+     "parches": 2,
+     "uniones": 1,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6754,
+     "maximo": 0.6973,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -11392,7 +11681,8 @@
     ],
     "errores": {},
     "rios": 2,
-    "rios_fuente": "HydroSHEDS · drenaje ≥ 10 km²"
+    "rios_fuente": "HydroSHEDS · drenaje ≥ 10 km²",
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -11960,47 +12250,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.5992,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.7109,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.5113632131243551,
-     "conectividad": 0.6059203144034799,
-     "estabilidad_topografica": 0.8271218179059815,
-     "proximidad_riparia": 0.5165136123807073
+     "integridad_estructural": 0.5047812762889272,
+     "conectividad": 0.9905323307808834,
+     "estabilidad_topografica": 0.7892197435129104,
+     "proximidad_riparia": 0.6437711549020658
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 176.76391482563582
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 1369.6077677796866
+      "color": "#B42318",
+      "area_ha": 24.649986408368548
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 301.76983360865626
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 2560.7530097084896
+      "area_ha": 5885.436754858766
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 3701.1144313036198
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 2062.024202168455
+      "color": "#2E7D32",
+      "area_ha": 4421.337562141022
      }
     ],
     "pesos": {
@@ -12009,13 +12295,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 10.51,
+     "parches": 60,
+     "uniones": 186,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6998,
+     "maximo": 0.722,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -12075,7 +12384,7 @@
     "errores": {},
     "rios": 38,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 20.1
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -12565,47 +12874,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.7336,
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.7776,
     "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "color": "#2E7D32",
+    "lectura": "Bosque estructuralmente íntegro, conectado y estable dentro del modelo.",
     "componentes": {
-     "integridad_estructural": 0.5846735097591107,
-     "conectividad": 0.9272651059671733,
-     "estabilidad_topografica": 0.9241406661881262,
-     "proximidad_riparia": 0.561846634800384
+     "integridad_estructural": 0.5838071337451681,
+     "conectividad": 0.9932936499217743,
+     "estabilidad_topografica": 0.906006750108406,
+     "proximidad_riparia": 0.7188590717130263
     },
-    "componente_limitante_etiqueta": "Proximidad riparia",
+    "componente_limitante": "integridad_estructural",
+    "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 0.0
+      "color": "#B42318",
+      "area_ha": 0.539992303984475
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 7.679890545556978
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 14.557274515956053
+      "area_ha": 287.3359048646279
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 539.2436701267374
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 402.37804300738327
+      "color": "#2E7D32",
+      "area_ha": 824.3382514622258
      }
     ],
     "pesos": {
@@ -12614,13 +12919,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 100.0,
+     "parches": 2,
+     "uniones": 1,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.7672,
+     "maximo": 0.7881,
+     "clases": [
+      "Alta"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -12679,7 +13007,8 @@
     ],
     "errores": {},
     "rios": 6,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -13155,47 +13484,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.7554,
-    "clase": "Muy alta",
-    "color": "#00544D",
-    "lectura": "Condición ecológica comparativamente favorable dentro del modelo.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.7802,
+    "clase": "Alta",
+    "color": "#2E7D32",
+    "lectura": "Bosque estructuralmente íntegro, conectado y estable dentro del modelo.",
     "componentes": {
-     "integridad_estructural": 0.6166919717750888,
-     "conectividad": 0.9878587545742488,
-     "estabilidad_topografica": 0.9350327775302579,
-     "proximidad_riparia": 0.5277960270653256
+     "integridad_estructural": 0.6164236352540743,
+     "conectividad": 0.9999121226275558,
+     "estabilidad_topografica": 0.9219516963061006,
+     "proximidad_riparia": 0.6506089681101654
     },
-    "componente_limitante_etiqueta": "Proximidad riparia",
+    "componente_limitante": "integridad_estructural",
+    "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
+      "clave": "baja",
+      "clase": "Baja",
       "color": "#B42318",
       "area_ha": 0.0
      },
      {
-      "clave": "baja",
-      "clase": "Baja",
+      "clave": "intermedia",
+      "clase": "Intermedia",
       "color": "#F79009",
       "area_ha": 0.0
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 1.5893594622612
+      "area_ha": 279.3169601890421
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 368.445912978462
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 512.8511944588492
+      "color": "#2E7D32",
+      "area_ha": 712.8722417999583
      }
     ],
     "pesos": {
@@ -13204,13 +13529,31 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": null,
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.7714,
+     "maximo": 0.7891,
+     "clases": [
+      "Alta"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -13269,7 +13612,8 @@
     ],
     "errores": {},
     "rios": 2,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -13833,47 +14177,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.6049,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6615,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.3715346848809069,
-     "conectividad": 0.683511730130209,
-     "estabilidad_topografica": 0.93471962402937,
-     "proximidad_riparia": 0.5852920737720565
+     "integridad_estructural": 0.3721274227229455,
+     "conectividad": 0.9071236864130086,
+     "estabilidad_topografica": 0.9184454867774586,
+     "proximidad_riparia": 0.6039409208246976
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 29.90478621744642
+      "color": "#B42318",
+      "area_ha": 7.429921931274135
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 52.649446794291144
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 428.28646817628055
+      "area_ha": 885.780692799908
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 556.415355578591
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 74.20805332941168
+      "color": "#2E7D32",
+      "area_ha": 251.56735669591308
      }
     ],
     "pesos": {
@@ -13882,13 +14222,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 32.5,
+     "parches": 16,
+     "uniones": 39,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6459,
+     "maximo": 0.6771,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -13947,7 +14310,8 @@
     ],
     "errores": {},
     "rios": 5,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -14505,47 +14869,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.4481,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.5557,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.20530258699414045,
-     "conectividad": 0.2986693168558978,
-     "estabilidad_topografica": 0.9335018876159281,
-     "proximidad_riparia": 0.5745431246109649
+     "integridad_estructural": 0.20732734307746564,
+     "conectividad": 0.8064335348092633,
+     "estabilidad_topografica": 0.9150225903684884,
+     "proximidad_riparia": 0.49246941210125117
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 93.0248387427891
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 2210.359206908124
+      "color": "#B42318",
+      "area_ha": 897.3258305611923
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 1746.1818863379676
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 4287.060576658155
+      "area_ha": 4255.020228980527
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 577.9907900438589
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 0.0
+      "color": "#2E7D32",
+      "area_ha": 605.5671862223945
      }
     ],
     "pesos": {
@@ -14554,13 +14914,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 3.29,
+     "parches": 205,
+     "uniones": 688,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.5369,
+     "maximo": 0.5744,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -14620,7 +15003,7 @@
     "errores": {},
     "rios": 13,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 15.8
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -15188,47 +15571,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.5556,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6919,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.4985178269288842,
-     "conectividad": 0.4705053452727157,
-     "estabilidad_topografica": 0.7779242684710531,
-     "proximidad_riparia": 0.5396766736506796
+     "integridad_estructural": 0.49468404187324355,
+     "conectividad": 0.9991683296056969,
+     "estabilidad_topografica": 0.7335837630065103,
+     "proximidad_riparia": 0.6114324496048696
     },
-    "componente_limitante_etiqueta": "Conectividad del bosque",
+    "componente_limitante": "integridad_estructural",
+    "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 668.9384305804384
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 7303.892836066787
+      "color": "#B42318",
+      "area_ha": 41.619850988714035
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 1256.6155009475692
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 8604.903459262146
+      "area_ha": 20384.64701697883
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 7480.4580353732235
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 6361.001940794316
+      "color": "#2E7D32",
+      "area_ha": 10632.481932593028
      }
     ],
     "pesos": {
@@ -15237,13 +15616,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 30.0,
+     "parches": 16,
+     "uniones": 36,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6813,
+     "maximo": 0.7026,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -15303,7 +15705,7 @@
     "errores": {},
     "rios": 146,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -15780,47 +16182,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.532,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6483,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.5030971468490081,
-     "conectividad": 0.4307288501473008,
-     "estabilidad_topografica": 0.7382092230939008,
-     "proximidad_riparia": 0.5028409432267996
+     "integridad_estructural": 0.49536876288377985,
+     "conectividad": 0.9998163309623335,
+     "estabilidad_topografica": 0.6963232716911764,
+     "proximidad_riparia": 0.4283006770978855
     },
-    "componente_limitante_etiqueta": "Conectividad del bosque",
+    "componente_limitante": "proximidad_riparia",
+    "componente_limitante_etiqueta": "Proximidad riparia",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 152.41695756210996
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 1134.2182470515659
+      "color": "#B42318",
+      "area_ha": 17.039938728194887
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 688.1475255755464
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 1153.0011389512642
+      "area_ha": 2747.470120712493
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 1202.3408630055549
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 577.0810144637145
+      "color": "#2E7D32",
+      "area_ha": 1234.2055620730873
      }
     ],
     "pesos": {
@@ -15829,13 +16227,31 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": null,
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6365,
+     "maximo": 0.66,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -15895,7 +16311,7 @@
     "errores": {},
     "rios": 6,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 16.8
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -16464,47 +16880,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.5674,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.5972,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.3543938126001258,
-     "conectividad": 0.5685206876259964,
-     "estabilidad_topografica": 0.9080630609355681,
-     "proximidad_riparia": 0.5981867216647097
+     "integridad_estructural": 0.3550104658444378,
+     "conectividad": 0.8327658142708969,
+     "estabilidad_topografica": 0.8881702556667906,
+     "proximidad_riparia": 0.43579730055622745
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 6.12014495788836
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 707.8317427441185
+      "color": "#B42318",
+      "area_ha": 953.7572545705273
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 1110.4668034756473
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 3524.1798809411457
+      "area_ha": 4189.227941135124
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 2553.1661397017706
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 562.7087383938772
+      "color": "#2E7D32",
+      "area_ha": 1460.0057973132816
      }
     ],
     "pesos": {
@@ -16513,13 +16925,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 5.25,
+     "parches": 140,
+     "uniones": 511,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.5842,
+     "maximo": 0.6103,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -16579,7 +17014,7 @@
     "errores": {},
     "rios": 11,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -17153,47 +17588,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.5104,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.5602,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.2853034349454487,
-     "conectividad": 0.45371455832784546,
-     "estabilidad_topografica": 0.9327854784236287,
-     "proximidad_riparia": 0.5525455846139475
+     "integridad_estructural": 0.28600879136450835,
+     "conectividad": 0.799349532908637,
+     "estabilidad_topografica": 0.909002721155285,
+     "proximidad_riparia": 0.3922769792422644
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 84.26341391521342
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 1252.416954748771
+      "color": "#B42318",
+      "area_ha": 1086.6806894247086
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 1070.630679242073
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 2719.9606433487406
+      "area_ha": 3241.742056664018
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 1624.652874183188
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 94.57603937971825
+      "color": "#2E7D32",
+      "area_ha": 726.4004608515003
      }
     ],
     "pesos": {
@@ -17202,13 +17633,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 4.81,
+     "parches": 145,
+     "uniones": 502,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.5454,
+     "maximo": 0.575,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -17268,7 +17722,7 @@
     "errores": {},
     "rios": 4,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 17.1
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -17825,47 +18279,43 @@
     "corredor_nombre": null
    },
    "eri": {
-    "valor": 0.6047,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.661,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.40267615489252706,
-     "conectividad": 0.6972046759790853,
-     "estabilidad_topografica": 0.8912428707107972,
-     "proximidad_riparia": 0.5561674706568959
+     "integridad_estructural": 0.40273852061042154,
+     "conectividad": 0.9463118225579326,
+     "estabilidad_topografica": 0.86443690712398,
+     "proximidad_riparia": 0.55306809193133
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.2525585174560547
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 69.22676039770538
+      "color": "#B42318",
+      "area_ha": 32.50993918740957
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 275.13948532832575
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 1495.3418034530164
+      "area_ha": 2729.554894136748
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 1978.7436784891515
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 116.0653914809227
+      "color": "#2E7D32",
+      "area_ha": 881.0983518310235
      }
     ],
     "pesos": {
@@ -17874,13 +18324,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 6.38,
+     "parches": 130,
+     "uniones": 535,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6471,
+     "maximo": 0.6749,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -17940,7 +18413,7 @@
     "errores": {},
     "rios": 12,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 13.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -18503,47 +18976,43 @@
     "corredor_nombre": "Corredor Victoriano Lorenzo"
    },
    "eri": {
-    "valor": 0.5834,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.63,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.3926964985649759,
-     "conectividad": 0.6245630752843696,
-     "estabilidad_topografica": 0.8793907764424194,
-     "proximidad_riparia": 0.5697873884499767
+     "integridad_estructural": 0.3879750346947275,
+     "conectividad": 0.9445610694283225,
+     "estabilidad_topografica": 0.8533248430476597,
+     "proximidad_riparia": 0.43676824728020797
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 28.244411561535856
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 773.5996990180483
+      "color": "#B42318",
+      "area_ha": 462.3200502843504
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 2259.067231892895
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 9547.098791724558
+      "area_ha": 14860.518946807351
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 8607.275589998328
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 632.786818550381
+      "color": "#2E7D32",
+      "area_ha": 3438.781734274962
      }
     ],
     "pesos": {
@@ -18552,13 +19021,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 1.43,
+     "parches": 768,
+     "uniones": 4199,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6169,
+     "maximo": 0.643,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -18618,7 +19110,7 @@
     "errores": {},
     "rios": 45,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -19108,47 +19600,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.7549,
-    "clase": "Muy alta",
-    "color": "#00544D",
-    "lectura": "Condición ecológica comparativamente favorable dentro del modelo.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.8003,
+    "clase": "Alta",
+    "color": "#2E7D32",
+    "lectura": "Bosque estructuralmente íntegro, conectado y estable dentro del modelo.",
     "componentes": {
-     "integridad_estructural": 0.614242178431852,
-     "conectividad": 0.9708574788620553,
-     "estabilidad_topografica": 0.9208347809889686,
-     "proximidad_riparia": 0.5653843948823906
+     "integridad_estructural": 0.6155005254169277,
+     "conectividad": 0.9998547344238448,
+     "estabilidad_topografica": 0.9045863452832839,
+     "proximidad_riparia": 0.769940786928916
     },
-    "componente_limitante_etiqueta": "Proximidad riparia",
+    "componente_limitante": "integridad_estructural",
+    "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
+      "clave": "baja",
+      "clase": "Baja",
       "color": "#B42318",
       "area_ha": 0.0
      },
      {
-      "clave": "baja",
-      "clase": "Baja",
+      "clave": "intermedia",
+      "clase": "Intermedia",
       "color": "#F79009",
-      "area_ha": 0.0
+      "area_ha": 0.3900159895136133
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 0.15270534590178847
+      "area_ha": 46.89192243152136
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 109.52843726055293
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 198.93066947904288
+      "color": "#2E7D32",
+      "area_ha": 331.2835816568582
      }
     ],
     "pesos": {
@@ -19157,13 +19645,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 100.0,
+     "parches": 2,
+     "uniones": 1,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.7903,
+     "maximo": 0.8102,
+     "clases": [
+      "Alta"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -19222,7 +19733,8 @@
     ],
     "errores": {},
     "rios": 2,
-    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000"
+    "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -19678,47 +20190,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.7719,
-    "clase": "Muy alta",
-    "color": "#00544D",
-    "lectura": "Condición ecológica comparativamente favorable dentro del modelo.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.7815,
+    "clase": "Alta",
+    "color": "#2E7D32",
+    "lectura": "Bosque estructuralmente íntegro, conectado y estable dentro del modelo.",
     "componentes": {
-     "integridad_estructural": 0.6426521792780645,
-     "conectividad": 0.9852665643001063,
-     "estabilidad_topografica": 0.9441015695657552,
-     "proximidad_riparia": 0.5593511747246288
+     "integridad_estructural": 0.6417668349166571,
+     "conectividad": 0.9977250077478823,
+     "estabilidad_topografica": 0.9281480325163892,
+     "proximidad_riparia": 0.6091072617925261
     },
+    "componente_limitante": "proximidad_riparia",
     "componente_limitante_etiqueta": "Proximidad riparia",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 0.0
+      "color": "#B42318",
+      "area_ha": 0.12999871750325115
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 3.249967937581278
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 26.650959819905896
+      "area_ha": 1002.3001118514127
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 1040.0735669659632
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 2099.432723596516
+      "color": "#2E7D32",
+      "area_ha": 2378.5465345516004
      }
     ],
     "pesos": {
@@ -19727,13 +20235,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 40.0,
+     "parches": 5,
+     "uniones": 4,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.774,
+     "maximo": 0.789,
+     "clases": [
+      "Alta"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -19793,7 +20324,7 @@
     "errores": {},
     "rios": 6,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -20344,47 +20875,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.7525,
-    "clase": "Muy alta",
-    "color": "#00544D",
-    "lectura": "Condición ecológica comparativamente favorable dentro del modelo.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.7733,
+    "clase": "Alta",
+    "color": "#2E7D32",
+    "lectura": "Bosque estructuralmente íntegro, conectado y estable dentro del modelo.",
     "componentes": {
-     "integridad_estructural": 0.6091663180867857,
-     "conectividad": 0.9337677272874791,
-     "estabilidad_topografica": 0.9422204331321927,
-     "proximidad_riparia": 0.586887888133226
+     "integridad_estructural": 0.6095676566001317,
+     "conectividad": 0.997798877845197,
+     "estabilidad_topografica": 0.9215740303093246,
+     "proximidad_riparia": 0.6307515393032848
     },
-    "componente_limitante_etiqueta": "Proximidad riparia",
+    "componente_limitante": "integridad_estructural",
+    "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 0.0
+      "color": "#B42318",
+      "area_ha": 0.08999993843810448
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 11.289992277402218
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 33.33054115935868
+      "area_ha": 783.3594641652614
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 845.1054298795907
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 1399.8496592757747
+      "color": "#2E7D32",
+      "area_ha": 1776.3187849597084
      }
     ],
     "pesos": {
@@ -20393,13 +20920,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 53.57,
+     "parches": 8,
+     "uniones": 15,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.7644,
+     "maximo": 0.7821,
+     "clases": [
+      "Alta"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -20459,7 +21009,7 @@
     "errores": {},
     "rios": 4,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -21023,47 +21573,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.5877,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6072,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.3754876522604293,
-     "conectividad": 0.6626531017889143,
-     "estabilidad_topografica": 0.9173532852176648,
-     "proximidad_riparia": 0.5355480386653917
+     "integridad_estructural": 0.37753803640078193,
+     "conectividad": 0.9227266851075574,
+     "estabilidad_topografica": 0.8979447734968671,
+     "proximidad_riparia": 0.32413540095082505
     },
-    "componente_limitante_etiqueta": "Integridad estructural",
+    "componente_limitante": "proximidad_riparia",
+    "componente_limitante_etiqueta": "Proximidad riparia",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 178.8404546515614
+      "color": "#B42318",
+      "area_ha": 342.38088766046485
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 1121.602907880067
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 4466.515047595546
+      "area_ha": 6729.077445880389
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 3749.0129148184096
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 258.11626143455504
+      "color": "#2E7D32",
+      "area_ha": 861.692234032788
      }
     ],
     "pesos": {
@@ -21072,13 +21618,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 3.53,
+     "parches": 213,
+     "uniones": 797,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.5949,
+     "maximo": 0.6196,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -21138,7 +21707,7 @@
     "errores": {},
     "rios": 4,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 22.7
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -21706,47 +22275,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.6749,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.7443,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.5270525786819926,
-     "conectividad": 0.8390578594032375,
-     "estabilidad_topografica": 0.8907704386825434,
-     "proximidad_riparia": 0.5127111118448093
+     "integridad_estructural": 0.5258523787640098,
+     "conectividad": 0.9752720986854437,
+     "estabilidad_topografica": 0.8686210386641776,
+     "proximidad_riparia": 0.713601773303075
     },
-    "componente_limitante_etiqueta": "Proximidad riparia",
+    "componente_limitante": "integridad_estructural",
+    "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 3.9697381258010864
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 149.92744107036032
+      "color": "#B42318",
+      "area_ha": 21.880020768761835
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 179.5601704405336
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 2334.8449794640715
+      "area_ha": 5586.105302393989
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 6930.932394318487
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 3160.949403867302
+      "color": "#2E7D32",
+      "area_ha": 7438.777060970863
      }
     ],
     "pesos": {
@@ -21755,13 +22320,37 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 3.95,
+     "parches": 153,
+     "uniones": 459,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.7325,
+     "maximo": 0.7561,
+     "clases": [
+      "Alta",
+      "Moderada"
+     ],
+     "estable": false
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -21821,7 +22410,7 @@
     "errores": {},
     "rios": 62,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 25.9
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -22385,47 +22974,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.6551,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.7151,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.48305943889844016,
-     "conectividad": 0.692155718022704,
-     "estabilidad_topografica": 0.9657651637769475,
-     "proximidad_riparia": 0.5994161159682574
+     "integridad_estructural": 0.48054623480746633,
+     "conectividad": 0.9757447323651156,
+     "estabilidad_topografica": 0.9529522684901295,
+     "proximidad_riparia": 0.5616897434242711
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 23.907419384694563
+      "color": "#B42318",
+      "area_ha": 0.7499964072146196
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 20.709900791219695
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 288.9322743504655
+      "area_ha": 809.2061235761898
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 595.651069567951
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 292.04336237112665
+      "color": "#2E7D32",
+      "area_ha": 552.5673529794432
      }
     ],
     "pesos": {
@@ -22434,13 +23019,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 37.78,
+     "parches": 10,
+     "uniones": 17,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.7024,
+     "maximo": 0.7277,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -22500,7 +23108,7 @@
     "errores": {},
     "rios": 1,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -23068,47 +23676,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.7383,
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.7628,
     "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "color": "#2E7D32",
+    "lectura": "Bosque estructuralmente íntegro, conectado y estable dentro del modelo.",
     "componentes": {
-     "integridad_estructural": 0.577834933108038,
-     "conectividad": 0.9149244047776767,
-     "estabilidad_topografica": 0.924937429392281,
-     "proximidad_riparia": 0.6118994814032777
+     "integridad_estructural": 0.576747147924237,
+     "conectividad": 0.9797355570406073,
+     "estabilidad_topografica": 0.9071648978605111,
+     "proximidad_riparia": 0.673051344126253
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 35.476650391840465
+      "color": "#B42318",
+      "area_ha": 8.789924494183213
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 29.599745736953707
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 156.58644570836833
+      "area_ha": 1037.3110894546223
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 1123.629697368659
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 1452.1803229287555
+      "color": "#2E7D32",
+      "area_ha": 1891.4937519900443
      }
     ],
     "pesos": {
@@ -23117,13 +23721,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 24.6,
+     "parches": 32,
+     "uniones": 122,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.7528,
+     "maximo": 0.7729,
+     "clases": [
+      "Alta"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -23183,7 +23810,7 @@
     "errores": {},
     "rios": 13,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -23733,47 +24360,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.7321,
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.7635,
     "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "color": "#2E7D32",
+    "lectura": "Bosque estructuralmente íntegro, conectado y estable dentro del modelo.",
     "componentes": {
-     "integridad_estructural": 0.6285170373117961,
-     "conectividad": 0.897669087224026,
-     "estabilidad_topografica": 0.8899312761292828,
-     "proximidad_riparia": 0.548807065205258
+     "integridad_estructural": 0.6249847890019695,
+     "conectividad": 0.9897403783525774,
+     "estabilidad_topografica": 0.8714203757803657,
+     "proximidad_riparia": 0.6151263762876809
     },
+    "componente_limitante": "proximidad_riparia",
     "componente_limitante_etiqueta": "Proximidad riparia",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.4081062732958326
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 198.44254939439253
+      "color": "#B42318",
+      "area_ha": 3.630004927350527
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 275.91037451936194
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 602.4430924478697
+      "area_ha": 2682.2336408505244
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 3250.330990260023
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 4592.265603074138
+      "color": "#2E7D32",
+      "area_ha": 6119.038305951982
      }
     ],
     "pesos": {
@@ -23782,13 +24405,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 52.38,
+     "parches": 7,
+     "uniones": 11,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.7559,
+     "maximo": 0.771,
+     "clases": [
+      "Alta"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -23848,7 +24494,7 @@
     "errores": {},
     "rios": 29,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -24406,47 +25052,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.4956,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.5821,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.27109135099755655,
-     "conectividad": 0.3807920684787555,
-     "estabilidad_topografica": 0.9215749586996819,
-     "proximidad_riparia": 0.6062312896326594
+     "integridad_estructural": 0.27345824277372355,
+     "conectividad": 0.7732657778459845,
+     "estabilidad_topografica": 0.8978787156159073,
+     "proximidad_riparia": 0.567247992197331
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 112.01396989238027
+      "color": "#B42318",
+      "area_ha": 96.8103371489944
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 107.79037538777096
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 694.0621999371289
+      "area_ha": 692.4424114807323
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 76.1242284286256
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 0.0
+      "color": "#2E7D32",
+      "area_ha": 67.56023528340111
      }
     ],
     "pesos": {
@@ -24455,13 +25097,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 15.64,
+     "parches": 40,
+     "uniones": 122,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.5654,
+     "maximo": 0.5987,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -24521,7 +25186,7 @@
     "errores": {},
     "rios": 1,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -25079,47 +25744,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.4969,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.5954,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.2694049345587335,
-     "conectividad": 0.3967892318988873,
-     "estabilidad_topografica": 0.9386203089854779,
-     "proximidad_riparia": 0.5785585836342811
+     "integridad_estructural": 0.2708836695410325,
+     "conectividad": 0.8692892313641386,
+     "estabilidad_topografica": 0.9182385227397176,
+     "proximidad_riparia": 0.49807071866249253
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 12.507758225179186
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 717.5645310030266
+      "color": "#B42318",
+      "area_ha": 248.21869789748027
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 683.4664146804885
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 2359.1524927887253
+      "area_ha": 2730.755675036267
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 743.6899475097657
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 27.82524275779724
+      "color": "#2E7D32",
+      "area_ha": 503.1773604385389
      }
     ],
     "pesos": {
@@ -25128,13 +25789,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 6.93,
+     "parches": 82,
+     "uniones": 230,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.5779,
+     "maximo": 0.6129,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -25194,7 +25878,7 @@
     "errores": {},
     "rios": 2,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -25726,47 +26410,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.7369,
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.7775,
     "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "color": "#2E7D32",
+    "lectura": "Bosque estructuralmente íntegro, conectado y estable dentro del modelo.",
     "componentes": {
-     "integridad_estructural": 0.5816704427080076,
-     "conectividad": 0.9428770490706582,
-     "estabilidad_topografica": 0.9366263371845122,
-     "proximidad_riparia": 0.5512779784723087
+     "integridad_estructural": 0.5818480580703923,
+     "conectividad": 0.9947928426776407,
+     "estabilidad_topografica": 0.9243637499732328,
+     "proximidad_riparia": 0.7016149993812205
     },
-    "componente_limitante_etiqueta": "Proximidad riparia",
+    "componente_limitante": "integridad_estructural",
+    "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 0.0
+      "color": "#B42318",
+      "area_ha": 0.5400000365493892
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 21.7800014741587
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 110.64327230056128
+      "area_ha": 1059.840071734268
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 1826.542810327867
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 1756.402608271908
+      "color": "#2E7D32",
+      "area_ha": 2835.3001919045983
      }
     ],
     "pesos": {
@@ -25775,13 +26455,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 50.0,
+     "parches": 5,
+     "uniones": 5,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.767,
+     "maximo": 0.7881,
+     "clases": [
+      "Alta"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -25841,7 +26544,7 @@
     "errores": {},
     "rios": 15,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -26405,47 +27108,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.4986,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.5551,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.2712288733218492,
-     "conectividad": 0.3576895401231497,
-     "estabilidad_topografica": 0.9469590018176455,
-     "proximidad_riparia": 0.6245065566937186
+     "integridad_estructural": 0.27194047773045005,
+     "conectividad": 0.8574200906539157,
+     "estabilidad_topografica": 0.924083797709135,
+     "proximidad_riparia": 0.3039485927059942
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 92.78340737749551
+      "color": "#B42318",
+      "area_ha": 52.079128366666154
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 150.247485351221
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 220.44723054123855
+      "area_ha": 239.965983758619
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 98.33679006754183
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 0.0
+      "color": "#2E7D32",
+      "area_ha": 52.77911665116435
      }
     ],
     "pesos": {
@@ -26454,13 +27153,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 29.37,
+     "parches": 28,
+     "uniones": 111,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.5399,
+     "maximo": 0.5704,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -26520,7 +27242,7 @@
     "errores": {},
     "rios": 3,
     "rios_fuente": "HydroSHEDS · drenaje ≥ 10 km²",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -27083,47 +27805,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.633,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6979,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.4337992861138141,
-     "conectividad": 0.6979469509373006,
-     "estabilidad_topografica": 0.9223930898084844,
-     "proximidad_riparia": 0.6107963187033381
+     "integridad_estructural": 0.43433894461927924,
+     "conectividad": 0.9321920365859552,
+     "estabilidad_topografica": 0.9057074950983054,
+     "proximidad_riparia": 0.6584350989069173
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 9.269899842785852
+      "color": "#B42318",
+      "area_ha": 20.599911416926723
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 97.09958245551383
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 493.0613311942886
+      "area_ha": 783.3266315641364
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 787.0517717134716
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 137.25962369067994
+      "color": "#2E7D32",
+      "area_ha": 664.1371440989182
      }
     ],
     "pesos": {
@@ -27132,13 +27850,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 15.68,
+     "parches": 61,
+     "uniones": 287,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6837,
+     "maximo": 0.7121,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -27198,7 +27939,7 @@
     "errores": {},
     "rios": 4,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -27762,47 +28503,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.6281,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6847,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.4171087050658118,
-     "conectividad": 0.7298905700680388,
-     "estabilidad_topografica": 0.9416367693661175,
-     "proximidad_riparia": 0.5567971610744695
+     "integridad_estructural": 0.41864239640987366,
+     "conectividad": 0.9404457472255376,
+     "estabilidad_topografica": 0.9254817339060786,
+     "proximidad_riparia": 0.5897411364757079
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 61.65541950324003
+      "color": "#B42318",
+      "area_ha": 49.020755063357505
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 304.10468410377433
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 1424.7755236230648
+      "area_ha": 2411.36714212415
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 1932.1434738890798
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 537.579949593544
+      "color": "#2E7D32",
+      "area_ha": 1442.5322192257004
      }
     ],
     "pesos": {
@@ -27811,13 +28548,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 9.61,
+     "parches": 68,
+     "uniones": 219,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6704,
+     "maximo": 0.699,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -27877,7 +28637,7 @@
     "errores": {},
     "rios": 18,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -28434,47 +29194,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.5256,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6733,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.39121135713684235,
-     "conectividad": 0.5064684383961714,
-     "estabilidad_topografica": 0.9282064123065571,
-     "proximidad_riparia": 0.3821133059127499
+     "integridad_estructural": 0.38766979077396735,
+     "conectividad": 0.790856249781841,
+     "estabilidad_topografica": 0.8916478387135394,
+     "proximidad_riparia": 0.8078022001383603
     },
-    "componente_limitante_etiqueta": "Proximidad riparia",
+    "componente_limitante": "integridad_estructural",
+    "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 41.61462189543481
+      "color": "#B42318",
+      "area_ha": 29.63046500919683
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 47.64074765569143
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 269.5750802156973
+      "area_ha": 251.74395077337866
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 88.64280858039857
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 0.0
+      "color": "#2E7D32",
+      "area_ha": 221.7534801143907
      }
     ],
     "pesos": {
@@ -28483,13 +29239,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 47.22,
+     "parches": 9,
+     "uniones": 17,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6579,
+     "maximo": 0.6887,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -28549,7 +29328,7 @@
     "errores": {},
     "rios": 5,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -29113,47 +29892,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.664,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.7048,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.42216090334540185,
-     "conectividad": 0.802058634513008,
-     "estabilidad_topografica": 0.9420100695236743,
-     "proximidad_riparia": 0.6364384008200717
+     "integridad_estructural": 0.4234540690741036,
+     "conectividad": 0.9559227366348291,
+     "estabilidad_topografica": 0.9207718948739428,
+     "proximidad_riparia": 0.667468310584165
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 0.0
+      "color": "#B42318",
+      "area_ha": 3.6099720710167227
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 57.28955677245098
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 311.98763337813176
+      "area_ha": 1069.62172474283
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 1170.5446098142977
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 228.0387096435416
+      "color": "#2E7D32",
+      "area_ha": 719.1444362525418
      }
     ],
     "pesos": {
@@ -29162,13 +29937,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 18.27,
+     "parches": 43,
+     "uniones": 165,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6897,
+     "maximo": 0.72,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -29228,7 +30026,7 @@
     "errores": {},
     "rios": 8,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -29704,47 +30502,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.7509,
-    "clase": "Muy alta",
-    "color": "#00544D",
-    "lectura": "Condición ecológica comparativamente favorable dentro del modelo.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.7874,
+    "clase": "Alta",
+    "color": "#2E7D32",
+    "lectura": "Bosque estructuralmente íntegro, conectado y estable dentro del modelo.",
     "componentes": {
-     "integridad_estructural": 0.6247116954244502,
-     "conectividad": 0.8925048922118135,
-     "estabilidad_topografica": 0.9293400453283439,
-     "proximidad_riparia": 0.6162239128067653
+     "integridad_estructural": 0.6259056952617645,
+     "conectividad": 0.9999603739618436,
+     "estabilidad_topografica": 0.908533887228775,
+     "proximidad_riparia": 0.6830442587947497
     },
-    "componente_limitante_etiqueta": "Proximidad riparia",
+    "componente_limitante": "integridad_estructural",
+    "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
+      "clave": "baja",
+      "clase": "Baja",
       "color": "#B42318",
       "area_ha": 0.0
      },
      {
-      "clave": "baja",
-      "clase": "Baja",
+      "clave": "intermedia",
+      "clase": "Intermedia",
       "color": "#F79009",
       "area_ha": 0.0
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 6.944972440074472
+      "area_ha": 200.99097537761574
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 272.9919849152659
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 430.12622588195046
+      "color": "#2E7D32",
+      "area_ha": 580.2628159242514
      }
     ],
     "pesos": {
@@ -29753,13 +30547,31 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": null,
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.7787,
+     "maximo": 0.7961,
+     "clases": [
+      "Alta"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -29819,7 +30631,7 @@
     "errores": {},
     "rios": 2,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -30340,47 +31152,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.5846,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.7105,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.5163583554541874,
-     "conectividad": 0.5142147782690425,
-     "estabilidad_topografica": 0.8162027526774875,
-     "proximidad_riparia": 0.5602222230439796
+     "integridad_estructural": 0.5085066489223427,
+     "conectividad": 0.9961165617356175,
+     "estabilidad_topografica": 0.7734238462320333,
+     "proximidad_riparia": 0.6440739114324726
     },
-    "componente_limitante_etiqueta": "Conectividad del bosque",
+    "componente_limitante": "integridad_estructural",
+    "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 43.45078275717941
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 2365.110893596389
+      "color": "#B42318",
+      "area_ha": 99.47034162789093
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 689.1323668043478
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 5096.18820131059
+      "area_ha": 8725.589967775812
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 4340.054119203835
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 3044.108613243757
+      "color": "#2E7D32",
+      "area_ha": 6528.052420399325
      }
     ],
     "pesos": {
@@ -30389,13 +31197,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 13.05,
+     "parches": 29,
+     "uniones": 53,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6996,
+     "maximo": 0.7214,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -30455,7 +31286,7 @@
     "errores": {},
     "rios": 66,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -31013,47 +31844,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.473,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.5916,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.24383012558270475,
-     "conectividad": 0.39717024396621864,
-     "estabilidad_topografica": 0.9249202333201325,
-     "proximidad_riparia": 0.517053726098607
+     "integridad_estructural": 0.24599574622611767,
+     "conectividad": 0.7498671694694364,
+     "estabilidad_topografica": 0.9076915952183421,
+     "proximidad_riparia": 0.6825542827161242
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 2.2381760136753908
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 648.1009799354217
+      "color": "#B42318",
+      "area_ha": 210.62517339943352
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 556.9391504012435
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 1953.918376060561
+      "area_ha": 1991.3053677604073
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 303.6270472124511
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 0.0
+      "color": "#2E7D32",
+      "area_ha": 362.96650362337823
      }
     ],
     "pesos": {
@@ -31062,13 +31889,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 8.04,
+     "parches": 62,
+     "uniones": 152,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.573,
+     "maximo": 0.6102,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -31128,7 +31978,7 @@
     "errores": {},
     "rios": 14,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -31673,47 +32523,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.4318,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6436,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.3898325239645568,
-     "conectividad": 0.2004496498638385,
-     "estabilidad_topografica": 0.6964697958742485,
-     "proximidad_riparia": 0.5295879813708412
+     "integridad_estructural": 0.387822917465051,
+     "conectividad": 0.997018116582565,
+     "estabilidad_topografica": 0.6457367181236925,
+     "proximidad_riparia": 0.6473884125667527
     },
-    "componente_limitante_etiqueta": "Conectividad del bosque",
+    "componente_limitante": "integridad_estructural",
+    "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 254.43473531311633
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 3359.125564089474
+      "color": "#B42318",
+      "area_ha": 5.300020028991981
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 505.0019084228208
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 2937.264888287524
+      "area_ha": 6592.824914554402
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 1042.80718693406
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 48.10758688590106
+      "color": "#2E7D32",
+      "area_ha": 1157.4843741806865
      }
     ],
     "pesos": {
@@ -31722,13 +32568,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 80.95,
+     "parches": 7,
+     "uniones": 17,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6298,
+     "maximo": 0.6574,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -31788,7 +32657,7 @@
     "errores": {},
     "rios": 38,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -32356,47 +33225,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.6861,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.7336,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.5076221621150648,
-     "conectividad": 0.8577037375123475,
-     "estabilidad_topografica": 0.9012131126386075,
-     "proximidad_riparia": 0.5686033381993877
+     "integridad_estructural": 0.508043717282492,
+     "conectividad": 0.9788976089302198,
+     "estabilidad_topografica": 0.8803782940542905,
+     "proximidad_riparia": 0.6748179195372049
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
+      "clave": "baja",
+      "clase": "Baja",
       "color": "#B42318",
       "area_ha": 0.0
      },
      {
-      "clave": "baja",
-      "clase": "Baja",
+      "clave": "intermedia",
+      "clase": "Intermedia",
       "color": "#F79009",
-      "area_ha": 1.5883424282073975
+      "area_ha": 9.009921499679823
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 144.14840796414546
+      "area_ha": 602.9747464902264
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 595.7861413357307
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 270.7492276942029
+      "color": "#2E7D32",
+      "area_ha": 530.0853815499753
      }
     ],
     "pesos": {
@@ -32405,13 +33270,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 31.0,
+     "parches": 25,
+     "uniones": 93,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.7214,
+     "maximo": 0.7457,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -32471,7 +33359,7 @@
     "errores": {},
     "rios": 3,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -33029,47 +33917,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.4866,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6241,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.26786926359227714,
-     "conectividad": 0.39023893087390443,
-     "estabilidad_topografica": 0.9321444640440505,
-     "proximidad_riparia": 0.544102538810111
+     "integridad_estructural": 0.2682832888545303,
+     "conectividad": 0.8860168690317696,
+     "estabilidad_topografica": 0.9118326580031432,
+     "proximidad_riparia": 0.6318871125637012
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 5.109902756120644
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 651.6981158555722
+      "color": "#B42318",
+      "area_ha": 52.83991290864809
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 440.5292739145864
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 2363.6596814239756
+      "area_ha": 2778.2454208639583
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 540.6023815337348
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 0.0
+      "color": "#2E7D32",
+      "area_ha": 550.4690927105131
      }
     ],
     "pesos": {
@@ -33078,13 +33962,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 5.99,
+     "parches": 121,
+     "uniones": 435,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.605,
+     "maximo": 0.6433,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -33144,7 +34051,7 @@
     "errores": {},
     "rios": 14,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -33708,47 +34615,43 @@
     "corredor_nombre": "Corredor Victoriano Lorenzo"
    },
    "eri": {
-    "valor": 0.5494,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6131,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.36191639937275577,
-     "conectividad": 0.5762850348271316,
-     "estabilidad_topografica": 0.8627126164800798,
-     "proximidad_riparia": 0.5308177755151698
+     "integridad_estructural": 0.3623876020467007,
+     "conectividad": 0.9085806069911063,
+     "estabilidad_topografica": 0.8378201531369335,
+     "proximidad_riparia": 0.45800026850483605
     },
+    "componente_limitante": "integridad_estructural",
     "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 220.1616308424987
-     },
-     {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 2314.8487289452078
+      "color": "#B42318",
+      "area_ha": 1053.3322976597872
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 2663.96493317186
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 9149.412326305988
+      "area_ha": 13217.432887421483
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 6489.168974267973
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 901.3266296882255
+      "color": "#2E7D32",
+      "area_ha": 3065.7057942531724
      }
     ],
     "pesos": {
@@ -33757,13 +34660,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 1.6,
+     "parches": 613,
+     "uniones": 3010,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.5996,
+     "maximo": 0.6266,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -33823,7 +34749,7 @@
     "errores": {},
     "rios": 46,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -34392,47 +35318,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.619,
-    "clase": "Alta",
-    "color": "#76B72A",
-    "lectura": "La mayoría de los componentes conserva una condición favorable.",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6544,
+    "clase": "Moderada",
+    "color": "#F2C94C",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.4412783845562007,
-     "conectividad": 0.7500115687591928,
-     "estabilidad_topografica": 0.928594382308413,
-     "proximidad_riparia": 0.4564626845544143
+     "integridad_estructural": 0.44431705049184045,
+     "conectividad": 0.9425288759197634,
+     "estabilidad_topografica": 0.9031287711418999,
+     "proximidad_riparia": 0.41321055639173576
     },
-    "componente_limitante_etiqueta": "Integridad estructural",
+    "componente_limitante": "proximidad_riparia",
+    "componente_limitante_etiqueta": "Proximidad riparia",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 0.0
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 98.44721996690716
+      "color": "#B42318",
+      "area_ha": 95.64047764296407
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 563.1828126198715
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 2509.8629774369438
+      "area_ha": 5698.658459959477
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 3562.495414724064
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 398.38241453848644
+      "color": "#2E7D32",
+      "area_ha": 1564.5278134877683
      }
     ],
     "pesos": {
@@ -34441,13 +35363,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 3.48,
+     "parches": 220,
+     "uniones": 838,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6431,
+     "maximo": 0.6657,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -34507,7 +35452,7 @@
     "errores": {},
     "rios": 31,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -35086,47 +36031,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.5857,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.6197,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.421612804220211,
-     "conectividad": 0.6248864056957169,
-     "estabilidad_topografica": 0.9372529686417314,
-     "proximidad_riparia": 0.47246050021802233
+     "integridad_estructural": 0.4234761809708605,
+     "conectividad": 0.8501181594420544,
+     "estabilidad_topografica": 0.9137804833730211,
+     "proximidad_riparia": 0.3809655522072618
     },
-    "componente_limitante_etiqueta": "Integridad estructural",
+    "componente_limitante": "proximidad_riparia",
+    "componente_limitante_etiqueta": "Proximidad riparia",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 57.051745313756626
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 3583.1487524876406
+      "color": "#B42318",
+      "area_ha": 3651.66343886408
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 5381.822399245017
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 13728.869743016901
+      "area_ha": 30653.458824825942
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 16749.995462158142
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 4282.726397414069
+      "color": "#2E7D32",
+      "area_ha": 8652.451248970632
      }
     ],
     "pesos": {
@@ -35135,13 +36076,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 0.55,
+     "parches": 1288,
+     "uniones": 4520,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.6091,
+     "maximo": 0.6303,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -35201,7 +36165,7 @@
     "errores": {},
     "rios": 99,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -35683,47 +36647,43 @@
     "corredor_nombre": "Corredor del Canal de Panamá"
    },
    "eri": {
-    "valor": 0.4111,
-    "clase": "Media",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.5846,
+    "clase": "Moderada",
     "color": "#F2C94C",
-    "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+    "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     "componentes": {
-     "integridad_estructural": 0.08413126992693047,
-     "conectividad": 0.06679882109165192,
-     "estabilidad_topografica": 0.9378455386817589,
-     "proximidad_riparia": 0.88678420824126
+     "integridad_estructural": 0.08511273504690327,
+     "conectividad": 0.8101536874263234,
+     "estabilidad_topografica": 0.9022940437416184,
+     "proximidad_riparia": 0.8588349884144045
     },
-    "componente_limitante_etiqueta": "Conectividad del bosque",
+    "componente_limitante": "integridad_estructural",
+    "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
      {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
+      "clave": "baja",
+      "clase": "Baja",
       "color": "#B42318",
       "area_ha": 0.0
      },
      {
-      "clave": "baja",
-      "clase": "Baja",
+      "clave": "intermedia",
+      "clase": "Intermedia",
       "color": "#F79009",
-      "area_ha": 4.012098421769983
+      "area_ha": 2.8700255816259963
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 5.5988467375437425
+      "area_ha": 18.61016587946334
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 0.0
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 0.0
+      "color": "#2E7D32",
+      "area_ha": 1.3800123005727787
      }
     ],
     "pesos": {
@@ -35732,13 +36692,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 100.0,
+     "parches": 2,
+     "uniones": 1,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.5577,
+     "maximo": 0.6114,
+     "clases": [
+      "Moderada"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -35798,7 +36781,7 @@
     "errores": {},
     "rios": 1,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [],
    "riparia": {
