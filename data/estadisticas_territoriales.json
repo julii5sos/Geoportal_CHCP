@@ -208,34 +208,46 @@
    "maximo": 1.0,
    "paleta": [
     "#B42318",
+    "#B42318",
+    "#B42318",
+    "#B42318",
+    "#B42318",
+    "#B42318",
+    "#B42318",
+    "#B42318",
+    "#F79009",
     "#F79009",
     "#F2C94C",
-    "#76B72A",
-    "#00544D"
+    "#F2C94C",
+    "#F2C94C",
+    "#F2C94C",
+    "#F2C94C",
+    "#2E7D32",
+    "#2E7D32",
+    "#2E7D32",
+    "#2E7D32",
+    "#2E7D32",
+    "#2E7D32"
    ],
    "leyenda": [
     {
      "color": "#B42318",
-     "etiqueta": "Muy baja"
-    },
-    {
-     "color": "#F79009",
      "etiqueta": "Baja"
     },
     {
+     "color": "#F79009",
+     "etiqueta": "Intermedia"
+    },
+    {
      "color": "#F2C94C",
-     "etiqueta": "Media"
+     "etiqueta": "Moderada"
     },
     {
-     "color": "#76B72A",
+     "color": "#2E7D32",
      "etiqueta": "Alta"
-    },
-    {
-     "color": "#00544D",
-     "etiqueta": "Muy alta"
     }
    ],
-   "lectura": "Integridad 35 %, conectividad local 25 %, estabilidad del relieve 20 % y cercanía a ríos 20 %. Indicativo, sin validación de campo."
+   "lectura": "Malaperdas y Soler (2026): integridad 35 %, conectividad de la red de bosque 25 %, estabilidad del relieve 20 % y cercanía a ríos 20 %. Indicativo, sin validación de campo."
   },
   {
    "clave": "coincidencia",
@@ -1267,47 +1279,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.3848,
-    "clase": "Baja",
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.4844,
+    "clase": "Intermedia",
     "color": "#F79009",
-    "lectura": "Persisten limitaciones importantes en uno o varios componentes.",
+    "lectura": "Entre baja y moderada (tramo que el artículo de referencia no define); conviene revisar los componentes más débiles.",
     "componentes": {
-     "integridad_estructural": 0.0669052796739002,
-     "conectividad": 0.06318377498417531,
-     "estabilidad_topografica": 0.9930446492767967,
-     "proximidad_riparia": 0.7347642808877298
+     "integridad_estructural": 0.06046912814956311,
+     "conectividad": 0.5516296880336611,
+     "estabilidad_topografica": 0.9674188117954122,
+     "proximidad_riparia": 0.6590364927395436
     },
-    "componente_limitante_etiqueta": "Conectividad del bosque",
+    "componente_limitante": "integridad_estructural",
+    "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 69.7976153046477
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 2404.8578725179013
+      "color": "#B42318",
+      "area_ha": 1148.8086516800158
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 1318.7284522505788
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 958.0774321796854
+      "area_ha": 2015.5076344631304
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 0.3550734891610987
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 0.0
+      "color": "#2E7D32",
+      "area_ha": 61.55992774908103
      }
     ],
     "pesos": {
@@ -1316,13 +1324,37 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 4.52,
+     "parches": 131,
+     "uniones": 385,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.4615,
+     "maximo": 0.5072,
+     "clases": [
+      "Intermedia",
+      "Moderada"
+     ],
+     "estable": false
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -1382,7 +1414,7 @@
     "errores": {},
     "rios": 43,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 27.1
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
@@ -1960,47 +1992,43 @@
     "corredor_nombre": "Corredor biológico mesoamericano este"
    },
    "eri": {
-    "valor": 0.3675,
+    "nombre": "Índice de Resiliencia Ecológica indicativo",
+    "valor": 0.3721,
     "clase": "Baja",
-    "color": "#F79009",
-    "lectura": "Persisten limitaciones importantes en uno o varios componentes.",
+    "color": "#B42318",
+    "lectura": "Paisaje fragmentado o modificado: varios componentes muestran limitaciones.",
     "componentes": {
-     "integridad_estructural": 0.053767375997900414,
-     "conectividad": 0.05234372200177828,
-     "estabilidad_topografica": 0.9958163216392885,
-     "proximidad_riparia": 0.6821183843857155
+     "integridad_estructural": 0.05180816291451605,
+     "conectividad": 0.30230943790050135,
+     "estabilidad_topografica": 0.9831147831836854,
+     "proximidad_riparia": 0.4088280624240621
     },
-    "componente_limitante_etiqueta": "Conectividad del bosque",
+    "componente_limitante": "integridad_estructural",
+    "componente_limitante_etiqueta": "Integridad estructural",
     "distribucion_clases": [
-     {
-      "clave": "muy_baja",
-      "clase": "Muy baja",
-      "color": "#B42318",
-      "area_ha": 1883.184305769555
-     },
      {
       "clave": "baja",
       "clase": "Baja",
-      "color": "#F79009",
-      "area_ha": 21769.350980845615
+      "color": "#B42318",
+      "area_ha": 25123.137061538186
      },
      {
-      "clave": "media",
-      "clase": "Media",
+      "clave": "intermedia",
+      "clase": "Intermedia",
+      "color": "#F79009",
+      "area_ha": 7272.826368003721
+     },
+     {
+      "clave": "moderada",
+      "clase": "Moderada",
       "color": "#F2C94C",
-      "area_ha": 6818.199912284869
+      "area_ha": 6198.009369450854
      },
      {
       "clave": "alta",
       "clase": "Alta",
-      "color": "#76B72A",
-      "area_ha": 12.62687448052799
-     },
-     {
-      "clave": "muy_alta",
-      "clase": "Muy alta",
-      "color": "#00544D",
-      "area_ha": 0.6573997728964862
+      "color": "#2E7D32",
+      "area_ha": 155.55731084744622
      }
     ],
     "pesos": {
@@ -2009,13 +2037,36 @@
      "estabilidad_topografica": 0.2,
      "proximidad_riparia": 0.2
     },
+    "participa_en_prioridad": false,
+    "caracter": "Complementario e indicativo; requiere validación de campo.",
+    "metodo": "ERI-2026.2",
+    "procesado": "2026-12-04",
     "anio_referencia": 2024,
+    "referencia": "Malaperdas y Soler (2026), Urban Resilience and Sustainability 4(2): 111–128",
     "fuentes": [
-     "Dynamic World",
-     "GEDI / OpenForis",
+     "Dynamic World 2024",
+     "GEDI (Potapov et al., 2021)",
      "Copernicus DEM GLO-30",
-     "MERIT Hydro"
-    ]
+     "SINIA 2021 (MiAMBIENTE)",
+     "IGNTG 2022"
+    ],
+    "umbral_red_m": 500.0,
+    "distancia_riparia_m": 1000.0,
+    "connect": {
+     "valor_pct": 0.65,
+     "parches": 863,
+     "uniones": 2429,
+     "umbral_m": 500.0
+    },
+    "sensibilidad": {
+     "variacion_pesos": 0.1,
+     "minimo": 0.3549,
+     "maximo": 0.3893,
+     "clases": [
+      "Baja"
+     ],
+     "estable": true
+    }
    },
    "periodos": {
     "referencia": 2025,
@@ -2075,7 +2126,7 @@
     "errores": {},
     "rios": 111,
     "rios_fuente": "IGNTG 2022 · hidrografía 1:25 000",
-    "eri_tamano_pixel_m": 30.0
+    "eri_metodo": "ERI-2026.2"
    },
    "sitios": [
     {
