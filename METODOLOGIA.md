@@ -353,6 +353,13 @@ metadatos de mapa y `data/mapas/<id>/eri.png` / `eri.v.png`.
 Clases (las del artículo): baja < 0,40; intermedia 0,40–0,50 (tramo que el artículo no
 nombra); moderada 0,50–0,75; alta ≥ 0,75.
 
+Lectura de cada clase en la ficha: alta, bosque alto y denso, unido en red, en
+laderas cubiertas y cerca de ríos, que resiste y se recupera por sí solo (conservar);
+moderada, componentes favorables con un punto débil (reforzarlo); intermedia, varios
+componentes regulares, en transición (vigilar y restaurar); baja, paisaje fragmentado o
+sin árboles, donde restaurar aporta más. Cada componente se muestra con qué mide y qué
+dice en ese territorio (fuerte ≥ 0,7; regular 0,4–0,7; débil < 0,4).
+
 Además, por subcuenca: índice CONNECT (porcentaje de pares de parches unidos a ≤ 500 m) y
 sensibilidad a los pesos (cada peso ± 10 %, los demás reajustados en proporción para sumar
 1; se informa el rango del ERI medio y si la clase cambia). Para la cuenca completa la

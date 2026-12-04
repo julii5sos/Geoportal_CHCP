@@ -338,15 +338,15 @@
     const nivel = (v) => (v >= 0.7 ? 'fuerte' : v >= 0.4 ? 'regular' : 'debil');
     const NIVEL = { fuerte: ['Fuerte', '#3F9337'], regular: ['Regular', '#e3a72f'], debil: ['Débil', '#c8553d'] };
     const COMP = {
-      integridad_estructural: { t: 'Árboles altos y densos', peso: 35, fuerte: 'Dosel alto y denso.', regular: 'Dosel de altura y densidad media.', debil: 'Pocos árboles altos: dosel bajo o poco denso.', accion: 'reforestar y dejar crecer el bosque para que gane altura y densidad' },
-      conectividad: { t: 'Bosque unido en red', peso: 25, fuerte: 'Casi todo el bosque está unido a la red principal.', regular: 'Parte del bosque queda en redes separadas.', debil: 'El bosque está dividido en redes sueltas.', accion: 'conservar los parches clave y restaurar corredores entre redes (simulador)' },
-      estabilidad_topografica: { t: 'Laderas con cobertura', peso: 20, fuerte: 'Las laderas tienen cobertura.', regular: 'Hay laderas sin árboles.', debil: 'Muchas laderas sin árboles: más riesgo de erosión.', accion: 'reforestar las laderas sin cobertura' },
-      proximidad_riparia: { t: 'Cercanía a ríos', peso: 20, fuerte: 'Gran parte del territorio está cerca de un río.', regular: 'Parte del territorio queda lejos de los ríos.', debil: 'La mayor parte del territorio está lejos de los ríos.', accion: null },
+      integridad_estructural: { t: 'Árboles altos y densos', mide: 'Qué tan alto y cerrado es el dosel (Dynamic World y GEDI).', peso: 35, fuerte: 'Dosel alto y denso.', regular: 'Dosel de altura y densidad media.', debil: 'Pocos árboles altos: dosel bajo o poco denso.', accion: 'reforestar y dejar crecer el bosque para que gane altura y densidad' },
+      conectividad: { t: 'Bosque unido en red', mide: 'Cuánto bosque se alcanza por la red de parches a menos de 500 m (SINIA 2021).', peso: 25, fuerte: 'Casi todo el bosque está unido a la red principal.', regular: 'Parte del bosque queda en redes separadas.', debil: 'El bosque está dividido en redes sueltas.', accion: 'conservar los parches clave y restaurar corredores entre redes (simulador)' },
+      estabilidad_topografica: { t: 'Laderas con cobertura', mide: 'Si las pendientes tienen árboles que sujeten el suelo (Copernicus DEM).', peso: 20, fuerte: 'Las laderas tienen cobertura.', regular: 'Hay laderas sin árboles.', debil: 'Muchas laderas sin árboles: más riesgo de erosión.', accion: 'reforestar las laderas sin cobertura' },
+      proximidad_riparia: { t: 'Cercanía a ríos', mide: 'Qué tan cerca está cada lugar de un río o quebrada, hasta 1 km (IGNTG).', peso: 20, fuerte: 'Gran parte del territorio está cerca de un río.', regular: 'Parte del territorio queda lejos de los ríos.', debil: 'La mayor parte del territorio está lejos de los ríos.', accion: null },
     };
     const orden = Object.entries(e.componentes).sort((a, b) => a[1] - b[1]);
     const debilAccion = orden.find(([k]) => COMP[k]?.accion);
     const filas = Object.entries(e.componentes).map(([k, v]) => { const c = COMP[k] || { t: nombres[k] || k, peso: '' }, n = nivel(v);
-      return `<li><div><b>${esc(c.t)}</b> <small>(${c.peso} % del índice)</small><span>${esc(c[n] || '')}</span></div><i><b style="width:${Math.max(2, v * 100)}%;background:${NIVEL[n][1]}"></b></i><em style="color:${NIVEL[n][1]}">${NIVEL[n][0]}</em></li>`; }).join('');
+      return `<li><div><b>${esc(c.t)}</b> <small>(${c.peso} % del índice)</small><span class="fi-eri-mide">${esc(c.mide || '')}</span><span>${esc(c[n] || '')}</span></div><i><b style="width:${Math.max(2, v * 100)}%;background:${NIVEL[n][1]}"></b></i><em style="color:${NIVEL[n][1]}">${NIVEL[n][0]}</em></li>`; }).join('');
     return `<section class="fi-sec fi-two"><div><h2>${icon('shield', 22)} Resiliencia ecológica (ERI)</h2>
       ${nuevo ? `<p class="fi-gfw-lead">En <b>${esc(t.nombre)}</b>, el <b>${pct(bien, 0)}</b> del territorio tiene resiliencia ecológica <b>moderada o alta</b>: según el índice, son zonas con buena capacidad de mantener y recuperar sus funciones.</p>
       <div class="fi-gfw-cifras"><div><b style="color:#3F9337">${pct(bien, 0)}</b><span>moderada o alta</span></div><div><b style="color:#c8553d">${pct(mal, 0)}</b><span>baja o intermedia: donde restaurar aporta más</span></div></div>` : `<div class="fi-eri"><b style="background:${e.color || '#76b72a'};color:${window.CHCP.tintaSobre(e.color || '#76b72a')}">${number(e.valor * 100, 0)}</b><div><strong>${esc(e.clase)}</strong><p>${esc(e.lectura || '')}</p></div></div>`}
@@ -361,7 +361,15 @@
       ${e.connect ? `<p class="fi-note"><b>Índice CONNECT:</b> ${number(e.connect.valor_pct, 1)} % de los pares de parches de bosque de la subcuenca están unidos a ≤ ${number(e.connect.umbral_m, 0)} m (${number(e.connect.uniones, 0)} de ${number(e.connect.parches * (e.connect.parches - 1) / 2, 0)}). Es la métrica de conectividad del artículo de referencia; baja cuando hay muchos parches pequeños aunque estén unidos a la red principal.</p>` : ''}
       ${e.sensibilidad ? `<p class="fi-note"><b>Sensibilidad a los pesos:</b> si cada peso sube o baja un ${number(e.sensibilidad.variacion_pesos * 100, 0)} %, el ERI va de ${number(e.sensibilidad.minimo * 100, 0)} a ${number(e.sensibilidad.maximo * 100, 0)}/100 y ${e.sensibilidad.estable ? 'la clase no cambia' : `la clase puede pasar a ${esc(e.sensibilidad.clases.filter((c) => c !== e.clase).join(' o '))}`}.</p>` : ''}</div>
       </details></div>
-      <div>${dist.length ? `<h3>Superficie por clase de resiliencia</h3>${donut(dist.map((x) => ({ l: x.clase, v: x.area_ha, c: x.color })), 'ERI')}` : ''}<p class="fi-note">Indicativo: no está calibrado con datos de campo y no modifica la preevaluación ni la prioridad de visita.</p></div></section>`;
+      <div>${dist.length ? `<h3>Superficie por clase de resiliencia</h3>${donut(dist.map((x) => ({ l: x.clase, v: x.area_ha, c: x.color })), 'ERI')}` : ''}
+      <h3>Qué significa cada clase</h3>
+      <ul class="fi-eri-clases">${[
+        ['alta', 'Alta', '75 a 100', 'Bosque alto y denso, unido en red, en laderas cubiertas y cerca de ríos.', 'Resiste perturbaciones y se recupera por sí solo: conservar.'],
+        ['moderada', 'Moderada', '50 a 75', 'La mayoría de los componentes es favorable, pero hay un punto débil.', 'Resiste, pero conviene reforzar el componente más débil.'],
+        ['intermedia', 'Intermedia', '40 a 50', 'Varios componentes regulares: en transición entre moderada y baja.', 'Vigilar y restaurar antes de que pase a baja.'],
+        ['baja', 'Baja', '0 a 40', 'Paisaje fragmentado o sin árboles: pastos, cultivos, bordes o zonas urbanas.', 'Le cuesta recuperarse: es donde restaurar aporta más.'],
+      ].map(([k, n, r, a, b]) => { const x = (e.distribucion_clases || []).find((y) => y.clave === k); return `<li><i style="background:${x?.color || '#ccc'}"></i><div><b>${n}</b> <small>(${r})${x && totalHa ? `, ${pct(x.area_ha / totalHa * 100, 0)} del territorio` : ''}</small><span>${a}</span><span>${b}</span></div></li>`; }).join('')}</ul>
+      <p class="fi-note">Clases de Malaperdas y Soler (2026). Indicativo: no está calibrado con datos de campo y no modifica la preevaluación ni la prioridad de visita.</p></div></section>`;
   }
   function seccionRiparia(t) {
     const r = t.riparia;
