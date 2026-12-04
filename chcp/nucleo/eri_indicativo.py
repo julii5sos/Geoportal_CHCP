@@ -24,7 +24,7 @@ PESOS_ERI = {
 
 ETIQUETAS_COMPONENTES_ERI = {
     "integridad_estructural": "Integridad estructural",
-    "conectividad": "Conectividad del bosque",
+    "conectividad": "Conectividad de la red de bosque",
     "estabilidad_topografica": "Estabilidad topográfica",
     "proximidad_riparia": "Proximidad riparia",
 }
@@ -36,46 +36,40 @@ COLORES_COMPONENTES_ERI = {
     "proximidad_riparia": "#3A7CA5",
 }
 
+# Clases de Malaperdas y Soler (2026): alta > 0,75, moderada 0,50–0,75 y baja < 0,40. El artículo
+# no nombra el tramo 0,40–0,50; aquí se llama «intermedia».
 CLASES_ERI = (
-    {
-        "clave": "muy_baja",
-        "etiqueta": "Muy baja",
-        "minimo": 0.00,
-        "maximo": 0.25,
-        "color": "#B42318",
-        "lectura": "Condición ecológica muy limitada; requiere revisión detallada.",
-    },
     {
         "clave": "baja",
         "etiqueta": "Baja",
-        "minimo": 0.25,
+        "minimo": 0.00,
         "maximo": 0.40,
-        "color": "#F79009",
-        "lectura": "Persisten limitaciones importantes en uno o varios componentes.",
+        "color": "#B42318",
+        "lectura": "Paisaje fragmentado o modificado: varios componentes muestran limitaciones.",
     },
     {
-        "clave": "media",
-        "etiqueta": "Media",
+        "clave": "intermedia",
+        "etiqueta": "Intermedia",
         "minimo": 0.40,
-        "maximo": 0.60,
+        "maximo": 0.50,
+        "color": "#F79009",
+        "lectura": "Entre baja y moderada (tramo que el artículo de referencia no define); conviene revisar los componentes más débiles.",
+    },
+    {
+        "clave": "moderada",
+        "etiqueta": "Moderada",
+        "minimo": 0.50,
+        "maximo": 0.75,
         "color": "#F2C94C",
-        "lectura": "Condición intermedia; conviene revisar los componentes más débiles.",
+        "lectura": "Condición moderada: parte de los componentes conserva una condición favorable.",
     },
     {
         "clave": "alta",
         "etiqueta": "Alta",
-        "minimo": 0.60,
-        "maximo": 0.75,
-        "color": "#76B72A",
-        "lectura": "La mayoría de los componentes conserva una condición favorable.",
-    },
-    {
-        "clave": "muy_alta",
-        "etiqueta": "Muy alta",
         "minimo": 0.75,
         "maximo": 1.01,
-        "color": "#00544D",
-        "lectura": "Condición ecológica comparativamente favorable dentro del modelo.",
+        "color": "#2E7D32",
+        "lectura": "Bosque estructuralmente íntegro, conectado y estable dentro del modelo.",
     },
 )
 

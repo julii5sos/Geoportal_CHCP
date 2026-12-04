@@ -14,13 +14,15 @@ class EriIndicativoTests(unittest.TestCase):
         self.assertAlmostEqual(sum(PESOS_ERI.values()), 1.0)
 
     def test_clases_cubren_todo_el_intervalo(self):
-        self.assertEqual(clasificar_eri(0)["etiqueta"], "Muy baja")
-        self.assertEqual(clasificar_eri(0.25)["etiqueta"], "Baja")
-        self.assertEqual(clasificar_eri(0.40)["etiqueta"], "Media")
-        self.assertEqual(clasificar_eri(0.60)["etiqueta"], "Alta")
-        self.assertEqual(clasificar_eri(0.75)["etiqueta"], "Muy alta")
-        self.assertEqual(clasificar_eri(1)["etiqueta"], "Muy alta")
-        self.assertEqual(len(CLASES_ERI), 5)
+        # Malaperdas y Soler (2026): baja < 0,40; moderada 0,50–0,75; alta > 0,75.
+        self.assertEqual(clasificar_eri(0)["etiqueta"], "Baja")
+        self.assertEqual(clasificar_eri(0.39)["etiqueta"], "Baja")
+        self.assertEqual(clasificar_eri(0.40)["etiqueta"], "Intermedia")
+        self.assertEqual(clasificar_eri(0.50)["etiqueta"], "Moderada")
+        self.assertEqual(clasificar_eri(0.60)["etiqueta"], "Moderada")
+        self.assertEqual(clasificar_eri(0.75)["etiqueta"], "Alta")
+        self.assertEqual(clasificar_eri(1)["etiqueta"], "Alta")
+        self.assertEqual(len(CLASES_ERI), 4)
 
     def test_valor_es_promedio_ponderado_transparente(self):
         componentes = {
@@ -37,11 +39,10 @@ class EriIndicativoTests(unittest.TestCase):
             "conectividad": 0.2,
             "estabilidad_topografica": 0.7,
             "proximidad_riparia": 0.6,
-            "eri_muy_baja_ha": 2,
-            "eri_baja_ha": 3,
-            "eri_media_ha": 5,
-            "eri_alta_ha": 7,
-            "eri_muy_alta_ha": 11,
+            "eri_baja_ha": 5,
+            "eri_intermedia_ha": 5,
+            "eri_moderada_ha": 7,
+            "eri_alta_ha": 11,
         }
 
         resultado = construir_resultado_eri(resumen)

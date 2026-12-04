@@ -44,7 +44,9 @@ RIOS_ASSET = "WWF/HydroSHEDS/v1/FreeFlowingRivers"
 # ---------------------------------------------------------------------------
 # Leyendas: única fuente para los PNG y para la ficha (se copian al JSON).
 # ---------------------------------------------------------------------------
-_ERI_COLORES = [c["color"] for c in CLASES_ERI]
+# Paleta escalonada: 21 paradas cada 0,05 con el color de su clase, para que el mapa continuo
+# respete los cortes de Malaperdas y Soler (2026) (0,40; 0,50; 0,75) y no un degradado uniforme.
+_ERI_COLORES = [next(c["color"] for c in CLASES_ERI if c["minimo"] <= k / 20 < c["maximo"]) for k in range(21)]
 # JRC TMF AnnualChange: colores oficiales (Vancutsem et al., 2021; guía de usuario TMF).
 COLORES_JRC_TMF = {1: "#005a00", 2: "#649b23", 3: "#ff870f", 4: "#d2fa3c", 5: "#008cbe", 6: "#ffffff"}
 
@@ -89,7 +91,7 @@ CAPAS: list[dict[str, Any]] = [
     {"clave": "eri", "titulo": "Resiliencia ecológica indicativa (ERI)", "tipo": "continuo",
      "minimo": 0.0, "maximo": 1.0, "paleta": _ERI_COLORES,
      "leyenda": [{"color": c["color"], "etiqueta": c["etiqueta"]} for c in CLASES_ERI],
-     "lectura": "Integridad 35 %, conectividad local 25 %, estabilidad del relieve 20 % y cercanía a ríos 20 %. Indicativo, sin validación de campo."},
+     "lectura": "Malaperdas y Soler (2026): integridad 35 %, conectividad de la red de bosque 25 %, estabilidad del relieve 20 % y cercanía a ríos 20 %. Indicativo, sin validación de campo."},
     {"clave": "coincidencia", "titulo": "Señales de pérdida coincidentes", "tipo": "categorias",
      "leyenda": [{"valor": 1, "color": "#ffe08a", "etiqueta": "1 fuente"},
                  {"valor": 2, "color": "#f28e2b", "etiqueta": "2 fuentes"},
