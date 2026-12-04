@@ -1620,3 +1620,10 @@ html.fi-pdf .fi-visita-nota[hidden] { display:block; }
 .procedencia-d[open] > .procedencia { margin-top:6px; }
 .fi-sec .fi-ind > p { font-size:12.5px; line-height:1.45; color:#455a64; margin:2px 0 0; border-top:1px solid var(--azul-linea); padding-top:8px; }
 .fi-head .procedencia-d { color:rgba(255,255,255,.78); }
+
+/* Parches clave a conservar (simulador) */
+.rs-clave-mapa { display:grid !important; place-items:center; border-radius:50%; background:#00e5ff; color:#0b2a5c; font:800 12px/1 inherit; border:2px solid #0b2a5c; box-shadow:0 1px 4px rgba(0,0,0,.4); }
+.rs-clave-btn.on { background:#e0fbff; border-color:#00b8d4; }
+.rs-clave-lista { margin:8px 0 0; padding-left:20px; display:grid; gap:8px; font-size:13px; line-height:1.45; }
+.rs-clave-lista small { display:block; color:var(--muted); font-size:12px; }
+.rs-clave-t { font-size:13px; margin:12px 0 2px; color:var(--azul-tinta); }
