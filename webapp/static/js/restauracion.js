@@ -380,6 +380,13 @@
     out.push(bloque('¿Cuánto del bosque está unido a la red principal?',
       `La red principal es el bloque de bosque conectado más grande: hoy reúne <b>${hectares(base.r.red_mayor_ha, 0)}</b>, el ${pct(base.r.red_mayor_pct, 1)} del bosque de la subcuenca. ${X.n ? (dP >= 0.05 ? `Con la propuesta ${st.esc} pasaría a <b>${pct(X.r.red_mayor_pct, 1)}</b> (${hectares(X.r.red_mayor_ha, 0)}).` : base.r.redes - X.r.redes > 0 ? `Con la propuesta ${st.esc} casi no cambia, porque las redes que se unen son pequeñas frente a la principal.` : `La propuesta ${st.esc} no cambia esta cifra: no une redes distintas, sino que acorta caminos dentro de la red (por eso sí mejora la conectividad).`) : ''} ${base.r.red_mayor_pct >= 95 ? 'Casi todo el bosque ya está unido: aquí restaurar sirve sobre todo para no dejar aislados los parches pequeños.' : 'Hay bastante bosque fuera de la red principal: unirlo es donde más se gana.'}`,
       `<div class="rs-segs"><div class="rs-seg-ley"><span><i style="background:#1b7837"></i>Red principal</span><span><i style="background:#b2df8a"></i>Otras redes y parches aislados</span></div>${segs}</div>`, '', ''));
+    // 2b. ERI del terreno a restaurar (contexto, no cambia el orden)
+    const eriX = X.n ? eriPropuesta(st.escenarios[st.esc]) : null;
+    if (eriX != null) {
+      out.push(bloque('¿Por qué terreno pasa la restauración? (resiliencia, ERI)',
+        `El <b>${pct(eriX, 0)}</b> de la superficie a restaurar de la propuesta ${st.esc} está en zonas de ERI bajo o intermedio (menos de 50/100). ${eriX >= 20 ? 'Allí reforestar, además de unir bosque, ayuda a que el paisaje mantenga y recupere sus funciones.' : 'Casi toda la restauración pasa por terreno de resiliencia moderada o alta: el beneficio principal de esta propuesta es unir el bosque.'} Cada corredor indica su ERI en «por qué aquí». ${NOTA_ERI}`,
+        '', '', ''));
+    }
     // 3. Conectividad
     if (hay) {
       const ts = umbralesDisponibles();
@@ -432,6 +439,54 @@
     return Math.min(b.ha.get(ra) || 0, b.ha.get(rb) || 0) < st.minHa;
   }
   /** «Por qué aquí»: razones en palabras simples para una brecha o corredor. */
+  // ---------------------------------------------------------------- ERI a lo largo de los corredores
+  // Valores del mapa ERI (ERI-2026.2, Malaperdas y Soler 2026) donde hay que restaurar. Es solo
+  // contexto: no cambia el orden ni el puntaje de los corredores.
+  const ERI_PASO = 0.004, ERI_BAJO = 0.5;
+  const NOMBRE_ERI = { integridad_estructural: 'la integridad del dosel (árboles altos y densos)', conectividad: 'la conexión del bosque en red', estabilidad_topografica: 'la cobertura de las laderas', proximidad_riparia: 'la cercanía a ríos' };
+  const claseEri = (v) => (v < 0.4 ? 'baja' : v < 0.5 ? 'intermedia' : v < 0.75 ? 'moderada' : 'alta');
+  /** Muestras de ERI cada ~10 m sobre líneas [[lat, lon], …]. */
+  function muestrasEri(lineas) {
+    const im = st.eriImg;
+    if (!im) return [];
+    const out = [];
+    for (const ln of lineas) for (let i = 1; i < ln.length; i += 1) {
+      const [a, b] = [im.aPix(ln[i - 1][1], ln[i - 1][0]), im.aPix(ln[i][1], ln[i][0])];
+      const pasos = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * im.pixel / 10));
+      for (let k = 0; k < pasos; k += 1) {
+        const x = Math.floor(a[0] + (b[0] - a[0]) * k / pasos), y = Math.floor(a[1] + (b[1] - a[1]) * k / pasos);
+        if (x < 0 || y < 0 || x >= im.w || y >= im.h) continue;
+        const q = im.v[y * im.w + x];
+        if (q !== 255) out.push(q * ERI_PASO);
+      }
+    }
+    return out;
+  }
+  /** Tramos que hay que restaurar de un corredor (o la línea recta si aún no hay trazado). */
+  const lineasRestaurar = (c, tz = st.trazos.get(clave(c.a, c.b))) => (tz && !tz.sin_paso && tz.tramos?.length
+    ? tz.tramos.filter((tr) => tr.fuera && tr.linea.length > 1).map((tr) => tr.linea)
+    : [c.linea.map(([lo, la]) => [la, lo])]);
+  function eriCorredor(lineas) {
+    const xs = muestrasEri(lineas);
+    return xs.length ? { media: xs.reduce((t, v) => t + v, 0) / xs.length, bajo: xs.filter((v) => v < ERI_BAJO).length, n: xs.length } : null;
+  }
+  /** Frase para «por qué aquí». */
+  function fraseEri(e) {
+    if (!e) return '';
+    const comp = st.data.territorios[st.id]?.eri?.componentes, debil = comp ? Object.entries(comp).filter(([k]) => k !== 'proximidad_riparia').sort((a, b) => a[1] - b[1])[0]?.[0] : null;
+    const base = `pasa por terreno con ERI medio de <b>${number(e.media * 100, 0)}</b> (${claseEri(e.media)})`;
+    return e.media < ERI_BAJO
+      ? `${base}${debil ? `; en la subcuenca el componente más débil es ${NOMBRE_ERI[debil]}` : ''}: reforestar aquí también mejora la resiliencia`
+      : `${base}: la resiliencia del terreno ya es aceptable; el beneficio principal de este corredor es la conexión`;
+  }
+  /** % de la restauración de una lista de corredores en zonas de ERI bajo o intermedio. */
+  function eriPropuesta(lista) {
+    let bajo = 0, n = 0;
+    for (const c of lista) { const e = eriCorredor(c.lineas || lineasRestaurar(c)); if (e) { bajo += e.bajo; n += e.n; } }
+    return n ? bajo / n * 100 : null;
+  }
+  const NOTA_ERI = 'El ERI es indicativo (Malaperdas y Soler, 2026) y no cambia el orden de los corredores.';
+
   function porQue(c) {
     const b = redesActuales(), ra = b.red.get(c.a), rb = b.red.get(c.b), out = [];
     if (ra !== rb) {
@@ -453,6 +508,8 @@
     }
     const rio = textoRio(c.rio || riberena(c, cr));
     if (rio) out.push(rio);
+    const eriL = fraseEri(eriCorredor(lineasRestaurar(c, tz)));
+    if (eriL) out.push(eriL);
     const ev = c.robustez ? c : st.evaluados.find((e) => clave(e.a, e.b) === clave(c.a, c.b));
     if (ev?.robustez === 'robusta') out.push('sigue entre las mejores con 250 m, 500 m y 1 km de distancia');
     if (tz?.sin_paso) out.push('<b class="rs-down">no hay paso sin cruzar un lago o una zona urbana</b>');
@@ -511,9 +568,9 @@
       return {
         titulo: `Corredor de ${mio.enlaces?.n > 1 ? `sus ${mio.enlaces.n} fincas` : 'su finca'}`, lugar: nombre,
         cifras: [['Fincas unidas hoy al bosque principal', `${mio.enlaces ? unidasPorBosque(mio.enlaces) : 0} de ${mio.enlaces?.n || 1}`], ['Corredores propuestos', number(lista.length, 0)], ['Largo a restaurar', `${number(m / 1000, 2)} km`], ['Superficie a restaurar', hectares(m * ancho / 10_000, 1)]],
-        filas: lista.map((f, k) => [k + 1, f.titulo, `${number(f.t.restaurar_m, 0)} m`, hectares(f.t.restaurar_m * ancho / 10_000, 2), razonesTrazo(f.t, mio.enlaces?.con2023).slice(1, 4).map(sinEtiquetas).join('; ')]),
+        filas: lista.map((f, k) => [k + 1, f.titulo, `${number(f.t.restaurar_m, 0)} m`, hectares(f.t.restaurar_m * ancho / 10_000, 2), [...razonesTrazo(f.t, mio.enlaces?.con2023).slice(1, 4), fraseEri(eriCorredor((f.t.tramos || []).filter((tr) => tr.fuera && tr.linea.length > 1).map((tr) => tr.linea)))].filter(Boolean).map(sinEtiquetas).join('; ')]),
         mapa: svgMapa({ poligonos: P.poligonos(mio.geo).map((c) => ({ type: 'Polygon', coordinates: c })), corredores: cs, llegada: mio.cbm?.linea?.at(-1), parches: st.geo?.parches?.features || [], caja: (() => { const c = cajaDe(coords); const px = (c[2] - c[0]) * 0.08 || 0.005, py = (c[3] - c[1]) * 0.08 || 0.005; return [c[0] - px, c[1] - py, c[2] + px, c[3] + py]; })() }),
-        supuestos: [`corredores de ${ancho} m de ancho`], lectura: 'Los corredores siguen el terreno: aprovechan el bosque existente, prefieren rastrojo y orillas sin bosque y evitan pastos y cultivos cuando hay alternativa.',
+        supuestos: [`corredores de ${ancho} m de ancho`, ...(st.eriImg ? ['el ERI es indicativo (Malaperdas y Soler, 2026) y no cambia el orden de los corredores'] : [])], lectura: 'Los corredores siguen el terreno: aprovechan el bosque existente, prefieren rastrojo y orillas sin bosque y evitan pastos y cultivos cuando hay alternativa.',
       };
     }
     if (st.planTodo && st.planTodo.id === st.id) {
@@ -531,9 +588,9 @@
     return {
       titulo: `Propuesta ${st.esc}`, lugar: nombre,
       cifras: [['Redes de bosque separadas', `${number(base.r.redes, 0)} hoy, ${number(x.r.redes, 0)} con la propuesta`], ['Bosque en la red principal', `${pct(base.r.red_mayor_pct, 1)} hoy, ${pct(x.r.red_mayor_pct, 1)} con la propuesta`], ['Mejora de la conectividad (IIC)', gpct(gananciaPct(x, base))], ['Corredores y superficie a restaurar', `${number(lista.length, 0)}, ${hectares(x.ha, 1)}`]],
-      filas: lista.map((y, k) => [k + 1, `Parches #${y.a} y #${y.b}`, `${number(metros(y), 0)} m`, hectares(haFranja(y), 2), porQue(y).slice(0, 3).map(sinEtiquetas).join('; ')]),
+      filas: lista.map((y, k) => [k + 1, `Parches #${y.a} y #${y.b}`, `${number(metros(y), 0)} m`, hectares(haFranja(y), 2), [...porQue(y).slice(0, 3), fraseEri(eriCorredor(lineasRestaurar(y)))].filter(Boolean).map(sinEtiquetas).join('; ')]),
       mapa: svgMapa({ limite: feature?.geometry, parches: st.geo?.parches?.features || [], corredores: lista.map((y, k) => ({ n: k + 1, linea: st.trazos.get(clave(y.a, y.b))?.linea || y.linea.map(([lo, la]) => [la, lo]) })), caja: cajaSub }),
-      supuestos, lectura: 'Los corredores siguen el terreno: aprovechan el bosque existente, prefieren rastrojo y orillas sin bosque y evitan pastos y cultivos cuando hay alternativa.',
+      supuestos: [...supuestos, ...(eriPropuesta(lista) != null ? [`${pct(eriPropuesta(lista), 0)} de la superficie a restaurar en zonas de ERI bajo o intermedio (el ERI es indicativo, Malaperdas y Soler 2026, y no cambia el orden de los corredores)`] : [])], lectura: 'Los corredores siguen el terreno: aprovechan el bosque existente, prefieren rastrojo y orillas sin bosque y evitan pastos y cultivos cuando hay alternativa.',
     };
   }
   /** Las mismas tarjetas explicadas (pregunta, gráfica y lectura) que se ven en pantalla. */
@@ -1920,6 +1977,16 @@
     }
     $('#rs-unir').disabled = false; $('#rs-rutas-btn').disabled = false;
     try { st.rios = await (await fetch(mapFile(id, 'rios.json'))).json(); } catch (_) { st.rios = null; }
+    // Mapa ERI de la subcuenca (solo ERI-2026.2), para dar contexto a los corredores.
+    st.eriImg = null;
+    const mE = t?.mapas;
+    if (mE?.valores?.includes('eri') && t?.eri?.metodo === 'ERI-2026.2' && mE.limites) {
+      bytes(mapFile(id, 'eri.v.png')).then((im) => {
+        if (st.id !== id) return;
+        st.eriImg = { ...im, aPix: P.transformador(mE.limites, im.w, im.h), pixel: mE.tamano_pixel_m || 10 };
+        if (st.areas) actualizar();
+      }).catch(() => {});
+    }
     if (st.capaRios) st.map.removeLayer(st.capaRios);
     st.capaRios = st.rios ? L.geoJSON(st.rios, { style: { color: '#1f78b4', weight: 2, opacity: 0.9 }, onEachFeature: (f, l) => l.bindTooltip(esc(((f) => [f.properties.nombre || `${f.properties.tipo || 'Cauce'} sin nombre en la cartografía`, f.properties.nombre_alt && `(${f.properties.nombre_alt})`, f.properties.tributario_de && `(afluente del ${f.properties.tributario_de})`].filter(Boolean).join(' '))(f)), { sticky: true }) }).addTo(st.map) : null;
     aplicarVisibilidad();

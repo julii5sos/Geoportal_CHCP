@@ -358,6 +358,10 @@ sensibilidad a los pesos (cada peso ± 10 %, los demás reajustados en proporci�
 1; se informa el rango del ERI medio y si la clase cambia). Para la cuenca completa la
 conectividad usa la red de cada subcuenca.
 
+En el simulador, cada corredor informa el ERI medio del terreno que hay que restaurar (muestra cada
+10 m sobre el mapa ERI) y la propuesta, el % de la superficie a restaurar en ERI bajo o intermedio
+(< 0,50). Es contexto para justificar la reforestación: no entra en el puntaje ni en el orden.
+
 Límites. Los pesos no se han calibrado con datos de campo. La conectividad es estructural
 (distancia entre parches): no modela resistencia ni demuestra movimiento de fauna.
 

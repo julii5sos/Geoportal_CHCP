@@ -356,3 +356,9 @@ El tema «Fragmentación y conectividad» de la Plataforma presenta los resultad
 Se mantienen los verdes del geoportal para la prioridad (más oscuro, más prioridad), en lugar de rojo, amarillo y verde: en el geoportal el rojo ya significa pérdida de bosque.
 
 **Misma lectura en la ficha y en su resumen.** La clasificación de la conectividad, el bosque por tamaño de parche, el semáforo de prioridad, los mensajes para decidir y el anexo técnico se calculan en un módulo compartido (`webapp/static/js/fragmentacion_lectura.js`). Lo usan la Plataforma, la sección de fragmentación de la ficha técnica, la respuesta a «¿Qué tan fragmentado está el bosque?» y una hoja nueva del resumen en PDF («¿Qué parches conservar primero?», con mapa por prioridad). Así las tres vistas dicen lo mismo.
+
+## ERI como contexto en el simulador (2026-12-03)
+
+- Cada corredor muestra el ERI medio del terreno a restaurar (muestra cada 10 m sobre `eri.v.png`) y una frase: si es bajo o intermedio (< 0,50), que reforestar allí también mejora la resiliencia y cuál es el componente más débil de la subcuenca (sin contar la cercanía a ríos, que no se cambia restaurando); si es moderado o alto, que el beneficio principal es la conexión.
+- La propuesta y su ficha informan el % de la superficie a restaurar en ERI bajo o intermedio.
+- El ERI no entra en el puntaje del asistente ni en el orden: sus pesos no están calibrados y la pendiente y las orillas ya están en el costo del trazado (contarlas otra vez las duplicaría).
