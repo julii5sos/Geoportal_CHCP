@@ -1643,3 +1643,9 @@ html.fi-pdf .fi-visita-nota[hidden] { display:block; }
 .fi-gfw-accion { background:#eef2fa; border-left:4px solid var(--azul); padding:8px 12px; font-size:13.5px; margin:8px 0 10px; }
 .fi-eri-tec summary { cursor:pointer; font-weight:600; color:var(--azul); font-size:13px; }
 html.fi-pdf .fi-eri-tec { display:none; }
+.fi-eri-comp li > div .fi-eri-mide { color:var(--muted); font-size:12px; }
+.fi-eri-clases { list-style:none; margin:4px 0 10px; padding:0; display:grid; gap:9px; }
+.fi-eri-clases li { display:grid; grid-template-columns:14px 1fr; gap:9px; align-items:start; }
+.fi-eri-clases li > i { width:14px; height:14px; border-radius:3px; margin-top:3px; }
+.fi-eri-clases b { color:var(--azul-tinta); font-size:14px; } .fi-eri-clases small { color:var(--muted); font-size:12px; }
+.fi-eri-clases span { display:block; font-size:12.5px; color:#455a64; line-height:1.4; }
