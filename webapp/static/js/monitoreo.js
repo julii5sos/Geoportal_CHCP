@@ -158,7 +158,7 @@
       html += wg('jrc', 'Dinámica del bosque (JRC TMF 2025)', `<div class="wg-row">${kv(rows)}${donut(rows, hectares(u.area_ha), 'área analizada')}</div>`,
         'Clases excluyentes del producto JRC Tropical Moist Forest para 2025, acumuladas desde 1990. Es contexto: la prioridad usa solo los cambios de 2020 a 2025.');
       const prods = (u.sinia || []).map((s) => `<div class="mc"><span>SINIA ${s.year}</span><b>${pct(s.forest_pct)}</b><small>${hectares(s.forest_ha)}</small></div>`).join('');
-      return html + wg('sinia-res', 'Bosques y otras tierras boscosas (SINIA)', `<div class="cards3">${prods}</div><p class="note">Productos institucionales independientes; las diferencias entre años no son una medición de pérdida o ganancia.</p>`);
+      return html + wg('sinia-res', 'Bosques y otras tierras boscosas (SINIA)', `<div class="cards${(u.sinia || []).length > 3 ? '4' : '3'}">${prods}</div><p class="note">Productos institucionales independientes; las diferencias entre años no son una medición de pérdida o ganancia.</p>`);
     }
     const p = u.preevaluacion;
     const tone = PRIORITY_COLORS[p.prioridad] || '#0a4393';
@@ -170,17 +170,19 @@
     html += wg('jrc', 'Dinámica del bosque (JRC TMF 2025)', `<div class="wg-row">${kv(rows)}${donut(rows, hectares(u.area_ha), 'área analizada')}</div>`,
       'Clases excluyentes del producto JRC Tropical Moist Forest para 2025. Suman el 100 % del área con dato.');
     const prods = (u.sinia || []).map((s) => `<div class="mc"><span>SINIA ${s.year}</span><b>${pct(s.forest_pct)}</b><small>${hectares(s.forest_ha)}</small></div>`).join('');
-    html += wg('sinia-res', 'Bosques y otras tierras boscosas (SINIA)', `<div class="cards3">${prods}</div><p class="note">Productos institucionales independientes; las diferencias entre años no son una medición de pérdida o ganancia.</p>`);
+    html += wg('sinia-res', 'Bosques y otras tierras boscosas (SINIA)', `<div class="cards${(u.sinia || []).length > 3 ? '4' : '3'}">${prods}</div><p class="note">Productos institucionales independientes; las diferencias entre años no son una medición de pérdida o ganancia.</p>`);
     return html;
   }
+  // El nombre guardado de 2021 dice «(vector)»: es el formato del archivo, no aporta a la lectura.
+  const nombreSinia = (p) => String(p.name || `SINIA ${p.year}`).replace(/\s*\(vector\)$/, '');
   function viewSinia(u) {
     const products = u.sinia || [];
     if (!products.length) return wg('sinia-none', 'Cobertura SINIA', '<p class="s">Sin datos SINIA para este territorio.</p>');
-    let html = wg('sinia-cmp', 'Bosques y otras tierras boscosas por producto', bars(products.map((p) => ({ label: `SINIA ${p.year}`, value: p.forest_pct, color: '#237A4B' })), (v) => pct(v)) + '<p class="note">Cada año proviene de un producto con método y escala propios (2019: 19.8 m; 2021: vector institucional; 2023: 10 m). Se muestran lado a lado como referencia, no como serie de cambio.</p>');
+    let html = wg('sinia-cmp', 'Bosques y otras tierras boscosas por producto', bars(products.map((p) => ({ label: `SINIA ${p.year}`, value: p.forest_pct, color: '#237A4B' })), (v) => pct(v)) + '<p class="note">Cada año proviene de un producto con método y escala propios (2012: bosque / no bosque a 5 m; 2019: 19.8 m; 2021: 10 m; 2023: 10 m). Se muestran lado a lado como referencia, no como serie de cambio.</p>');
     products.forEach((p) => {
       const rows = p.classes.map((c) => ({ label: c.label, value: c.area_ha, color: c.color }));
       const nodata = p.unclassified_or_nodata_ha > 0.5 ? `<p class="note">Sin clasificar o sin dato: ${hectares(p.unclassified_or_nodata_ha)}.</p>` : '';
-      html += wg(`sinia-${p.year}`, esc(p.name), `<div class="wg-row">${kv(rows, p.classified_ha)}${donut(rows, hectares(p.classified_ha), 'clasificadas')}</div>${nodata}`);
+      html += wg(`sinia-${p.year}`, esc(nombreSinia(p)), `<div class="wg-row">${kv(rows, p.classified_ha)}${donut(rows, hectares(p.classified_ha), 'clasificadas')}</div>${nodata}`);
     });
     return html;
   }

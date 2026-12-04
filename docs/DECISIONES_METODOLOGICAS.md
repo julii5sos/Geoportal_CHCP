@@ -362,3 +362,13 @@ Se mantienen los verdes del geoportal para la prioridad (más oscuro, más prior
 - **Estado general de conectividad:** se mide con el porcentaje de la superficie de bosque del territorio que está en la red principal, no con el porcentaje de parches. Ejemplo: Río Palenque I tiene 6 de 9 parches en la red principal (67 %), pero esos 6 reúnen el 99.3 % del bosque; contar parches la dejaba en «media» por tres manchas mínimas.
 - **Cortes:** se vuelve a los del método original del proyecto (alta ≥ 75 %, media 50–75 %, baja < 50 %), en lugar de 90 % y 60 %. Ninguno está calibrado; se prefieren los ya documentados. A 500 m: 52 subcuencas alta y 1 media (Lago Miraflores, 61 %).
 - **Colores de las redes** (simulador, vista «Grupos» y mapa de la ficha del simulador): red principal #145A32; otra red a ≤ 500 m de la principal #73BE45; más lejos #D6F0A2. Distancia = hueco directo más corto entre la red y la principal (aristas precalculadas hasta 1 km).
+
+## SINIA 2012 en las barras de bosque por producto (2026-12-03)
+
+- Se agrega la capa oficial 2012 bosque / no bosque (5 m, `SINIA_2012_BOSQUE_BINARIO_RASTER5M`) a las barras de
+  bosque por producto. Su clase «Bosque» es la categoría amplia de ese año e incluye plantaciones
+  (`MASCARAS_FORESTALES["2012_binario"]`); colores de la tabla de atributos del ráster oficial.
+- Se calcula con el modo «solo-sinia-2012», que solo agrega ese año a `territorios[*].sinia`.
+- El mapa SINIA 2021 detallado de la cuenca completa y del entorno (+25 km) se generó antes de la lectura por
+  moda y tenía códigos que no existen a escala nativa (p. ej. 15, Cítrico). El modo «solo-mapa-sinia-detalle»
+  ahora rehace las capas con esos códigos y las del entorno.

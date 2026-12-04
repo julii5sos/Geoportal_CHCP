@@ -168,6 +168,41 @@ def _compactar_eri(eri: dict | None) -> dict | None:
             if k in eri or k in ("valor", "clase")}
 
 
+CAMPOS_SINIA = ("year", "name", "classified_ha", "forest_ha", "forest_pct", "unclassified_or_nodata_ha", "classes")
+
+
+def _compactar_sinia(p: dict) -> dict:
+    return {k: p[k] for k in CAMPOS_SINIA}
+
+
+def agregar_productos_sinia(guardados: list[dict], nuevos: list[dict]) -> list[dict]:
+    """Suma productos SINIA a los guardados (sin cambiar estos), ordenados por año."""
+    por_anio = {p["year"]: p for p in guardados}
+    for p in nuevos:
+        por_anio.setdefault(p["year"], _compactar_sinia(p))
+    return [por_anio[a] for a in sorted(por_anio)]
+
+
+# Códigos de la leyenda SINIA 2021 detallada que no aparecen a escala nativa en la cuenca: si un
+# mapa los tiene, viene de leer el ráster por promedio de pirámides (antes de la lectura por moda).
+def _codigos_sin_verificar(clave_leyenda: str) -> set[int]:
+    from chcp.catalogos.leyendas_sinia import leyenda
+    return {f["codigo"] for f in leyenda(clave_leyenda) if not str(f.get("estado", "")).startswith("verificada")}
+
+
+def capa_con_artefactos(ident: str, capa: str) -> bool:
+    if capa != "sinia_2021_detalle":
+        return False
+    ruta = DIR_MAPAS / ident / f"{capa}.v.png"
+    if not ruta.exists():
+        return False
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(Image.open(ruta))
+    a = a[..., 0] if a.ndim == 3 else a
+    return bool(np.isin(a, list(_codigos_sin_verificar("2021_detallado"))).any())
+
+
 def _compactar(territorio: dict, evaluacion: dict, estructura: dict | None, corredores: dict, sinia: dict,
                eri: dict | None = None) -> dict:
     m = evaluacion["metrics"]
@@ -200,7 +235,7 @@ def _compactar(territorio: dict, evaluacion: dict, estructura: dict | None, corr
         "gedi_altura_m": m.get("gedi_altura"),
         "serie_anual": evaluacion.get("annual_series", []),
         "sinia": [
-            {k: p[k] for k in ("year", "name", "classified_ha", "forest_ha", "forest_pct", "unclassified_or_nodata_ha", "classes")}
+            _compactar_sinia(p)
             for p in sinia["products"]
         ],
         "corredores": {
@@ -560,6 +595,8 @@ def main() -> int:
                         help="Solo (re)generar mapas y análisis ripario de los territorios ya calculados")
     parser.add_argument("--mapas-finos", action="store_true",
                         help="Rehacer en malla de 10 m los mapas de las subcuencas que aún tienen píxel grueso (> 10.5 m)")
+    parser.add_argument("--solo-sinia", default="",
+                        help="Solo agregar estos años SINIA de tres categorías a los territorios que no los tienen (p. ej. 2012)")
     parser.add_argument("--solo-capas", default="",
                         help="Solo (re)generar estas capas del mapa, separadas por comas (p. ej. sinia_2021_detalle)")
     args = parser.parse_args()
@@ -587,6 +624,112 @@ def main() -> int:
     if args.solo_mapa_eri:
         # Desde ERI-2026.2 el mapa y el valor ERI se calculan juntos con scripts/recalcular_eri.py.
         print("--solo-mapa-eri ya no se usa: ejecute scripts/recalcular_eri.py (modo «solo-eri»).")
+        return 0
+
+    if args.mapas_finos:
+        _initialize_ee()
+        ee.data.setDeadline(10 * 60 * 1000)
+        objetivo = [t for t in _territorios() if t["id"] != "chcp" and t["id"] in datos["territorios"]
+                    and _malla_gruesa(datos["territorios"][t["id"]].get("mapas"))]
+        if args.limite:
+            objetivo = objetivo[: args.limite]
+        print(f"Malla fina pendiente en {len(objetivo)} subcuencas.", flush=True)
+        for numero, territorio in enumerate(objetivo, 1):
+            inicio = time.time()
+            try:
+                _limite_tiempo(60 * 60)
+                estado = _mapas_finos(territorio, datos["territorios"][territorio["id"]])
+            except (Exception, TiempoAgotado) as exc:
+                estado = f"ERROR {exc}"
+            finally:
+                _limite_tiempo(0)
+            print(f"[{numero}/{len(objetivo)}] {territorio['nombre']}: {estado} · {time.time() - inicio:.0f} s", flush=True)
+            _guardar(datos)
+        return 0
+
+    if args.solo_entorno:
+        _initialize_ee()
+        _mapas_entorno(forzar=True)
+        return 0
+
+    if args.solo_sinia:
+        # Agrega a cada territorio los productos SINIA de tres categorías que le faltan (p. ej. 2012),
+        # sin tocar los ya guardados ni ningún otro indicador. Reanudable.
+        anios = [int(a) for a in args.solo_sinia.split(",") if a.strip()]
+        objetivo = [t for t in _territorios() if t["id"] in datos["territorios"]
+                    and not set(anios) <= {p["year"] for p in datos["territorios"][t["id"]].get("sinia") or []}]
+        if args.limite:
+            objetivo = objetivo[: args.limite]
+        print(f"SINIA {', '.join(map(str, anios))}: {len(objetivo)} territorios pendientes.", flush=True)
+        if objetivo:
+            _initialize_ee()
+            ee.data.setDeadline(10 * 60 * 1000)
+        for numero, territorio in enumerate(objetivo, 1):
+            inicio = time.time()
+            registro = datos["territorios"][territorio["id"]]
+            try:
+                faltan = [a for a in anios if a not in {p["year"] for p in registro.get("sinia") or []}]
+                nuevo = run_sinia_coverages(SiniaCoverageRequest(area=AreaSelection(**territorio["area"]), years=faltan))["result"]
+                registro["sinia"] = agregar_productos_sinia(registro.get("sinia") or [], nuevo["products"])
+                estado = ", ".join(f"{p['year']}: {p['forest_pct']:.1f} % bosque" for p in nuevo["products"])
+            except Exception as exc:  # noqa: BLE001
+                estado = f"ERROR {exc}"
+            print(f"[{numero}/{len(objetivo)}] {territorio['nombre']}: {estado} · {time.time() - inicio:.0f} s", flush=True)
+            _guardar(datos)
+        return 0
+
+    if args.solo_capas:
+        # Rehace solo las capas pedidas en la misma malla, sin tocar las demás ni los análisis.
+        from chcp.gee.mapas_ficha import MAX_PIXELES_CUENCA, MAX_PIXELES_LADO
+        _initialize_ee()
+        capas = [c.strip() for c in args.solo_capas.split(",") if c.strip()]
+        objetivo = [t for t in _territorios() if t["id"] in datos["territorios"] and datos["territorios"][t["id"]].get("mapas")]
+        if not args.rehacer:
+            # Reanudable: se saltan los territorios que ya tienen todas las capas pedidas.
+            # También se rehace una capa de categorías con códigos que no existen a escala nativa
+            # (mapas generados antes de la lectura por moda).
+            tienen = lambda t: (set(capas) <= set(datos["territorios"][t["id"]]["mapas"].get("valores") or [])  # noqa: E731
+                                and not any(capa_con_artefactos(t["id"], c) for c in capas))
+            objetivo = [t for t in objetivo if not tienen(t)]
+            print(f"{len(objetivo)} territorios sin {', '.join(capas)} o con artefactos.", flush=True)
+        if args.limite:
+            objetivo = objetivo[: args.limite]
+        for numero, territorio in enumerate(objetivo, 1):
+            inicio = time.time()
+            registro = datos["territorios"][territorio["id"]]["mapas"]
+            try:
+                geometria, _ = resolve_area(AreaSelection(**territorio["area"]))
+                nuevo = generar_mapas(geometria, DIR_MAPAS / territorio["id"], ee_module=ee, capas=capas,
+                                      **_malla(territorio, registro))
+                igual = lambda x, y: json.loads(json.dumps(x)) == json.loads(json.dumps(y))  # noqa: E731
+                if not igual(nuevo["limites"], registro.get("limites")) or not igual(nuevo["dimensiones"], registro.get("dimensiones")):
+                    raise RuntimeError("la malla no coincide con la de las demás capas")
+                for clave in ("capas", "valores"):
+                    registro[clave] = sorted(set(registro.get(clave) or []) | set(nuevo[clave]))
+                errores = {k: v for k, v in (registro.get("errores") or {}).items() if k not in capas}
+                errores.update(nuevo["errores"])
+                registro["errores"] = errores
+                estado = f"{len(nuevo['capas']) + len(nuevo['valores'])} archivos" + (f", errores {nuevo['errores']}" if nuevo["errores"] else "")
+            except Exception as exc:  # noqa: BLE001
+                estado = f"ERROR {exc}"
+            print(f"[{numero}/{len(objetivo)}] {territorio['nombre']}: {estado} · {time.time() - inicio:.0f} s", flush=True)
+            _guardar(datos)
+        return 0
+
+    if args.solo_mapas:
+        _initialize_ee()
+        objetivo = [t for t in _territorios() if t["id"] in datos["territorios"]]
+        if args.limite:
+            objetivo = objetivo[: args.limite]
+        for numero, territorio in enumerate(objetivo, 1):
+            inicio = time.time()
+            try:
+                _mapas_y_riparia(territorio, datos["territorios"][territorio["id"]])
+                capas = datos["territorios"][territorio["id"]]["mapas"]["capas"]
+                print(f"[{numero}/{len(objetivo)}] {territorio['nombre']}: {len(capas)} mapas · {time.time() - inicio:.0f} s")
+            except Exception as exc:
+                print(f"[{numero}/{len(objetivo)}] {territorio['nombre']}: ERROR {exc}")
+            _guardar(datos)
         return 0
 
     if args.rehacer:

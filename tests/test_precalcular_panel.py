@@ -87,3 +87,26 @@ class EriPendienteTests(unittest.TestCase):
         self.assertTrue(modulo._eri_pendiente({"capas": ["eri"], "eri_tamano_pixel_m": 44.3}))
         self.assertFalse(modulo._eri_pendiente({"capas": ["eri"], "eri_tamano_pixel_m": 30.0}))
         self.assertFalse(modulo._eri_pendiente({"capas": ["eri"], "tamano_pixel_m": 10.0}))
+
+
+class SiniaYModosTests(unittest.TestCase):
+    def test_agregar_productos_sinia_no_cambia_los_guardados_y_ordena(self):
+        guardados = [{"year": 2019, "forest_pct": 44.0}, {"year": 2021, "forest_pct": 46.0}]
+        nuevo = {k: 1 for k in modulo.CAMPOS_SINIA} | {"year": 2012, "forest_pct": 50.0, "asset": "x"}
+        otro_2019 = {k: 1 for k in modulo.CAMPOS_SINIA} | {"year": 2019, "forest_pct": 99.0}
+        r = modulo.agregar_productos_sinia(guardados, [nuevo, otro_2019])
+        self.assertEqual([p["year"] for p in r], [2012, 2019, 2021])
+        self.assertEqual(r[1]["forest_pct"], 44.0)
+        self.assertNotIn("asset", r[0])
+
+    def test_modos_por_capa_existen_en_main(self):
+        texto = RUTA.read_text(encoding="utf-8")
+        for bandera in ("args.solo_capas", "args.solo_entorno", "args.solo_mapas", "args.mapas_finos", "args.solo_sinia"):
+            self.assertIn(f"if {bandera}:", texto)
+
+    def test_artefactos_de_promedio_en_el_mapa_detallado(self):
+        sin = modulo._codigos_sin_verificar("2021_detallado")
+        self.assertIn(15, sin)
+        self.assertNotIn(1, sin)
+        self.assertFalse(modulo.capa_con_artefactos("s23", "sinia_2021_detalle"))
+        self.assertFalse(modulo.capa_con_artefactos("s23", "jrc_2025"))

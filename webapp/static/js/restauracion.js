@@ -946,8 +946,11 @@
   function etiquetaCodigo(cod) {
     const x = leyendaDetalle().get(Number(cod));
     if (!x) return null;
-    // Verificadas: nombre oficial. El resto ya lleva en su etiqueta «Código N · …» y su estado.
-    return x.verificada ? x.categoria : x.categoria || `Código ${x.codigo} (sin verificar)`;
+    // Verificadas: nombre oficial. Las demás (no aparecen a escala nativa en la cuenca) se leen
+    // por su nombre, con el aviso corto, sin el «Código N ·» de la leyenda.
+    if (x.verificada) return x.categoria;
+    const nombre = String(x.categoria || '').replace(/^Código \d+ · /, '').replace(/\s*\(.*sin verificar en la cuenca\)$/, '');
+    return nombre ? `${nombre} (clase sin verificar en la cuenca)` : `Código ${x.codigo} (sin verificar)`;
   }
   /** Texto con las principales coberturas de una composición { código o clase: metros|km }. */
   function textoComposicion(comp, total, unidad = '%', max = 3) {

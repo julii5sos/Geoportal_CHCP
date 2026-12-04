@@ -7,10 +7,16 @@ from webapp.main import create_app
 
 
 class ResumenSiniaTests(unittest.TestCase):
-    def test_solo_productos_de_tres_categorias(self):
-        self.assertEqual(ANIOS_DISPONIBLES, (2019, 2021, 2023))
-        for producto in PRODUCTOS.values():
-            self.assertEqual(len(ASSETS_SINIA[producto["clave"]]["leyenda"]), 3)
+    def test_productos_de_categorias_amplias(self):
+        self.assertEqual(ANIOS_DISPONIBLES, (2012, 2019, 2021, 2023))
+        for anio, producto in PRODUCTOS.items():
+            # 2012 es bosque / no bosque; los demás, tres categorías.
+            self.assertEqual(len(ASSETS_SINIA[producto["clave"]]["leyenda"]), 2 if anio == 2012 else 3)
+
+    def test_2012_usa_colores_oficiales(self):
+        r = construir_resumen(2012, [{"codigo": 1, "sum": 30}, {"codigo": 2, "sum": 70}], 100)
+        self.assertEqual(r["forest_pct"], 30.0)
+        self.assertEqual([c["color"] for c in r["classes"]], ["#00A600", "#FFFFBE"])
 
     def test_porcentajes_sobre_area_clasificada_y_bosque(self):
         grupos = [{"codigo": 1, "sum": 60.0}, {"codigo": 2, "sum": 30.0}, {"codigo": 3, "sum": 10.0}]
@@ -38,8 +44,8 @@ class RutaSiniaTests(unittest.TestCase):
         self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
         self.assertEqual(run.call_args.args[0].years, [2019, 2023])
 
-    def test_ruta_rechaza_anio_sin_tres_categorias(self):
-        r = self.client.post("/api/v1/official-coverages/sinia", json={"area": {"mode": "basin"}, "years": [2012]})
+    def test_ruta_rechaza_anio_sin_producto_amplio(self):
+        r = self.client.post("/api/v1/official-coverages/sinia", json={"area": {"mode": "basin"}, "years": [2000]})
         self.assertEqual(r.status_code, 400)
 
 

@@ -752,7 +752,7 @@
           <tr><td>ESRI LULC</td><td>Clase «árboles» anual (10 m, Sentinel-2)</td><td>Clasificación automática; errores en bordes y mosaicos agrícolas.</td></tr>
           <tr><td>NDVI Sentinel-2</td><td>Vigor de la vegetación</td><td>Sensible a nubes, fenología y sequía; no equivale a pérdida de bosque.</td></tr>
           <tr><td>GEDI</td><td>Altura del dosel por láser</td><td>Muestreo por huellas, no cobertura continua.</td></tr>
-          <tr><td>SINIA–MiAMBIENTE</td><td>Cartografía oficial (2019, 2021, 2023)</td><td>Escalas y métodos distintos entre años.</td></tr></tbody></table>
+          <tr><td>SINIA–MiAMBIENTE</td><td>Cartografía oficial (2012, 2019, 2021, 2023)</td><td>Escalas y métodos distintos entre años.</td></tr></tbody></table>
         <p class="fi-note"><b>Exactitud (preliminar, toda la cuenca):</b> con 498 puntos interpretados a ciegas (Olofsson et al., 2014), lo que el mapa llama bosque es bosque en el 96 % de los casos. La alerta de pérdida 2021–2025 por coincidencia de fuentes acierta, pero es conservadora (7 de cada 10 alertas se confirman en las imágenes y deja pasar cambios pequeños): la pérdida de ${t.poligono ? 'esta área' : 'esta subcuenca'} puede ser mayor que la mapeada y conviene verificarla en campo. Detalle en Metodología.</p></section>
       <section class="fi-sec fi-gloss"><h2>${icon('doc', 22)} Glosario breve</h2><dl>
         <dt>Pérdida de bosque</dt><dd>Paso de bosque a no bosque (deforestación). Si el bosque sigue en pie pero perturbado, es degradación. La pérdida de cobertura arbórea de Hansen incluye además la cosecha de plantaciones.</dd>

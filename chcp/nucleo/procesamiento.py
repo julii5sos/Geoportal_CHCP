@@ -30,7 +30,7 @@ FUENTES = [
     {"fuente": "ESRI 10 m Annual LULC", "periodo": "2017 y 2024", "resolucion_m": 10},
     {"fuente": "Sentinel-2 SR armonizado (NDVI)", "periodo": "medianas 2020 y 2025", "resolucion_m": 10},
     {"fuente": "GEDI altura de dosel (Open Foris)", "periodo": "compuesto", "resolucion_m": 30},
-    {"fuente": "SINIA–MiAMBIENTE (assets del proyecto geoportal-513817)", "periodo": "2019, 2021, 2023", "resolucion_m": "10–20"},
+    {"fuente": "SINIA–MiAMBIENTE (assets del proyecto geoportal-513817)", "periodo": "2012, 2019, 2021, 2023", "resolucion_m": "5–20"},
     {"fuente": "Almanaque Azul (corredores y puntos críticos)", "periodo": "publicación vigente", "resolucion_m": "vector"},
 ]
 
