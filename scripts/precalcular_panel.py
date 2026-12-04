@@ -35,10 +35,10 @@ from chcp.nucleo.metodologia_indice import METODOLOGIA_VERSION  # noqa: E402
 from chcp.nucleo.procesamiento import metadatos_ejecucion  # noqa: E402
 from chcp.territorio.territorio_local import coleccion_subcuencas  # noqa: E402
 from webapp.models import (  # noqa: E402
-    AreaSelection, EcologicalEvaluationRequest, EriRequest, IntegratedEvaluationRequest, SiniaCoverageRequest,
+    AreaSelection, EcologicalEvaluationRequest, IntegratedEvaluationRequest, SiniaCoverageRequest,
 )
 from webapp.service import (  # noqa: E402
-    _initialize_ee, resolve_area, run_ecological_evaluation, run_eri, run_integrated_evaluation, run_sinia_coverages,
+    _initialize_ee, resolve_area, run_ecological_evaluation, run_integrated_evaluation, run_sinia_coverages,
 )
 from chcp.gee.mapas_ficha import CAPAS, CODIFICACION_VALORES, calcular_riparia, generar_mapas, rios_principales, sitios_verificacion  # noqa: E402
 import ee  # noqa: E402
@@ -163,7 +163,9 @@ def _compactar_eri(eri: dict | None) -> dict | None:
     if not eri:
         return None
     return {k: eri.get(k) for k in ("valor", "clase", "color", "lectura", "componentes", "componente_limitante_etiqueta",
-                                    "distribucion_clases", "pesos", "anio_referencia", "fuentes")}
+                                    "distribucion_clases", "pesos", "anio_referencia", "fuentes", "metodo", "procesado",
+                                    "referencia", "umbral_red_m", "distancia_riparia_m", "connect", "sensibilidad")
+            if k in eri or k in ("valor", "clase")}
 
 
 def _compactar(territorio: dict, evaluacion: dict, estructura: dict | None, corredores: dict, sinia: dict,
@@ -299,6 +301,8 @@ def _mapas_y_riparia(territorio: dict, registro: dict, sin_eri: bool = False) ->
     Con ``sin_eri`` se omite solo la imagen del mapa ERI (el valor y la clase ERI del territorio
     se calculan igual). Es la capa más lenta: en noviembre de 2026 tardaba 25–30 min por
     subcuenca y terminaba con «Connection aborted»; se genera aparte con --solo-mapa-eri."""
+    # El mapa ERI ya no se genera aquí (lo hace scripts/recalcular_eri.py): se conserva el existente.
+    sin_eri = True
     geometria, _ = resolve_area(AreaSelection(**territorio["area"]))
     destino = DIR_MAPAS / territorio["id"]
     from chcp.gee.mapas_ficha import MAX_PIXELES_CUENCA, MAX_PIXELES_LADO
@@ -581,101 +585,8 @@ def main() -> int:
                          and t.get("metodologia", METODOLOGIA_VERSION) == METODOLOGIA_VERSION)
 
     if args.solo_mapa_eri:
-        _initialize_ee()
-        ee.data.setDeadline(10 * 60 * 1000)
-        objetivo = [t for t in _territorios() if t["id"] in datos["territorios"] and t["id"] != "chcp"
-                    and _eri_pendiente(datos["territorios"][t["id"]].get("mapas"))]
-        if args.limite:
-            objetivo = objetivo[: args.limite]
-        print(f"Mapa ERI pendiente en {len(objetivo)} territorios.")
-        for numero, territorio in enumerate(objetivo, 1):
-            inicio = time.time()
-            try:
-                _limite_tiempo(30 * 60)
-                estado = _solo_mapa_eri(territorio, datos["territorios"][territorio["id"]])
-            except (Exception, TiempoAgotado) as exc:
-                estado = f"ERROR {exc}"
-            finally:
-                _limite_tiempo(0)
-            print(f"[{numero}/{len(objetivo)}] {territorio['nombre']}: mapa ERI {estado} · {time.time() - inicio:.0f} s", flush=True)
-            _guardar(datos)
-        return 0
-
-    if args.mapas_finos:
-        _initialize_ee()
-        ee.data.setDeadline(10 * 60 * 1000)
-        objetivo = [t for t in _territorios() if t["id"] != "chcp" and t["id"] in datos["territorios"]
-                    and _malla_gruesa(datos["territorios"][t["id"]].get("mapas"))]
-        if args.limite:
-            objetivo = objetivo[: args.limite]
-        print(f"Malla fina pendiente en {len(objetivo)} subcuencas.", flush=True)
-        for numero, territorio in enumerate(objetivo, 1):
-            inicio = time.time()
-            try:
-                _limite_tiempo(60 * 60)
-                estado = _mapas_finos(territorio, datos["territorios"][territorio["id"]])
-            except (Exception, TiempoAgotado) as exc:
-                estado = f"ERROR {exc}"
-            finally:
-                _limite_tiempo(0)
-            print(f"[{numero}/{len(objetivo)}] {territorio['nombre']}: {estado} · {time.time() - inicio:.0f} s", flush=True)
-            _guardar(datos)
-        return 0
-
-    if args.solo_entorno:
-        _initialize_ee()
-        _mapas_entorno(forzar=True)
-        return 0
-
-    if args.solo_capas:
-        # Rehace solo las capas pedidas en la misma malla, sin tocar las demás ni los análisis.
-        from chcp.gee.mapas_ficha import MAX_PIXELES_CUENCA, MAX_PIXELES_LADO
-        _initialize_ee()
-        capas = [c.strip() for c in args.solo_capas.split(",") if c.strip()]
-        objetivo = [t for t in _territorios() if t["id"] in datos["territorios"] and datos["territorios"][t["id"]].get("mapas")]
-        if not args.rehacer:
-            # Reanudable: se saltan los territorios que ya tienen todas las capas pedidas.
-            tienen = lambda t: set(capas) <= set(datos["territorios"][t["id"]]["mapas"].get("valores") or [])  # noqa: E731
-            objetivo = [t for t in objetivo if not tienen(t)]
-            print(f"{len(objetivo)} territorios sin {', '.join(capas)}.", flush=True)
-        if args.limite:
-            objetivo = objetivo[: args.limite]
-        for numero, territorio in enumerate(objetivo, 1):
-            inicio = time.time()
-            registro = datos["territorios"][territorio["id"]]["mapas"]
-            try:
-                geometria, _ = resolve_area(AreaSelection(**territorio["area"]))
-                nuevo = generar_mapas(geometria, DIR_MAPAS / territorio["id"], ee_module=ee, capas=capas,
-                                      **_malla(territorio, registro))
-                igual = lambda x, y: json.loads(json.dumps(x)) == json.loads(json.dumps(y))  # noqa: E731
-                if not igual(nuevo["limites"], registro.get("limites")) or not igual(nuevo["dimensiones"], registro.get("dimensiones")):
-                    raise RuntimeError("la malla no coincide con la de las demás capas")
-                for clave in ("capas", "valores"):
-                    registro[clave] = sorted(set(registro.get(clave) or []) | set(nuevo[clave]))
-                errores = {k: v for k, v in (registro.get("errores") or {}).items() if k not in capas}
-                errores.update(nuevo["errores"])
-                registro["errores"] = errores
-                estado = f"{len(nuevo['capas']) + len(nuevo['valores'])} archivos" + (f", errores {nuevo['errores']}" if nuevo["errores"] else "")
-            except Exception as exc:  # noqa: BLE001
-                estado = f"ERROR {exc}"
-            print(f"[{numero}/{len(objetivo)}] {territorio['nombre']}: {estado} · {time.time() - inicio:.0f} s", flush=True)
-            _guardar(datos)
-        return 0
-
-    if args.solo_mapas:
-        _initialize_ee()
-        objetivo = [t for t in _territorios() if t["id"] in datos["territorios"]]
-        if args.limite:
-            objetivo = objetivo[: args.limite]
-        for numero, territorio in enumerate(objetivo, 1):
-            inicio = time.time()
-            try:
-                _mapas_y_riparia(territorio, datos["territorios"][territorio["id"]])
-                capas = datos["territorios"][territorio["id"]]["mapas"]["capas"]
-                print(f"[{numero}/{len(objetivo)}] {territorio['nombre']}: {len(capas)} mapas · {time.time() - inicio:.0f} s")
-            except Exception as exc:
-                print(f"[{numero}/{len(objetivo)}] {territorio['nombre']}: ERROR {exc}")
-            _guardar(datos)
+        # Desde ERI-2026.2 el mapa y el valor ERI se calculan juntos con scripts/recalcular_eri.py.
+        print("--solo-mapa-eri ya no se usa: ejecute scripts/recalcular_eri.py (modo «solo-eri»).")
         return 0
 
     if args.rehacer:
@@ -713,10 +624,10 @@ def main() -> int:
                 evaluacion = respuesta["result"]["evaluation"]
                 estructura = respuesta["result"]["structure"]
             sinia = run_sinia_coverages(SiniaCoverageRequest(area=area))["result"]
-            try:
-                eri = run_eri(EriRequest(area=area))["result"]
-            except Exception as exc:  # el ERI es complementario: su fallo no bloquea el territorio
-                eri = {"clase": None, "lectura": f"No calculado: {exc}"}
+            # El ERI (ERI-2026.2) solo lo calcula scripts/recalcular_eri.py (modo «solo-eri»): aquí se
+            # conserva el que ya tiene el territorio, para que recalcular los indicadores no lo cambie.
+            eri = (datos["territorios"].get(territorio["id"]) or {}).get("eri") or {
+                "clase": None, "lectura": "Pendiente: se calcula con el modo «solo-eri»."}
             datos["territorios"][territorio["id"]] = {"version_datos": VERSION_DATOS, **_compactar(
                 territorio, evaluacion, estructura, respuesta.get("corridor_context") or {}, sinia, eri
             )}

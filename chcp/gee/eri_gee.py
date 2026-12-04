@@ -1,8 +1,13 @@
-"""Cálculo reutilizable del ERI indicativo en Google Earth Engine.
+"""Componentes del ERI que se calculan en Google Earth Engine.
 
-Las fórmulas, fuentes y pesos son los mismos que utiliza ``app_experiencia.py``.
-El módulo no depende de Streamlit y permite que la API web mantenga el ERI como
-resultado complementario e independiente.
+Estructura y pesos de Malaperdas y Soler (2026). Desde ERI-2026.2 el sitio publicado usa aquí
+solo la integridad estructural y la estabilidad topográficas (``imagenes_satelite_eri``); la
+conectividad (red de parches SINIA 2021) y la proximidad riparia (ríos del IGNTG) se calculan
+sin Earth Engine en ``chcp/nucleo/eri_red.py`` y ``scripts/recalcular_eri.py``.
+
+``construir_imagenes_eri`` conserva la versión anterior (ERI-2026.1: conectividad por
+proporción de bosque Dynamic World y cauces MERIT Hydro). Solo la usa la API del servidor para
+áreas dibujadas; el sitio estático no la usa.
 """
 
 from __future__ import annotations
@@ -77,6 +82,19 @@ def obtener_probabilidad_arboles(anio: int, geometria, ee):
         .rename("p_arboles")
         .clip(geometria)
     )
+
+
+def imagenes_satelite_eri(geometria, ee):
+    """Integridad estructural y estabilidad topográfica (ERI-2026.2), sin recortar."""
+    p_arboles = obtener_probabilidad_arboles(ANO_ERI_REFERENCIA, geometria, ee).unmask(0).clamp(0, 1)
+    altura = imagen_gedi(geometria, ee).divide(ALTURA_REFERENCIA_ERI_M).clamp(0, 1).unmask(p_arboles)
+    integridad = altura.multiply(0.5).add(p_arboles.multiply(0.5)).rename("integridad_estructural")
+    coleccion = ee.ImageCollection(DEM_COPERNICUS).filterBounds(geometria).select("DEM")
+    dem = coleccion.mosaic().setDefaultProjection(ee.Image(coleccion.first()).projection())
+    pendiente = ee.Terrain.slope(dem).divide(45).clamp(0, 1)
+    estabilidad = (ee.Image(1).subtract(pendiente.multiply(ee.Image(1).subtract(p_arboles)))
+                   .clamp(0, 1).rename("estabilidad_topografica"))
+    return {"integridad_estructural": integridad, "estabilidad_topografica": estabilidad}
 
 
 def construir_imagenes_eri(geometria, ee):

@@ -337,31 +337,38 @@ combinados con los mismos pesos.
         + 0,20 × estabilidad topográfica + 0,20 × proximidad riparia
 
 El artículo usa parcelas de vegetación e imágenes Landsat. El geoportal sustituye esas
-entradas por capas satelitales globales y calcula el índice en una malla de 90 m (año de
-referencia 2024). Es una lectura complementaria y no modifica el índice de indicios ni
-la prioridad de visita.
+entradas por capas satelitales y cartografía oficial (versión **ERI-2026.2**, año de
+referencia 2024). Es una lectura complementaria y no modifica el índice de indicios ni la
+prioridad de visita. Lo calcula únicamente `scripts/recalcular_eri.py` (modo `solo-eri`
+del flujo «Actualizar datos con Earth Engine»), que escribe solo `territorios[*].eri`, sus
+metadatos de mapa y `data/mapas/<id>/eri.png` / `eri.v.png`.
 
-| Componente | Peso | En el artículo | En el geoportal |
+| Componente | Peso | En el artículo | En el geoportal (ERI-2026.2) |
 |---|---:|---|---|
-| Integridad estructural | 35 % | Área basal y altura del dosel (parcelas) | Probabilidad de árboles de Dynamic World y altura GEDI normalizada (35 m = 1) |
-| Conectividad | 25 % | Índice CONNECT de FRAGSTATS | Proporción de bosque en una ventana circular de 1,5 km |
-| Estabilidad topográfica | 20 % | Inverso del riesgo de erosión ponderado por pendiente | Pendiente Copernicus DEM ponderada por cobertura arbórea |
-| Proximidad riparia | 20 % | Distancia a cauces permanentes | Distancia a cauces MERIT Hydro (≥ 1 km² de drenaje) hasta 1 km |
+| Integridad estructural | 35 % | Área basal y altura del dosel (parcelas) | Probabilidad de árboles de Dynamic World 2024 y altura GEDI normalizada (35 m = 1), en Earth Engine a ≈ 30 m |
+| Conectividad | 25 % | Índice CONNECT de FRAGSTATS | Red de parches SINIA 2021 unidos a ≤ 500 m (la de la fragmentación): cada píxel de bosque vale la superficie de su red / superficie de todos los parches del paisaje (subcuenca + 1 km); fuera del bosque decae linealmente hasta 0 a 500 m |
+| Estabilidad topográfica | 20 % | Inverso del riesgo de erosión ponderado por pendiente | 1 − pendiente (Copernicus DEM, 45° = 1) × (1 − probabilidad de árboles), en Earth Engine a ≈ 30 m |
+| Proximidad riparia | 20 % | Distancia a cauces permanentes | Distancia a los cauces IGNTG 1:25 000 (HydroSHEDS donde falta): 1 en el cauce, 0 a ≥ 1 km |
 
-Clases del geoportal: muy baja < 0,25; baja 0,25–0,40; media 0,40–0,60; alta 0,60–0,75;
-muy alta ≥ 0,75. El artículo usa alta > 0,75, moderada 0,50–0,75 y baja < 0,40, de modo
-que el rango 0,60–0,75 («alta» en el geoportal) es moderado en el artículo.
+Clases (las del artículo): baja < 0,40; intermedia 0,40–0,50 (tramo que el artículo no
+nombra); moderada 0,50–0,75; alta ≥ 0,75.
 
-Límites. Los pesos provienen del artículo, que reconoce que la ponderación es en parte
-subjetiva y recomienda análisis de sensibilidad; no se han calibrado con datos de campo.
-La conectividad del geoportal es un proxy de cantidad de bosque alrededor, no el índice
-CONNECT: no equivale a la red de parches (IIC, dIIC), no modela resistencia ni demuestra
-movimiento de fauna. El bosque de Dynamic World puede no coincidir con el SINIA oficial.
+Además, por subcuenca: índice CONNECT (porcentaje de pares de parches unidos a ≤ 500 m) y
+sensibilidad a los pesos (cada peso ± 10 %, los demás reajustados en proporción para sumar
+1; se informa el rango del ERI medio y si la clase cambia). Para la cuenca completa la
+conectividad usa la red de cada subcuenca.
 
-Comprobación con las 53 subcuencas (datos de diciembre de 2026): el ERI medio se
-correlaciona con el logaritmo del tamaño medio de los parches SINIA 2021 (r = 0,63; el
-artículo reporta 0,68 con el tamaño de parche) y con la densidad de borde
-(r = −0,24; el artículo, −0,59). Son correlaciones entre subcuencas, no entre píxeles.
+Límites. Los pesos no se han calibrado con datos de campo. La conectividad es estructural
+(distancia entre parches): no modela resistencia ni demuestra movimiento de fauna.
+
+Comprobación con las 53 subcuencas (versión anterior ERI-2026.1, diciembre de 2026): el ERI
+medio se correlacionaba con el logaritmo del tamaño medio de los parches SINIA 2021
+(r = 0,63; el artículo reporta 0,68) y con la densidad de borde (r = −0,24; el artículo,
+−0,59). Son correlaciones entre subcuencas, no entre píxeles.
+
+Versión anterior (ERI-2026.1): conectividad = proporción de bosque Dynamic World en 1,5 km;
+proximidad riparia con MERIT Hydro (≥ 1 km² de drenaje); cinco clases (0,25 / 0,40 / 0,60 /
+0,75). Solo la conserva la API del servidor para áreas dibujadas (`eri_gee.construir_imagenes_eri`).
 
 ## Comparación estructural 2021–2023
 
