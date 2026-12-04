@@ -329,15 +329,39 @@
     }
     if (!e?.componentes) return `<section class="fi-sec"><h2>${icon('shield', 22)} Resiliencia ecológica (ERI)</h2><p class="fi-pending">${e?.lectura && /No calculado/.test(e.lectura) ? esc(e.lectura) : `El ERI por subcuenca se incorpora ${window.CHCP.pendiente()}.`}</p></section>`;
     const dist = (e.distribucion_clases || []).filter((x) => x.area_ha > 0);
+    // Lectura al estilo GFW: una frase con la cifra principal, dos cifras grandes y cada componente
+    // dicho en palabras; el valor del índice y el detalle técnico van plegados.
+    const ha = (c) => (e.distribucion_clases || []).filter((x) => c.includes(x.clave)).reduce((a, x) => a + (x.area_ha || 0), 0);
+    const totalHa = ha(['baja', 'intermedia', 'moderada', 'alta']);
+    const nuevo = e.metodo === 'ERI-2026.2' && totalHa > 0;
+    const bien = nuevo ? ha(['moderada', 'alta']) / totalHa * 100 : null, mal = nuevo ? 100 - bien : null;
+    const nivel = (v) => (v >= 0.7 ? 'fuerte' : v >= 0.4 ? 'regular' : 'debil');
+    const NIVEL = { fuerte: ['Fuerte', '#3F9337'], regular: ['Regular', '#e3a72f'], debil: ['Débil', '#c8553d'] };
+    const COMP = {
+      integridad_estructural: { t: 'Árboles altos y densos', peso: 35, fuerte: 'Dosel alto y denso.', regular: 'Dosel de altura y densidad media.', debil: 'Pocos árboles altos: dosel bajo o poco denso.', accion: 'reforestar y dejar crecer el bosque para que gane altura y densidad' },
+      conectividad: { t: 'Bosque unido en red', peso: 25, fuerte: 'Casi todo el bosque está unido a la red principal.', regular: 'Parte del bosque queda en redes separadas.', debil: 'El bosque está dividido en redes sueltas.', accion: 'conservar los parches clave y restaurar corredores entre redes (simulador)' },
+      estabilidad_topografica: { t: 'Laderas con cobertura', peso: 20, fuerte: 'Las laderas tienen cobertura.', regular: 'Hay laderas sin árboles.', debil: 'Muchas laderas sin árboles: más riesgo de erosión.', accion: 'reforestar las laderas sin cobertura' },
+      proximidad_riparia: { t: 'Cercanía a ríos', peso: 20, fuerte: 'Gran parte del territorio está cerca de un río.', regular: 'Parte del territorio queda lejos de los ríos.', debil: 'La mayor parte del territorio está lejos de los ríos.', accion: null },
+    };
+    const orden = Object.entries(e.componentes).sort((a, b) => a[1] - b[1]);
+    const debilAccion = orden.find(([k]) => COMP[k]?.accion);
+    const filas = Object.entries(e.componentes).map(([k, v]) => { const c = COMP[k] || { t: nombres[k] || k, peso: '' }, n = nivel(v);
+      return `<li><div><b>${esc(c.t)}</b> <small>(${c.peso} % del índice)</small><span>${esc(c[n] || '')}</span></div><i><b style="width:${Math.max(2, v * 100)}%;background:${NIVEL[n][1]}"></b></i><em style="color:${NIVEL[n][1]}">${NIVEL[n][0]}</em></li>`; }).join('');
     return `<section class="fi-sec fi-two"><div><h2>${icon('shield', 22)} Resiliencia ecológica (ERI)</h2>
-      <div class="fi-eri"><b style="background:${e.color || '#76b72a'};color:${window.CHCP.tintaSobre(e.color || '#76b72a')}">${number(e.valor * 100, 0)}</b><div><strong>${esc(e.clase)}</strong><p>${esc(e.lectura || '')}</p></div></div>
-      ${bars(Object.entries(e.componentes).map(([k, v]) => ({ l: nombres[k] || k, v: v * 100, c: k === Object.entries(e.componentes).sort((a, b) => a[1] - b[1])[0][0] ? '#f28e2b' : '#76b72a' })), (v) => `${number(v, 0)}/100`)}
-      <p class="fi-note">En naranja, el componente más débil. ${e.metodo === 'ERI-2026.2'
+      ${nuevo ? `<p class="fi-gfw-lead">En <b>${esc(t.nombre)}</b>, el <b>${pct(bien, 0)}</b> del territorio tiene resiliencia ecológica <b>moderada o alta</b>: según el índice, son zonas con buena capacidad de mantener y recuperar sus funciones.</p>
+      <div class="fi-gfw-cifras"><div><b style="color:#3F9337">${pct(bien, 0)}</b><span>moderada o alta</span></div><div><b style="color:#c8553d">${pct(mal, 0)}</b><span>baja o intermedia: donde restaurar aporta más</span></div></div>` : `<div class="fi-eri"><b style="background:${e.color || '#76b72a'};color:${window.CHCP.tintaSobre(e.color || '#76b72a')}">${number(e.valor * 100, 0)}</b><div><strong>${esc(e.clase)}</strong><p>${esc(e.lectura || '')}</p></div></div>`}
+      <h3>Qué la sostiene y qué la debilita</h3>
+      <ul class="fi-eri-comp">${filas}</ul>
+      ${debilAccion ? `<p class="fi-gfw-accion"><b>Qué se puede hacer:</b> lo que más se puede mejorar aquí es «${esc(COMP[debilAccion[0]].t.toLowerCase())}»: ${esc(COMP[debilAccion[0]].accion)}.${e.componentes.proximidad_riparia < 0.4 ? ' La cercanía a ríos depende de la geografía y no se cambia con restauración.' : ''}</p>` : ''}
+      <details class="fi-eri-tec"><summary>Cómo se calcula</summary>
+        <p class="fi-note"><b>Índice:</b> ${number(e.valor * 100, 0)}/100, clase ${esc(String(e.clase || '').toLowerCase())}. Baja menos de 40, intermedia 40 a 50, moderada 50 a 75 y alta 75 o más.</p>
+        <p class="fi-note">${e.metodo === 'ERI-2026.2'
         ? `Índice indicativo con la estructura, los pesos y las clases de Malaperdas y Soler (2026). Integridad y relieve: Dynamic World 2024, GEDI y Copernicus DEM; conectividad: red de parches del bosque oficial SINIA 2021 a ≤ ${number(e.umbral_red_m || 500, 0)} m; ríos: IGNTG. No modifica la preevaluación.`
         : 'Calculado con la versión anterior del ERI (conectividad por cantidad de bosque Dynamic World y cauces MERIT Hydro); se actualiza con la próxima ejecución. No modifica la preevaluación.'}</p>
       ${e.connect ? `<p class="fi-note"><b>Índice CONNECT:</b> ${number(e.connect.valor_pct, 1)} % de los pares de parches de bosque de la subcuenca están unidos a ≤ ${number(e.connect.umbral_m, 0)} m (${number(e.connect.uniones, 0)} de ${number(e.connect.parches * (e.connect.parches - 1) / 2, 0)}). Es la métrica de conectividad del artículo de referencia; baja cuando hay muchos parches pequeños aunque estén unidos a la red principal.</p>` : ''}
       ${e.sensibilidad ? `<p class="fi-note"><b>Sensibilidad a los pesos:</b> si cada peso sube o baja un ${number(e.sensibilidad.variacion_pesos * 100, 0)} %, el ERI va de ${number(e.sensibilidad.minimo * 100, 0)} a ${number(e.sensibilidad.maximo * 100, 0)}/100 y ${e.sensibilidad.estable ? 'la clase no cambia' : `la clase puede pasar a ${esc(e.sensibilidad.clases.filter((c) => c !== e.clase).join(' o '))}`}.</p>` : ''}</div>
-      <div>${dist.length ? `<h3>Superficie por clase de resiliencia</h3>${donut(dist.map((x) => ({ l: x.clase, v: x.area_ha, c: x.color })), 'ERI')}` : ''}<h3>Qué significa</h3><p>El ERI resume la capacidad del paisaje para mantener y recuperar sus funciones: dosel alto y denso, parches unidos a la red de bosque, laderas con cobertura y vegetación junto a los ríos. Un valor bajo señala dónde la restauración aportaría más estabilidad.</p></div></section>`;
+      </details></div>
+      <div>${dist.length ? `<h3>Superficie por clase de resiliencia</h3>${donut(dist.map((x) => ({ l: x.clase, v: x.area_ha, c: x.color })), 'ERI')}` : ''}<p class="fi-note">Indicativo: no está calibrado con datos de campo y no modifica la preevaluación ni la prioridad de visita.</p></div></section>`;
   }
   function seccionRiparia(t) {
     const r = t.riparia;
@@ -548,9 +572,9 @@
         let g0 = st.geoFicha?.id === t.id ? st.geoFicha.g : null;
         if (!g0 && !t.poligono) { try { g0 = await api(`/api/v1/panel/geometry/${t.id}`); } catch (_) { g0 = null; } }
         if (FG && g0?.parches?.features?.length) {
-          const fmt = { number, hectares, pct }, prio = FG.porPrioridad(g0.parches.features), cl = FG.clasificacion(mr);
+          const fmt = { number, hectares, pct }, prio = FG.porPrioridad(g0.parches.features), cl = FG.clasificacion(mr, g0);
           bloques.push(bloqueGfw('Qué parches conservar primero',
-            `<p>La conectividad estructural es <b>${cl.nivel}</b>: el ${pct(cl.pct, 1)} de los parches está en la red principal. ${FG.EXPLICA_INDICE} Los ${number(prio[0].n, 0)} parches de prioridad alta reúnen ${hectares(prio[0].ha, 0)}.</p>`,
+            `<p>La conectividad estructural es <b>${cl.nivel}</b>: ${FG.fraseRed(cl, pct)}. ${FG.EXPLICA_INDICE} Los ${number(prio[0].n, 0)} parches de prioridad alta reúnen ${hectares(prio[0].ha, 0)}.</p>`,
             bars(prio.map((y) => ({ l: `Prioridad ${y.k.toLowerCase()} (${number(y.n, 0)} parches)`, v: y.ha, c: y.color })), (v) => hectares(v, 0)),
             '', `Índice conector del motor | ${FG.REGLA_CLASE}`));
           const msgs = FG.mensajes(e, prio, enlaceSimulador(t), fmt);
@@ -622,12 +646,12 @@
     const FG = window.CHCP_FRAG, e = t.estructura_2021;
     if (!FG || !e?.metricas_clase || !e?.metricas_red) return '';
     const fmt = { number, hectares, pct };
-    const cl = FG.clasificacion(e.metricas_red);
+    const cl = FG.clasificacion(e.metricas_red, g);
     const feats = g?.parches?.features || [];
     const prio = feats.length ? FG.porPrioridad(feats) : null;
     const tam = feats.length ? FG.porTamano(feats.map((f) => f.properties.area_ha)) : null;
     const msgs = FG.mensajes(e, prio, enlaceSimulador(t), fmt);
-    return `<div class="fi-frag-clase" style="--c:${cl.color}"><b>Conectividad estructural ${cl.nivel}</b><span>${pct(cl.pct, 1)} de los parches está en la red principal. ${FG.REGLA_CLASE}</span></div>
+    return `<div class="fi-frag-clase" style="--c:${cl.color}"><b>Conectividad estructural ${cl.nivel}</b><span>${FG.fraseRed(cl, pct).replace(/^el /, 'El ')}. ${FG.REGLA_CLASE}</span></div>
       ${tam ? `<h3>Bosque por tamaño de parche</h3>${bars(tam.map((y) => ({ l: `${y.etiqueta} (${number(y.n, 0)} parches)`, v: y.ha, c: y.color })), (v) => hectares(v, 0))}<p class="fi-note">La mitad de los parches mide menos de ${hectares(e.metricas_clase.area_mediana_parche_ha, 2)} (mediana); el promedio es ${hectares(e.metricas_clase.area_media_parche_ha, 1)} porque unos pocos parches grandes concentran casi todo el bosque.</p>` : ''}
       ${prio ? `<h3>Prioridad de conectividad de cada parche (semáforo)</h3><p>${FG.EXPLICA_INDICE}</p>${bars(prio.map((y) => ({ l: `Prioridad ${y.k.toLowerCase()} (${number(y.n, 0)} parches)`, v: y.ha, c: y.color })), (v) => hectares(v, 0))}` : ''}
       ${msgs.length ? `<h3>Mensajes clave para decidir</h3><ul class="fi-list fi-frag-msg">${msgs.map((m) => `<li>${m}</li>`).join('')}</ul>` : ''}
@@ -1341,12 +1365,12 @@
     // 7. Semáforo de prioridad y mensajes para decidir (lo mismo que la Plataforma).
     const FG = window.CHCP_FRAG, eS = t.estructura_2021;
     if (FG && eS?.metricas_red && st.geoFicha?.id === t.id && st.geoFicha.g?.parches?.features?.length) {
-      const fmt = { number, hectares, pct }, prio = FG.porPrioridad(st.geoFicha.g.parches.features), cl = FG.clasificacion(eS.metricas_red);
+      const fmt = { number, hectares, pct }, prio = FG.porPrioridad(st.geoFicha.g.parches.features), cl = FG.clasificacion(eS.metricas_red, st.geoFicha.g);
       const msgs = FG.mensajes(eS, prio, '', fmt).slice(0, 4);
       B.push({
         orden: 3.5,
         html: `<h2>¿Qué parches conservar primero?</h2>
-          <p>Conectividad estructural <b>${cl.nivel}</b>: el ${pct(cl.pct, 1)} de los parches está en la red principal. Los ${number(prio[0].n, 0)} parches de prioridad alta reúnen <b>${haCorto(prio[0].ha)}</b>.</p>
+          <p>Conectividad estructural <b>${cl.nivel}</b>: ${FG.fraseRed(cl, pct)}. Los ${number(prio[0].n, 0)} parches de prioridad alta reúnen <b>${haCorto(prio[0].ha)}</b>.</p>
           ${bars(prio.map((y) => ({ l: `Prioridad ${y.k.toLowerCase()} (${number(y.n, 0)})`, v: y.ha, c: y.color })), (v) => haCorto(v))}
           <ul class="fi-rp-msg">${msgs.map((m) => `<li>${m}</li>`).join('')}</ul>
           <p class="fi-rp-param">Índice conector: conexiones 40 %, paso 30 %, tamaño 20 %, fuerza 10 % | alta desde el percentil 75 | ${FG.REGLA_CLASE}</p>`,

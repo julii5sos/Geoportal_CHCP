@@ -345,9 +345,9 @@ Después de probarlo, la conclusión fue que mostrar todas las opciones a la vez
 
 El tema «Fragmentación y conectividad» de la Plataforma presenta los resultados ya calculados del motor siguiendo el orden del reporte de fragmentación y conectividad de la CHCP (RPubs, «Fragmentacion y conectividad CHCP»):
 
-1. **Resumen** con tarjetas: bosque y % del territorio, parches y densidad, parche mayor, mediana y promedio de tamaño, borde, bosque interior, % de parches en la red principal y parches de prioridad alta. Debajo, la **clasificación de la conectividad estructural** según el % de parches en la red principal: alta desde 90 %, media de 60 a 90 % y baja por debajo de 60 %. Es una regla de lectura del geoportal, no un estándar externo.
+1. **Resumen** con tarjetas: bosque y % del territorio, parches y densidad, parche mayor, mediana y promedio de tamaño, borde, bosque interior, % del bosque en la red principal y parches de prioridad alta. Debajo, la **clasificación de la conectividad estructural** según el % del bosque en la red principal: alta desde 90 %, media de 60 a 90 % y baja por debajo de 60 %. Es una regla de lectura del geoportal, no un estándar externo.
 2. **¿Qué tan fragmentado está el bosque?** Una lectura en palabras, el bosque por tamaño de parche y el bosque interior a 50, 100 y 200 m del borde.
-3. **¿Qué tan conectado está?** Tarjetas (parches evaluados, conexiones, grupos, % en la red principal, distancia media entre parches conectados, parches aislados) y una lectura en palabras.
+3. **¿Qué tan conectado está?** Tarjetas (parches evaluados, conexiones, grupos, % del bosque en la red principal, distancia media entre parches conectados, parches aislados) y una lectura en palabras.
 4. **Prioridad de conectividad (semáforo):** el índice conector del motor (40 % grado, 30 % intermediación, 20 % área y 10 % fuerza), con prioridad alta desde el percentil 75, media desde el 50 y baja el resto. Botones para colorear el mapa por prioridad, grupos, puentes (los 10 parches con mayor dIIC) o número de conexiones. La leyenda decía antes que la importancia era el dIIC; se corrigió, porque es el índice conector.
 5. **Parches clave:** dIIC (puente o gran hábitat) y los conectores con más vecinos.
 6. **Mensajes clave para decidir:** conservar, usar como soporte, reconocer el valor, proteger los puentes, reconectar o unir con el Simulador y ensanchar los bordes cuando hay poco bosque interior.
@@ -356,6 +356,12 @@ El tema «Fragmentación y conectividad» de la Plataforma presenta los resultad
 Se mantienen los verdes del geoportal para la prioridad (más oscuro, más prioridad), en lugar de rojo, amarillo y verde: en el geoportal el rojo ya significa pérdida de bosque.
 
 **Misma lectura en la ficha y en su resumen.** La clasificación de la conectividad, el bosque por tamaño de parche, el semáforo de prioridad, los mensajes para decidir y el anexo técnico se calculan en un módulo compartido (`webapp/static/js/fragmentacion_lectura.js`). Lo usan la Plataforma, la sección de fragmentación de la ficha técnica, la respuesta a «¿Qué tan fragmentado está el bosque?» y una hoja nueva del resumen en PDF («¿Qué parches conservar primero?», con mapa por prioridad). Así las tres vistas dicen lo mismo.
+
+## Estado de la red por superficie y colores de las redes (2026-12-03)
+
+- **Estado general de conectividad:** se mide con el porcentaje de la superficie de bosque del territorio que está en la red principal, no con el porcentaje de parches. Ejemplo: Río Palenque I tiene 6 de 9 parches en la red principal (67 %), pero esos 6 reúnen el 99.3 % del bosque; contar parches la dejaba en «media» por tres manchas mínimas.
+- **Cortes:** se vuelve a los del método original del proyecto (alta ≥ 75 %, media 50–75 %, baja < 50 %), en lugar de 90 % y 60 %. Ninguno está calibrado; se prefieren los ya documentados. A 500 m: 52 subcuencas alta y 1 media (Lago Miraflores, 61 %).
+- **Colores de las redes** (simulador, vista «Grupos» y mapa de la ficha del simulador): red principal #145A32; otra red a ≤ 500 m de la principal #73BE45; más lejos #D6F0A2. Distancia = hueco directo más corto entre la red y la principal (aristas precalculadas hasta 1 km).
 
 ## ERI como contexto en el simulador (2026-12-03)
 
