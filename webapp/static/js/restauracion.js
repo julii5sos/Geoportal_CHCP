@@ -1376,7 +1376,7 @@
   function imagenFranja(b, mascara) {
     const c = document.createElement('canvas'); c.width = b.w; c.height = b.h;
     const ctx = c.getContext('2d'), img = ctx.createImageData(b.w, b.h);
-    for (let i = 0; i < mascara.length; i += 1) if (mascara[i]) { img.data[i * 4] = 123; img.data[i * 4 + 1] = 31; img.data[i * 4 + 2] = 162; img.data[i * 4 + 3] = 95; }
+    for (let i = 0; i < mascara.length; i += 1) if (mascara[i]) { img.data[i * 4] = 0; img.data[i * 4 + 1] = 229; img.data[i * 4 + 2] = 255; img.data[i * 4 + 3] = 140; }
     ctx.putImageData(img, 0, 0);
     const [o, n] = b.aLonLat(0, 0), [e, s] = b.aLonLat(b.w, b.h);
     return L.imageOverlay(c.toDataURL(), [[s, o], [n, e]], { className: 'rs-franja', interactive: false });
@@ -1425,6 +1425,7 @@
 
   function pintarRutas() {
     const b = st.rutas.base, u = st.rutas.ultimo;
+    let zona = null;
     if (!b || !u) return;
     if (st.rutas.capa) st.map.removeLayer(st.rutas.capa);
     const capas = [];
@@ -1432,6 +1433,12 @@
     if (mejor) {
       const fr = RC.franja(u.desdeParche.costo, mejor.tramo.costo, mejor.optimo, st.rutas.tolerancia);
       capas.push(imagenFranja(b, fr.mascara));
+      // Tamaño de la zona, para que se note qué cambia al elegir otro porcentaje.
+      const ha = fr.celdas * b.paso * b.paso / 10_000, largo = Math.max(mejor.resumen.longitud_km * 1000, b.paso);
+      let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
+      for (let i = 0; i < fr.mascara.length; i += 1) if (fr.mascara[i]) { const x = i % b.w, y = (i - x) / b.w; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      const [o, n] = b.aLonLat(x0, y0), [e, s] = b.aLonLat(x1 + 1, y1 + 1);
+      zona = { ha, ancho: ha * 10_000 / largo, angosta: ha * 10_000 / largo < 2.5 * b.paso, limites: x1 >= 0 ? L.latLngBounds([s, o], [n, e]) : null };
     }
     const lineas = [];
     // Se dibujan de la última a la primera para que la ruta de menor costo quede encima.
@@ -1449,7 +1456,12 @@
     st.rutas.capa = L.layerGroup(capas).addTo(st.map);
     aplicarVisibilidad();
     responderRutas();
-    if (lineas.length && !u.encuadrado) { st.map.fitBounds(L.latLngBounds(lineas).extend(st.borde.getBounds()), { padding: [24, 24] }); u.encuadrado = true; }
+    // Encuadre: la subcuenca y la ruta de menor costo con su zona (las rutas a tramos lejanos pueden salir del cuadro).
+    // Al cambiar el porcentaje se vuelve a encuadrar la zona, para que se vea qué cambió.
+    if (zona?.limites && (!u.encuadrado || u.tolerancia !== st.rutas.tolerancia)) {
+      st.map.fitBounds(zona.limites.extend(st.borde.getBounds()), { padding: [24, 24] }); u.encuadrado = true;
+    } else if (lineas.length && !u.encuadrado) { st.map.fitBounds(L.latLngBounds(lineas).extend(st.borde.getBounds()), { padding: [24, 24] }); u.encuadrado = true; }
+    u.tolerancia = st.rutas.tolerancia;
     const filas = u.rutas.map((r, k) => {
       if (!r.alcanzable) return `<tr><td>${esc(r.tramo.nombre)}</td><td colspan="5">Sin ruta posible dentro del área evaluada.</td></tr>`;
       if (r.dentro) return `<tr><td>${esc(r.tramo.nombre)}</td><td colspan="5"><b>El parche ya está dentro de este tramo del corredor.</b></td></tr>`;
@@ -1470,14 +1482,15 @@
       ${window.CHCP.procedencia(st.data, 'C', st.data.territorios.chcp, '<span>Rutas de menor costo calculadas en su navegador</span>')}
       ${sinTramos ? `<p class="rs-warn">Ningún tramo del Corredor Mesoamericano cae dentro de la cuenca${b.margen ? ` ni a menos de ${number(b.margen / 1000, 0)} km de ella` : ''}.</p>` : `
       <table class="fi-table rs-table rs-rutas-t"><thead><tr><th>Tramo de destino</th><th>Longitud</th><th>Por bosque</th><th>Fuera del bosque<small>a restaurar</small></th><th>Sobre agua</th><th>Zona construida</th></tr></thead><tbody>${filas}</tbody></table>
-      <p class="rs-note">La <b>zona morada clara</b> bajo la línea es la zona de rutas alternativas: la ruta podría ir por cualquier parte de ella con un costo parecido <button type="button" class="rs-i" data-def="costo" aria-label="Qué significa costo">i</button>. Donde se estrecha, el paso es casi obligado.</p>
-      <label class="rs-field rs-tol">Zona de rutas alternativas<select id="rs-tol">${[0.05, 0.1, 0.2].map((t) => `<option value="${t}"${t === st.rutas.tolerancia ? ' selected' : ''}>hasta ${t * 100} % más costosas que la mejor ruta</option>`).join('')}</select></label>`}
+      <p class="rs-note">La <b>zona celeste</b> bajo la línea es la zona de rutas alternativas: la ruta podría ir por cualquier parte de ella con un costo parecido <button type="button" class="rs-i" data-def="costo" aria-label="Qué significa costo">i</button>. Donde se estrecha, el paso es casi obligado.</p>
+      <label class="rs-field rs-tol">Zona de rutas alternativas<select id="rs-tol">${[0.05, 0.1, 0.2].map((t) => `<option value="${t}"${t === st.rutas.tolerancia ? ' selected' : ''}>hasta ${t * 100} % más costosas que la mejor ruta</option>`).join('')}</select></label>
+      ${zona ? `<p class="rs-note" id="rs-tol-res">Con ${number(st.rutas.tolerancia * 100, 0)} %, la zona ocupa <b>${hectares(zona.ha, 0)}</b>: unos ${number(zona.ancho, 0)} m de ancho medio a lo largo de la ruta.${zona.angosta ? ' Es casi tan angosta como la propia ruta: no hay otros caminos casi tan buenos y el paso es prácticamente obligado, por eso cambiar el porcentaje apenas se nota en el mapa.' : ' Al subir el porcentaje la zona se ensancha: aparecen caminos algo más costosos que también servirían.'}</p>` : ''}`}
       <details class="rs-supuestos"><summary>Cómo se calculan y qué no dicen</summary>
         <ul>
           <li>Ruta de <b>menor costo</b> sobre la cobertura de toda la cuenca${b.margen ? ` y de ${number(b.margen / 1000, 0)} km a su alrededor` : ''} (SINIA 2021 general${b.detalle ? ' y detallada' : ''}, JRC 2025${b.ribera ? ', red hidrográfica del IGNTG' : ''}${b.construido && !b.detalle ? ', zonas construidas de ESRI 2024' : ''}), con celdas de unos ${number(b.paso, 0)} m.</li>
           <li>Resistencias supuestas: ${b.ribera ? `bosque de ribera ${r.bosque_ribera}, ` : ''}bosque ${r.bosque}, bosque degradado ${r.bosque_degradado}${b.detalle ? `, plantación ${r.plantacion}` : ''}, regeneración o rastrojo ${r.regeneracion}${b.ribera ? `, ribera sin bosque ${r.ribera_sin_bosque}` : ''}, otras tierras ${r.otras_tierras}${b.construido ? `, construido ${r.construido}` : ''}, agua ${r.agua}.${b.ribera ? ' La ribera es la franja de 50 m a cada lado de los cauces del IGNTG: la ruta tiende a seguir los ríos con bosque y, donde falta, a restaurar la orilla (la Ley 1 de 1994, art. 23, protege al menos 10 m a cada lado).' : ''}</li>
           <li>Los valores de resistencia son un supuesto del modelo, no una medición ni un dato de una especie concreta. Cambiarlos puede cambiar la ruta.</li>
-          <li>La <b>franja morada</b> reúne las celdas por las que pasan rutas casi tan buenas como la mejor. Donde es ancha hay varias opciones; donde se estrecha, el paso es obligado.</li>
+          <li>La <b>zona celeste</b> reúne las celdas por las que pasan rutas casi tan buenas como la mejor. Donde es ancha hay varias opciones; donde se estrecha, el paso es obligado.</li>
           <li>${b.margen ? `Se evalúa la cuenca y ${number(b.margen / 1000, 0)} km a su alrededor, para que la ruta pueda salir de la cuenca hacia el tramo más cercano. Donde llegan los mapas SINIA 2021 (unos 15 km) se usan ellos; más allá, la cobertura sale de JRC TMF 2025 y ESRI 2024. Fuera de la cuenca no hay banda ribereña del IGNTG.` : 'Solo se evalúa dentro de la cuenca.'} ${b.tramos.filter((t) => !t.n).map((t) => `El tramo ${esc(t.nombre)} queda fuera del área evaluada.`).join(' ')}${b.construido ? '' : ` Las zonas urbanas todavía no se distinguen de otras tierras; se incorporarán ${window.CHCP.pendiente()}.`}</li>
           <li>Es una ruta hipotética: no es un corredor oficial ni garantiza que la fauna la use. Antes de restaurar hay que verificar en campo, la tenencia de la tierra y el uso actual.</li>
         </ul>
@@ -2195,7 +2208,7 @@
     <div class="rs-lg-grupo" data-modo="rutas" hidden><h3>Rutas al corredor</h3><ul>
       ${item(sim('<line x1="5" y1="8" x2="29" y2="8" stroke="#ffe14d" stroke-opacity="0.4" stroke-width="9" stroke-linecap="round"/><line x1="5" y1="8" x2="29" y2="8" stroke="#e0b400" stroke-width="3" stroke-linecap="round"/>'), 'Ruta de menor costo', 'evita agua y zonas sin bosque', 'rutas')}
       ${item(sim('<line x1="3" y1="8" x2="31" y2="8" stroke="#e0b400" stroke-width="2" stroke-dasharray="6 4"/>'), 'Ruta a otro tramo', 'una opción por cada tramo del corredor', 'rutas')}
-      ${item(sim('<rect x="2" y="3" width="30" height="10" rx="2" fill="#7b1fa2" fill-opacity="0.38"/>'), 'Zona de rutas alternativas', 'la ruta podría ir por cualquier parte de esta zona con un costo parecido', 'rutas')}
+      ${item(sim('<rect x="2" y="3" width="30" height="10" rx="2" fill="#00e5ff" fill-opacity="0.55"/>'), 'Zona de rutas alternativas', 'la ruta podría ir por cualquier parte de esta zona con un costo parecido', 'rutas')}
     </ul></div>
     <div class="rs-lg-grupo"><h3>Referencia</h3><ul>
       ${item(sim('<line x1="3" y1="8" x2="31" y2="8" stroke="#fff" stroke-width="3"/>', '#5b6b5e'), 'Límite de la subcuenca', '', 'borde')}
