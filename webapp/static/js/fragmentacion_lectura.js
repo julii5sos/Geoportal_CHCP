@@ -9,14 +9,49 @@
   // Índice conector del motor (chcp/nucleo/bosque_conectividad.py): grado 40 %, intermediación 30 %,
   // área 20 %, fuerza 10 %; prioridad alta desde el percentil 75, media desde el 50.
   const EXPLICA_INDICE = 'Cada parche recibe un índice conector que combina cuántas conexiones tiene (40 %), cuánto sirve de paso entre otros parches (30 %), su tamaño (20 %) y la fuerza de sus conexiones (10 %). El 25 % de parches con el índice más alto tiene prioridad alta, el siguiente 25 % media y el resto baja.';
-  const REGLA_CLASE = 'Alta: 90 % o más de los parches en la red principal; media: 60 a 90 %; baja: menos de 60 %.';
+  // Cortes del método original del proyecto (75 % y 50 %), medidos sobre la superficie de bosque.
+  const REGLA_CLASE = 'Alta: 75 % o más del bosque en la red principal; media: 50 a 75 %; baja: menos de 50 %.';
 
   const pctRed = (r) => (r?.porcentaje_nodos_componente_mayor ?? (r ? r.tamano_componente_mayor / Math.max(r.numero_nodos, 1) * 100 : 0));
-  /** Conectividad estructural alta, media o baja según el % de parches en la red principal (regla del geoportal). */
-  function clasificacion(r) {
-    const p = pctRed(r);
-    return p >= 90 ? { nivel: 'alta', color: '#1b5e20', pct: p } : p >= 60 ? { nivel: 'media', color: '#e08214', pct: p } : { nivel: 'baja', color: '#c8321e', pct: p };
+  /**
+   * Porcentaje del bosque del territorio que está en la red principal (por superficie, no por número
+   * de parches: un parche diminuto aislado no debe pesar como uno grande). Usa la red precalculada
+   * (aristas hasta 1 km) y la distancia u; la red principal es la que reúne más bosque del territorio.
+   */
+  function pctBosqueRed(geo, u, minHa = 0) {
+    const red = geo?.red, feats = geo?.parches?.features || [];
+    if (!red || !feats.length) return null;
+    const aristas = red.aristas_ampliadas || red.aristas || [];
+    const ids = new Set([...(red.nodos || []).map((n) => n[0]), ...feats.map((f) => f.properties.patch_id)]);
+    const padre = new Map([...ids].map((i) => [i, i]));
+    const raiz = (x) => { while (padre.get(x) !== x) { padre.set(x, padre.get(padre.get(x))); x = padre.get(x); } return x; };
+    const area = new Map((red.nodos || []).map((n) => [n[0], n[1]]));
+    const uu = u || red.umbral_m || 500;
+    for (const [a, b, d] of aristas) {
+      if (!padre.has(a) || !padre.has(b) || (d != null && d > uu) || (area.get(a) ?? Infinity) < minHa || (area.get(b) ?? Infinity) < minHa) continue;
+      const ra = raiz(a), rb = raiz(b);
+      if (ra !== rb) padre.set(ra, rb);
+    }
+    const porRed = new Map();
+    let total = 0;
+    for (const f of feats) {
+      const ha = f.properties.area_ha || 0;
+      if (ha <= 0 || (area.get(f.properties.patch_id) ?? ha) < minHa) continue;
+      const r = raiz(f.properties.patch_id);
+      porRed.set(r, (porRed.get(r) || 0) + ha);
+      total += ha;
+    }
+    return total > 0 ? Math.max(...porRed.values()) / total * 100 : null;
   }
+  /** Conectividad estructural alta, media o baja según el % del bosque en la red principal (cortes 75 % y 50 %). */
+  function clasificacion(r, geo = null, u = null) {
+    const pb = pctBosqueRed(geo, u || r?.umbral_m);
+    const p = pb ?? pctRed(r);
+    const base = pb == null ? 'parches' : 'bosque';
+    return p >= 75 ? { nivel: 'alta', color: '#1b5e20', pct: p, base } : p >= 50 ? { nivel: 'media', color: '#e08214', pct: p, base } : { nivel: 'baja', color: '#c8321e', pct: p, base };
+  }
+  /** Frase: «el X % del bosque está en la red principal» (o de los parches, si no hay geometría). */
+  const fraseRed = (cl, pct) => `el ${pct(cl.pct, 1)} ${cl.base === 'bosque' ? 'del bosque' : 'de los parches'} está en la red principal`;
   /** Bosque por clase de tamaño de parche. */
   function porTamano(areas) {
     return CLASES_TAMANO.map(([a, b, n], k) => { const xs = areas.filter((v) => v >= a && v < b); return { etiqueta: n, n: xs.length, ha: xs.reduce((t, v) => t + v, 0), color: COLOR_TAMANO[k] }; });
@@ -78,7 +113,7 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: 'text/csv' })); a.download = nombre; a.click(); URL.revokeObjectURL(a.href);
   }
 
-  const api = { COLOR_PRIORIDAD, CLASES_TAMANO, COLOR_TAMANO, EXPLICA_INDICE, REGLA_CLASE, pctRed, clasificacion, porTamano, porPrioridad, mensajes, anexo, grados, csvParches, descargar };
+  const api = { COLOR_PRIORIDAD, CLASES_TAMANO, COLOR_TAMANO, EXPLICA_INDICE, REGLA_CLASE, pctRed, pctBosqueRed, fraseRed, clasificacion, porTamano, porPrioridad, mensajes, anexo, grados, csvParches, descargar };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else raiz.CHCP_FRAG = api;
 })(typeof window !== 'undefined' ? window : globalThis);

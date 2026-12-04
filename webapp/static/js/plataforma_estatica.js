@@ -293,7 +293,7 @@
     const enPrincipal = propios.filter((id) => x.red.get(id) === principal).length;
     const distPrincipal = window.CHCP_RED.distanciaAPrincipal(x.red, (red.aristas_ampliadas || red.aristas || []).filter(([a, b]) => areas.has(a) && areas.has(b)), principal);
     return { u, min, red: x.red, distPrincipal, grado, principal, conexiones, distMedia, parches: propios.length, excluidos: feats.length - propios.length, grupos: redes.size,
-      aislados: propios.filter((id) => !grado.get(id)).length, pctRed: propios.length ? enPrincipal / propios.length * 100 : 0 };
+      aislados: propios.filter((id) => !grado.get(id)).length, pctRed: window.CHCP_FRAG?.pctBosqueRed(st.geo, u, min) ?? (propios.length ? enPrincipal / propios.length * 100 : 0) };
   }
   function gradosParches() { return redAjustada()?.grado || new Map(); }
   function parchesClave() {
@@ -308,9 +308,9 @@
     const orden = [...area].sort((a, b) => b[1] - a[1]).map(([k]) => k);
     // Sin red ampliada (vista de varias subcuencas) no se conoce la distancia: las demás redes van en un verde intermedio.
     const V = window.CHCP_RED.VERDES_RED;
-    return new Map(orden.map((k, i) => [k, i === 0 ? V[0] : V[2]]));
+    return new Map(orden.map((k, i) => [k, i === 0 ? V[0] : V[1]]));
   }
-  // Red principal en verde oscuro; las demás, más claras cuanto más lejos están de ella (≤ 500 m, ≤ 1 km, más).
+  // Red principal en verde 5; otra red a 500 m o menos en verde 3; más lejos, verde 1.
   function coloresAjustados(a) {
     return new Map([...new Set([...a.red.values()])].map((k) => [k, window.CHCP_RED.verdeRed(k, a.distPrincipal, a.principal)]));
   }
@@ -347,9 +347,9 @@
         const filtro = aj && aj.min > 0 && (porRed || modo === 'conexiones') ? `<div><i style="background:#e4e4dc"></i>Parches de menos de ${number(aj.min, 0)} ha (no se cuentan)</div>` : '';
         const base500 = uL !== umbralBase() && (modo === 'importancia' || modo === 'puentes') ? `<p class="pe-lg-nota">Esta vista se calculó con ${number(umbralBase(), 0)} m; la distancia elegida cambia Grupos y Conexiones.</p>` : '';
         const cuerpoL = porRed
-          ? (() => { const V = window.CHCP_RED.VERDES_RED, cl = aj ? new Set([...new Set(geoParches().parches.features.map((f) => aj.red.get(f.properties.patch_id)).filter((k) => k != null))].map((k) => window.CHCP_RED.claseDistanciaRed(k, aj.distPrincipal, aj.principal))) : new Set([2]);
+          ? (() => { const V = window.CHCP_RED.VERDES_RED, cl = aj ? new Set([...new Set(geoParches().parches.features.map((f) => aj.red.get(f.properties.patch_id)).filter((k) => k != null))].map((k) => window.CHCP_RED.claseDistanciaRed(k, aj.distPrincipal, aj.principal))) : new Set([1]);
             const fila = (k, t) => (cl.has(k) ? `<div><i style="background:${V[k]}"></i>${t}</div>` : '');
-            return `<div><i style="background:${V[0]}"></i>Red principal (la de más bosque)</div>${nRedes > 1 ? (aj ? fila(1, 'Otra red a 500 m o menos de la principal') + fila(2, 'Otra red a 1 km o menos') + fila(3, 'Otra red a más de 1 km') : fila(2, 'Otras redes')) : ''}${filtro}<p class="pe-lg-nota">${nRedes > 1 ? `Cada red es un grupo de parches unidos entre sí a menos de ${number(uL, 0)} m. Las demás redes van en verdes más claros cuanto más lejos quedan de la principal.` : `Todo es verde porque, a ${number(uL, 0)} m, todos los parches quedan unidos en un solo grupo. Pruebe una distancia menor en los resultados.`}</p>`; })()
+            return `<div><i style="background:${V[0]}"></i>Red principal (la de más bosque)</div>${nRedes > 1 ? (aj ? fila(1, 'Otra red a 500 m o menos de la principal') + fila(2, 'Otra red más lejos (1 km o más)') : fila(1, 'Otras redes')) : ''}${filtro}<p class="pe-lg-nota">${nRedes > 1 ? `Cada red es un grupo de parches unidos entre sí a menos de ${number(uL, 0)} m. Las demás redes van en verdes más claros cuanto más lejos quedan de la principal.` : `Todo es verde porque, a ${number(uL, 0)} m, todos los parches quedan unidos en un solo grupo. Pruebe una distancia menor en los resultados.`}</p>`; })()
           : modo === 'conexiones' ? `${CORTES_GRADO.map(([, , n], k) => `<div><i style="background:${COLOR_GRADO[k]}"></i>${n}</div>`).join('')}${filtro}<p class="pe-lg-nota">Cuántos parches vecinos tiene cada uno a menos de ${number(uL, 0)} m. Más vecinos, más caminos alternativos.</p>`
           : modo === 'puentes' ? `<div><i style="background:#e8590c"></i>Parche puente: sin él la red se parte</div><div><i style="background:#1b5e20"></i>Gran hábitat: aporta mucho por su tamaño</div><div><i style="background:#dfe8d7"></i>Resto de parches</div><p class="pe-lg-nota">Los 10 parches cuya pérdida más bajaría la conectividad (dIIC). Grupos muestra cómo está dividido el bosque; Puentes, qué parches impiden que se divida.</p>${base500}`
           : `<div><i style="background:${COLOR_IMPORTANCIA.Alta}"></i>Prioridad alta: conservar primero</div><div><i style="background:${COLOR_IMPORTANCIA.Media}"></i>Prioridad media: soporte de la red</div><div><i style="background:${COLOR_IMPORTANCIA.Baja}"></i>Prioridad baja: valor local</div><p class="pe-lg-nota">Índice conector del parche: conexiones, papel de paso, tamaño.</p>${base500}`;
@@ -723,7 +723,7 @@
     const areas = feats.map((f) => f.properties.area_ha);
     const FG = window.CHCP_FRAG, fmt = { number, hectares, pct };
     const porPrio = FG.porPrioridad(feats);
-    const { nivel, color: colorNivel, pct: pctRed } = FG.clasificacion(r);
+    const clR = FG.clasificacion(r, st.id !== 'chcp' && !st.vistaPol ? st.geo : null, u), { nivel, color: colorNivel, pct: pctRed } = clR;
     const ref = mp.area_nucleo?.por_profundidad?.find((y) => y.profundidad_m === 100);
     const nombre = esc(x.nombre);
     // Resumen
@@ -735,10 +735,10 @@
         ${tarjeta('Tamaño de los parches', `${hectares(c.area_mediana_parche_ha, 2)}`, `mediana; promedio ${hectares(c.area_media_parche_ha, 1)}`)}
         ${tarjeta('Borde', `${number(c.densidad_borde_m_ha, 0)} m/ha`, 'metros de borde por hectárea')}
         ${tarjeta('Bosque interior', ref ? pct(ref.porcentaje_bosque_nucleo, 1) : '—', 'a más de 100 m del borde')}
-        ${tarjeta('Parches en la red principal', pct(pctRed, 1), `${number(r.numero_componentes, 0)} ${r.numero_componentes === 1 ? 'red' : 'redes'} en total`)}
+        ${tarjeta(clR.base === 'bosque' ? 'Bosque en la red principal' : 'Parches en la red principal', pct(pctRed, 1), `${number(r.numero_componentes, 0)} ${r.numero_componentes === 1 ? 'red' : 'redes'} en total`)}
         ${tarjeta('Parches de prioridad alta', number(porPrio[0].n, 0), feats.length ? hectares(porPrio[0].ha, 0) : '')}
       </div>
-      <div class="pe-semaforo" style="--c:${colorNivel}"><b>Conectividad estructural ${nivel}</b><span>${pct(pctRed, 1)} de los parches está en la red principal. ${FG.REGLA_CLASE}</span></div>`, 'pc-score');
+      <div class="pe-semaforo" style="--c:${colorNivel}"><b>Conectividad estructural ${nivel}</b><span>${FG.fraseRed(clR, pct).replace(/^el /, 'El ')}. ${FG.REGLA_CLASE}</span></div>`, 'pc-score');
     // ¿Qué tan fragmentado?
     const tam = FG.porTamano(areas).map((y) => ({ etiqueta: `${y.etiqueta} (${number(y.n, 0)} parches)`, valor: y.ha, color: y.color, n: y.n }));
     const chicos = tam[0].n + tam[1].n;
@@ -762,10 +762,10 @@
     const conect = card(`${ttl('¿Qué tan conectado está?', `Distancia de conexión: ${number(uA, 0)} m`)}
       ${controles}
       <h4 class="pe-h4">Estado general de conectividad a ${number(uA, 0)} m</h4>
-      <div class="pe-ms pe-ms4">${tarjeta('Conexiones encontradas', number(nC, 0), `pares de parches, de ${number(nP, 0)} evaluados`)}${tarjeta('Grupos desconectados', number(nG, 0), nG === 1 ? 'una sola red' : 'redes que no se tocan')}${tarjeta('Parches en la red principal', pct(pR, 1))}${tarjeta('Distancia promedio', dM == null ? '—' : `${number(dM, 0)} m`, 'entre parches conectados')}</div>
+      <div class="pe-ms pe-ms4">${tarjeta('Conexiones encontradas', number(nC, 0), `pares de parches, de ${number(nP, 0)} evaluados`)}${tarjeta('Grupos desconectados', number(nG, 0), nG === 1 ? 'una sola red' : 'redes que no se tocan')}${tarjeta('Bosque en la red principal', pct(pR, 1))}${tarjeta('Distancia promedio', dM == null ? '—' : `${number(dM, 0)} m`, 'entre parches conectados')}</div>
       ${nA ? `<p class="hint-p small">${number(nA, 0)} ${nA === 1 ? 'parche queda aislado' : 'parches quedan aislados'}: sin ningún vecino a menos de ${number(uA, 0)} m.</p>` : ''}
-      <p class="pc-lectura">${nG === 1 ? `Todo el bosque de ${nombre} forma <b>una sola red</b>: desde cualquier parche se llega a otro sin cruzar claros de más de ${number(uA, 0)} m.` : `El bosque está dividido en <b>${number(nG, 0)} grupos</b> que no se tocan a ${number(uA, 0)} m; la red principal reúne el ${pct(pR, 1)} de los parches.`} ${nA ? `${number(nA, 0)} ${nA === 1 ? 'parche queda aislado' : 'parches quedan aislados'}.` : 'Ningún parche queda aislado.'} Es conectividad <b>estructural</b>: se basa en la distancia entre parches, no demuestra que la fauna se mueva entre ellos.</p>
-      ${sens.length ? `<details class="pe-det"><summary><b>¿Cambia con la distancia?</b></summary>${G.barrasClases(sens.map(({ d, x }) => ({ etiqueta: `${number(d, 0)} m: ${number(x.grupos, 0)} ${x.grupos === 1 ? 'grupo' : 'grupos'}, ${number(x.aislados, 0)} aislados`, valor: x.pctRed, color: d === uA ? '#1b7837' : '#a1d99b' })), { total: 100, ordenar: false, sinHa: true })}<p class="hint-p small">Porcentaje de parches en la red principal con cada distancia. 250 m se acerca a especies que no cruzan claros anchos (aves de sotobosque, anfibios); 1 000 m, a especies que se mueven más (murciélagos, aves grandes). Si el resultado cambia mucho entre distancias, la conectividad depende de pocos claros.</p></details>` : ''}
+      <p class="pc-lectura">${nG === 1 ? `Todo el bosque de ${nombre} forma <b>una sola red</b>: desde cualquier parche se llega a otro sin cruzar claros de más de ${number(uA, 0)} m.` : `El bosque está dividido en <b>${number(nG, 0)} grupos</b> que no se tocan a ${number(uA, 0)} m; la red principal reúne el ${pct(pR, 1)} del bosque.`} ${nA ? `${number(nA, 0)} ${nA === 1 ? 'parche queda aislado' : 'parches quedan aislados'}.` : 'Ningún parche queda aislado.'} Es conectividad <b>estructural</b>: se basa en la distancia entre parches, no demuestra que la fauna se mueva entre ellos.</p>
+      ${sens.length ? `<details class="pe-det"><summary><b>¿Cambia con la distancia?</b></summary>${G.barrasClases(sens.map(({ d, x }) => ({ etiqueta: `${number(d, 0)} m: ${number(x.grupos, 0)} ${x.grupos === 1 ? 'grupo' : 'grupos'}, ${number(x.aislados, 0)} aislados`, valor: x.pctRed, color: d === uA ? '#1b7837' : '#a1d99b' })), { total: 100, ordenar: false, sinHa: true })}<p class="hint-p small">Porcentaje del bosque en la red principal con cada distancia. 250 m se acerca a especies que no cruzan claros anchos (aves de sotobosque, anfibios); 1 000 m, a especies que se mueven más (murciélagos, aves grandes). Si el resultado cambia mucho entre distancias, la conectividad depende de pocos claros.</p></details>` : ''}
       ${mp.iic != null ? `<p class="hint-p small">Con la distancia oficial de ${number(u, 0)} m, el índice integral de conectividad (IIC) es ${number(mp.iic, 3)} (0 a 1).</p>` : ''}`);
     // Cómo leer las cuatro vistas del mapa
     const vistas = feats.length ? card(`${ttl('Cómo leer las cuatro vistas del mapa', 'Los botones de la leyenda colorean los mismos parches de cuatro maneras')}

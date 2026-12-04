@@ -548,9 +548,9 @@
         let g0 = st.geoFicha?.id === t.id ? st.geoFicha.g : null;
         if (!g0 && !t.poligono) { try { g0 = await api(`/api/v1/panel/geometry/${t.id}`); } catch (_) { g0 = null; } }
         if (FG && g0?.parches?.features?.length) {
-          const fmt = { number, hectares, pct }, prio = FG.porPrioridad(g0.parches.features), cl = FG.clasificacion(mr);
+          const fmt = { number, hectares, pct }, prio = FG.porPrioridad(g0.parches.features), cl = FG.clasificacion(mr, g0);
           bloques.push(bloqueGfw('Qué parches conservar primero',
-            `<p>La conectividad estructural es <b>${cl.nivel}</b>: el ${pct(cl.pct, 1)} de los parches está en la red principal. ${FG.EXPLICA_INDICE} Los ${number(prio[0].n, 0)} parches de prioridad alta reúnen ${hectares(prio[0].ha, 0)}.</p>`,
+            `<p>La conectividad estructural es <b>${cl.nivel}</b>: ${FG.fraseRed(cl, pct)}. ${FG.EXPLICA_INDICE} Los ${number(prio[0].n, 0)} parches de prioridad alta reúnen ${hectares(prio[0].ha, 0)}.</p>`,
             bars(prio.map((y) => ({ l: `Prioridad ${y.k.toLowerCase()} (${number(y.n, 0)} parches)`, v: y.ha, c: y.color })), (v) => hectares(v, 0)),
             '', `Índice conector del motor | ${FG.REGLA_CLASE}`));
           const msgs = FG.mensajes(e, prio, enlaceSimulador(t), fmt);
@@ -622,12 +622,12 @@
     const FG = window.CHCP_FRAG, e = t.estructura_2021;
     if (!FG || !e?.metricas_clase || !e?.metricas_red) return '';
     const fmt = { number, hectares, pct };
-    const cl = FG.clasificacion(e.metricas_red);
+    const cl = FG.clasificacion(e.metricas_red, g);
     const feats = g?.parches?.features || [];
     const prio = feats.length ? FG.porPrioridad(feats) : null;
     const tam = feats.length ? FG.porTamano(feats.map((f) => f.properties.area_ha)) : null;
     const msgs = FG.mensajes(e, prio, enlaceSimulador(t), fmt);
-    return `<div class="fi-frag-clase" style="--c:${cl.color}"><b>Conectividad estructural ${cl.nivel}</b><span>${pct(cl.pct, 1)} de los parches está en la red principal. ${FG.REGLA_CLASE}</span></div>
+    return `<div class="fi-frag-clase" style="--c:${cl.color}"><b>Conectividad estructural ${cl.nivel}</b><span>${FG.fraseRed(cl, pct).replace(/^el /, 'El ')}. ${FG.REGLA_CLASE}</span></div>
       ${tam ? `<h3>Bosque por tamaño de parche</h3>${bars(tam.map((y) => ({ l: `${y.etiqueta} (${number(y.n, 0)} parches)`, v: y.ha, c: y.color })), (v) => hectares(v, 0))}<p class="fi-note">La mitad de los parches mide menos de ${hectares(e.metricas_clase.area_mediana_parche_ha, 2)} (mediana); el promedio es ${hectares(e.metricas_clase.area_media_parche_ha, 1)} porque unos pocos parches grandes concentran casi todo el bosque.</p>` : ''}
       ${prio ? `<h3>Prioridad de conectividad de cada parche (semáforo)</h3><p>${FG.EXPLICA_INDICE}</p>${bars(prio.map((y) => ({ l: `Prioridad ${y.k.toLowerCase()} (${number(y.n, 0)} parches)`, v: y.ha, c: y.color })), (v) => hectares(v, 0))}` : ''}
       ${msgs.length ? `<h3>Mensajes clave para decidir</h3><ul class="fi-list fi-frag-msg">${msgs.map((m) => `<li>${m}</li>`).join('')}</ul>` : ''}
@@ -1341,12 +1341,12 @@
     // 7. Semáforo de prioridad y mensajes para decidir (lo mismo que la Plataforma).
     const FG = window.CHCP_FRAG, eS = t.estructura_2021;
     if (FG && eS?.metricas_red && st.geoFicha?.id === t.id && st.geoFicha.g?.parches?.features?.length) {
-      const fmt = { number, hectares, pct }, prio = FG.porPrioridad(st.geoFicha.g.parches.features), cl = FG.clasificacion(eS.metricas_red);
+      const fmt = { number, hectares, pct }, prio = FG.porPrioridad(st.geoFicha.g.parches.features), cl = FG.clasificacion(eS.metricas_red, st.geoFicha.g);
       const msgs = FG.mensajes(eS, prio, '', fmt).slice(0, 4);
       B.push({
         orden: 3.5,
         html: `<h2>¿Qué parches conservar primero?</h2>
-          <p>Conectividad estructural <b>${cl.nivel}</b>: el ${pct(cl.pct, 1)} de los parches está en la red principal. Los ${number(prio[0].n, 0)} parches de prioridad alta reúnen <b>${haCorto(prio[0].ha)}</b>.</p>
+          <p>Conectividad estructural <b>${cl.nivel}</b>: ${FG.fraseRed(cl, pct)}. Los ${number(prio[0].n, 0)} parches de prioridad alta reúnen <b>${haCorto(prio[0].ha)}</b>.</p>
           ${bars(prio.map((y) => ({ l: `Prioridad ${y.k.toLowerCase()} (${number(y.n, 0)})`, v: y.ha, c: y.color })), (v) => haCorto(v))}
           <ul class="fi-rp-msg">${msgs.map((m) => `<li>${m}</li>`).join('')}</ul>
           <p class="fi-rp-param">Índice conector: conexiones 40 %, paso 30 %, tamaño 20 %, fuerza 10 % | alta desde el percentil 75 | ${FG.REGLA_CLASE}</p>`,
