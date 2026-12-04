@@ -332,7 +332,7 @@
     return `<section class="fi-sec fi-two"><div><h2>${icon('shield', 22)} Resiliencia ecológica (ERI)</h2>
       <div class="fi-eri"><b style="background:${e.color || '#76b72a'}">${number(e.valor * 100, 0)}</b><div><strong>${esc(e.clase)}</strong><p>${esc(e.lectura || '')}</p></div></div>
       ${bars(Object.entries(e.componentes).map(([k, v]) => ({ l: nombres[k] || k, v: v * 100, c: k === Object.entries(e.componentes).sort((a, b) => a[1] - b[1])[0][0] ? '#f28e2b' : '#76b72a' })), (v) => `${number(v, 0)}/100`)}
-      <p class="fi-note">En naranja, el componente más débil. Índice indicativo (Dynamic World, GEDI, Copernicus DEM y MERIT Hydro); no modifica la preevaluación.</p></div>
+      <p class="fi-note">En naranja, el componente más débil. Índice indicativo con la estructura y los pesos de Malaperdas y Soler (2026), calculado con Dynamic World, GEDI, Copernicus DEM y MERIT Hydro; no modifica la preevaluación.</p></div>
       <div>${dist.length ? `<h3>Superficie por clase de resiliencia</h3>${donut(dist.map((x) => ({ l: x.clase, v: x.area_ha, c: x.color })), 'ERI')}` : ''}<h3>Qué significa</h3><p>El ERI resume la capacidad del paisaje para mantener y recuperar sus funciones: dosel alto y denso, bosque cercano alrededor, laderas con cobertura y vegetación junto a los ríos. Un valor bajo señala dónde la restauración aportaría más estabilidad.</p></div></section>`;
   }
   function seccionRiparia(t) {

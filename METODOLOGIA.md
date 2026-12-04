@@ -328,20 +328,40 @@ Esta salida responde a una pregunta limitada: si la geometría del bosque clasif
 
 ## Índice de Resiliencia Ecológica indicativo (ERI)
 
-El ERI es una lectura complementaria entre 0 y 1 y se mantiene separado del índice de
-indicios y de la prioridad de visita. Combina cuatro componentes normalizados:
+El ERI sigue la estructura publicada por Malaperdas y Soler (2026) para la Cuenca del
+Canal de Panamá (*Urban Resilience and Sustainability*, 4(2): 111–128,
+https://doi.org/10.3934/urs.2026007): cuatro componentes normalizados entre 0 y 1 y
+combinados con los mismos pesos.
 
-| Componente | Peso | Aproximación utilizada |
-|---|---:|---|
-| Integridad estructural | 35 % | Probabilidad de árboles de Dynamic World y altura GEDI normalizada |
-| Conectividad local | 25 % | Proporción de bosque en una ventana circular de 1,5 km |
-| Estabilidad topográfica | 20 % | Pendiente Copernicus DEM ponderada por cobertura arbórea |
-| Proximidad riparia | 20 % | Distancia a cauces derivados de MERIT Hydro hasta 1 km |
+    ERI = 0,35 × integridad estructural + 0,25 × conectividad
+        + 0,20 × estabilidad topográfica + 0,20 × proximidad riparia
 
-El resultado se clasifica como muy bajo, bajo, medio, alto o muy alto y el visor también
-identifica el componente con menor valor. La conectividad es un proxy espacial ligero:
-no equivale a ECA/A, no modela resistencia ni demuestra movimiento de fauna. Los pesos
-y las clases deben calibrarse con información de campo antes de cualquier uso normativo.
+El artículo usa parcelas de vegetación e imágenes Landsat. El geoportal sustituye esas
+entradas por capas satelitales globales y calcula el índice en una malla de 90 m (año de
+referencia 2024). Es una lectura complementaria y no modifica el índice de indicios ni
+la prioridad de visita.
+
+| Componente | Peso | En el artículo | En el geoportal |
+|---|---:|---|---|
+| Integridad estructural | 35 % | Área basal y altura del dosel (parcelas) | Probabilidad de árboles de Dynamic World y altura GEDI normalizada (35 m = 1) |
+| Conectividad | 25 % | Índice CONNECT de FRAGSTATS | Proporción de bosque en una ventana circular de 1,5 km |
+| Estabilidad topográfica | 20 % | Inverso del riesgo de erosión ponderado por pendiente | Pendiente Copernicus DEM ponderada por cobertura arbórea |
+| Proximidad riparia | 20 % | Distancia a cauces permanentes | Distancia a cauces MERIT Hydro (≥ 1 km² de drenaje) hasta 1 km |
+
+Clases del geoportal: muy baja < 0,25; baja 0,25–0,40; media 0,40–0,60; alta 0,60–0,75;
+muy alta ≥ 0,75. El artículo usa alta > 0,75, moderada 0,50–0,75 y baja < 0,40, de modo
+que el rango 0,60–0,75 («alta» en el geoportal) es moderado en el artículo.
+
+Límites. Los pesos provienen del artículo, que reconoce que la ponderación es en parte
+subjetiva y recomienda análisis de sensibilidad; no se han calibrado con datos de campo.
+La conectividad del geoportal es un proxy de cantidad de bosque alrededor, no el índice
+CONNECT: no equivale a la red de parches (IIC, dIIC), no modela resistencia ni demuestra
+movimiento de fauna. El bosque de Dynamic World puede no coincidir con el SINIA oficial.
+
+Comprobación con las 53 subcuencas (datos de diciembre de 2026): el ERI medio se
+correlaciona con el logaritmo del tamaño medio de los parches SINIA 2021 (r = 0,63; el
+artículo reporta 0,68 con el tamaño de parche) y con la densidad de borde
+(r = −0,24; el artículo, −0,59). Son correlaciones entre subcuencas, no entre píxeles.
 
 ## Comparación estructural 2021–2023
 
