@@ -87,9 +87,12 @@
     Object.values(st.capas).forEach((c) => c && map.removeLayer(c));
     const r = R.analizar(st.areas, enlaces(st.esc), st.paisaje);
     st.redesVisibles = r.redes;
+    // Verde según la distancia a la red principal (con las aristas a hasta 1 km y los corredores propuestos).
+    const dist = R.distanciaAPrincipal(r.red, st.aristasDist);
+    st.clasesRedes = new Set([...r.red.values()].map((x) => R.claseDistanciaRed(x, dist)));
     if (st.geo.contexto?.features?.length) {
       st.capas.contexto = L.geoJSON(st.geo.contexto, {
-        style: (f) => { const red = r.red.get(f.properties.patch_id); return { color: st.unir?.has?.(f.properties.patch_id) ? '#f9a825' : '#455a64', weight: st.unir?.has?.(f.properties.patch_id) ? 4 : 0.8, dashArray: '3 3', fillColor: PALETA[(red ?? 0) % PALETA.length], fillOpacity: 0.45 }; },
+        style: (f) => { const red = r.red.get(f.properties.patch_id); return { color: st.unir?.has?.(f.properties.patch_id) ? '#f9a825' : '#455a64', weight: st.unir?.has?.(f.properties.patch_id) ? 4 : 0.8, dashArray: '3 3', fillColor: R.verdeRed(red ?? 0, dist), fillOpacity: 0.45 }; },
         onEachFeature: (f, l) => {
           l.bindTooltip(`Parche del margen exterior #${f.properties.patch_id}, ${hectares(f.properties.area_ha)}, fuera de la subcuenca, se usa como contexto de la red`);
           l.on('click', () => clicParche(f.properties.patch_id));
@@ -97,7 +100,7 @@
       }).addTo(map);
     }
     st.capas.parches = L.geoJSON(st.geo.parches, {
-      style: (f) => { const red = r.red.get(f.properties.patch_id); return { color: st.unir?.has?.(f.properties.patch_id) ? '#f9a825' : '#0b3d17', weight: st.unir?.has?.(f.properties.patch_id) ? 4 : 0.6, fillColor: PALETA[red % PALETA.length], fillOpacity: (st.areas.get(f.properties.patch_id) || 0) < st.minHa ? 0.35 : red === 0 ? 0.85 : 0.7 }; },
+      style: (f) => { const red = r.red.get(f.properties.patch_id); return { color: st.unir?.has?.(f.properties.patch_id) ? '#f9a825' : '#0b3d17', weight: st.unir?.has?.(f.properties.patch_id) ? 4 : 0.6, fillColor: R.verdeRed(red, dist), fillOpacity: (st.areas.get(f.properties.patch_id) || 0) < st.minHa ? 0.35 : red === 0 ? 0.85 : 0.7 }; },
       onEachFeature: (f, l) => {
         const total = st.areas.get(f.properties.patch_id);
         l.bindTooltip(`Parche #${f.properties.patch_id}, ${hectares(f.properties.area_ha)} en la subcuenca${total > f.properties.area_ha + 0.01 ? ` (${hectares(total)} en total: continúa fuera)` : ''}, red ${r.red.get(f.properties.patch_id) + 1}`);
@@ -2072,11 +2075,11 @@
   const caja = (c, borde = '#0b3d17', op = 0.85) => `<rect x="4" y="2" width="26" height="12" rx="2" fill="${c}" fill-opacity="${op}" stroke="${borde}" stroke-width="1"/>`;
   const item = (simbolo, titulo, nota, capa) => `<li>${capa ? `<button type="button" class="rs-lg-btn" data-capa="${capa}" aria-pressed="true" title="Mostrar u ocultar en el mapa">` : ''}${simbolo}<span><b>${titulo}</b>${nota ? `<small>${nota}</small>` : ''}</span>${capa ? '</button>' : ''}</li>`;
   const marcar = (clave, html) => html.replace('<li>', `<li data-si="${clave}">`);
-  const otrasRedes = `<svg class="rs-sym" viewBox="0 0 34 16" aria-hidden="true">${PALETA.slice(1, 5).map((c, k) => `<rect x="${2 + k * 8}" y="2" width="7" height="12" rx="1.5" fill="${c}" fill-opacity="0.75"/>`).join('')}</svg>`;
+  const otrasRedes = `<svg class="rs-sym" viewBox="0 0 34 16" aria-hidden="true">${R.VERDES_RED.slice(1).map((c, k) => `<rect x="${2 + k * 10.5}" y="2" width="9.5" height="12" rx="1.5" fill="${c}" fill-opacity="0.8"/>`).join('')}</svg>`;
   $('#rs-legend').innerHTML = `
     <div class="rs-lg-grupo"><h3>Bosque (SINIA 2021)</h3><ul>
-      ${item(sim(caja(PALETA[0])), 'Red principal', 'el conjunto de parches conectados más grande', 'parches')}
-      ${marcar('otras', item(otrasRedes, 'Otras redes', 'cada color es una red separada de la principal', 'parches'))}
+      ${item(sim(caja(R.VERDES_RED[0])), 'Red principal', 'el conjunto de parches conectados más grande', 'parches')}
+      ${marcar('otras', item(otrasRedes, 'Otras redes, más claras cuanto más lejos', 'separadas de la principal: a 500 m o menos, a 1 km o menos, a más de 1 km', 'parches'))}
       <li data-si="ampliada" hidden><button type="button" class="rs-lg-btn" data-capa="contexto" aria-pressed="true" title="Mostrar u ocultar en el mapa">${sim('<rect x="4" y="2" width="26" height="12" rx="2" fill="#1b7837" fill-opacity="0.3" stroke="#455a64" stroke-width="1" stroke-dasharray="3 2"/>')}<span><b>Bosque del margen exterior</b><small>hasta 1 km fuera de la subcuenca</small></span></button></li>
     </ul></div>
     <div class="rs-lg-grupo" data-modo="restaurar"><h3>Restauración</h3><ul>

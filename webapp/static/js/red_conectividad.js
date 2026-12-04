@@ -380,7 +380,30 @@
     return out.sort((x, y) => y.diic - x.diic);
   }
 
-  const api = { utm17, analizar, preparar, masCercano, candidatosEntreRedes, priorizar, puntoEnPoligono, cercaDeLineas, preparar_red, gananciaEnlace, conEnlace, planVoraz, puentes, parchesClave };
+  // ---------------------------------------------------------------- color de las redes
+  // Verde más oscuro para la red principal; las demás, más claras cuanto más lejos están de ella,
+  // en los mismos pasos de distancia que se pueden elegir (500 m y 1 km).
+  const VERDES_RED = ['#52cc0a', '#74f723', '#8ef74f', '#adf97b'];
+  /** Distancia de cada red a la principal por la conexión directa más corta ([a, b, metros]). */
+  function distanciaAPrincipal(redDe, aristasDist, principal = 0) {
+    const d = new Map([[principal, 0]]);
+    for (const [a, b, m] of aristasDist) {
+      const ra = redDe.get(a), rb = redDe.get(b);
+      if (ra == null || rb == null || ra === rb || m == null) continue;
+      if (ra === principal) d.set(rb, Math.min(d.get(rb) ?? Infinity, m));
+      if (rb === principal) d.set(ra, Math.min(d.get(ra) ?? Infinity, m));
+    }
+    return d; // una red sin entrada está a más de la distancia máxima precalculada (1 km)
+  }
+  /** Clase de distancia: 0 principal, 1 a ≤ 500 m, 2 a ≤ 1 km, 3 más lejos. */
+  function claseDistanciaRed(red, dist, principal = 0) {
+    if (red === principal) return 0;
+    const x = dist.get(red);
+    return x == null || x > 1000 ? 3 : x > 500 ? 2 : 1;
+  }
+  const verdeRed = (red, dist, principal = 0) => VERDES_RED[claseDistanciaRed(red, dist, principal)];
+
+  const api = { utm17, analizar, preparar, masCercano, candidatosEntreRedes, priorizar, puntoEnPoligono, cercaDeLineas, preparar_red, gananciaEnlace, conEnlace, planVoraz, puentes, parchesClave, VERDES_RED, distanciaAPrincipal, claseDistanciaRed, verdeRed };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else raiz.CHCP_RED = api;
 })(typeof window !== 'undefined' ? window : globalThis);

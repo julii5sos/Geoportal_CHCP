@@ -199,7 +199,7 @@
         : modo === 'conexiones' ? COLOR_GRADO[claseGrado(grado.get(p.patch_id) || 0)]
         : modo === 'puentes' ? (puentes.get(p.patch_id) === 'puente' ? '#e8590c' : puentes.get(p.patch_id) === 'habitat' ? '#1b5e20' : '#dfe8d7')
         : COLOR_IMPORTANCIA[p.prioridad_conectividad] || '#9ccc65');
-      st.capas.parches = L.geoJSON(geoP.parches, { pane: st.vistaPol ? 'rasters' : 'overlayPane', style: (f) => ({ color: '#0b3d17', weight: 0.6, fillColor: fill(f.properties), fillOpacity: 0.85 }), onEachFeature: (f, l) => l.bindTooltip(`Parche #${f.properties.patch_id}, ${hectares(f.properties.area_ha)}, importancia ${f.properties.prioridad_conectividad || '—'}${porRed ? `, ${colorRed.get(redDe(f.properties)) === PALETA_RED[0] ? 'red principal' : 'otra red'}` : ''}`) }).addTo(map);
+      st.capas.parches = L.geoJSON(geoP.parches, { pane: st.vistaPol ? 'rasters' : 'overlayPane', style: (f) => ({ color: '#0b3d17', weight: 0.6, fillColor: fill(f.properties), fillOpacity: 0.85 }), onEachFeature: (f, l) => l.bindTooltip(`Parche #${f.properties.patch_id}, ${hectares(f.properties.area_ha)}, importancia ${f.properties.prioridad_conectividad || '—'}${porRed ? `, ${(ajuste ? ajuste.red.get(f.properties.patch_id) === ajuste.principal : colorRed.get(redDe(f.properties)) === window.CHCP_RED.VERDES_RED[0]) ? 'red principal' : 'otra red'}` : ''}`) }).addTo(map);
     }
     if (st.activas.has('brechas') && geoP) st.capas.brechas = L.geoJSON(brechasAjustadas() || geoP.brechas, { pane: st.vistaPol ? 'rasters' : 'overlayPane', style: { color: '#ff5252', weight: 3, dashArray: '6 5' } }).addTo(map);
     if (st.activas.has('puntos')) st.capas.puntos = L.geoJSON(st.territory.critical_points, { pointToLayer: (_, ll) => L.circleMarker(ll, { radius: 5, color: '#fff', weight: 1.5, fillColor: '#f04438', fillOpacity: 1 }), onEachFeature: (f, l) => l.bindTooltip(esc(f.properties.notas || 'Punto crítico'), { maxWidth: 280 }) }).addTo(map);
@@ -291,7 +291,8 @@
     const redes = new Set(propios.map((id) => x.red.get(id)));
     const principal = propios.length ? [...redes].reduce((m, k) => { const ha = propios.filter((id) => x.red.get(id) === k).reduce((t, id) => t + areas.get(id), 0); return ha > m[1] ? [k, ha] : m; }, [null, -1])[0] : null;
     const enPrincipal = propios.filter((id) => x.red.get(id) === principal).length;
-    return { u, min, red: x.red, grado, principal, conexiones, distMedia, parches: propios.length, excluidos: feats.length - propios.length, grupos: redes.size,
+    const distPrincipal = window.CHCP_RED.distanciaAPrincipal(x.red, (red.aristas_ampliadas || red.aristas || []).filter(([a, b]) => areas.has(a) && areas.has(b)), principal);
+    return { u, min, red: x.red, distPrincipal, grado, principal, conexiones, distMedia, parches: propios.length, excluidos: feats.length - propios.length, grupos: redes.size,
       aislados: propios.filter((id) => !grado.get(id)).length, pctRed: propios.length ? enPrincipal / propios.length * 100 : 0 };
   }
   function gradosParches() { return redAjustada()?.grado || new Map(); }
@@ -300,17 +301,18 @@
     for (const d of t()?.estructura_2021?.metricas_paisaje?.diic_principales || []) m.set(d.parche_id, d.es_puente ? 'puente' : 'habitat');
     return m;
   }
-  const PALETA_RED = ['#1b7837', '#2166ac', '#b2182b', '#762a83', '#e08214', '#01665e', '#c51b7d', '#8c510a', '#4d9221', '#35978f', '#5e3c99', '#d6604d'];
   const redDe = (p) => `${p.subcuenca || ''}:${p.componente}`;
   function coloresRed(fc) {
     const area = new Map();
     fc.features.forEach((f) => { const k = redDe(f.properties); area.set(k, (area.get(k) || 0) + (f.properties.area_ha || 0)); });
     const orden = [...area].sort((a, b) => b[1] - a[1]).map(([k]) => k);
-    return new Map(orden.map((k, i) => [k, i === 0 ? PALETA_RED[0] : PALETA_RED[1 + ((i - 1) % (PALETA_RED.length - 1))]]));
+    // Sin red ampliada (vista de varias subcuencas) no se conoce la distancia: las demás redes van en un verde intermedio.
+    const V = window.CHCP_RED.VERDES_RED;
+    return new Map(orden.map((k, i) => [k, i === 0 ? V[0] : V[2]]));
   }
+  // Red principal en verde oscuro; las demás, más claras cuanto más lejos están de ella (≤ 500 m, ≤ 1 km, más).
   function coloresAjustados(a) {
-    const orden = [...new Set([...a.red.values()])].filter((k) => k !== a.principal).sort((x, y) => x - y);
-    return new Map([[a.principal, PALETA_RED[0]], ...orden.map((k, i) => [k, PALETA_RED[1 + (i % (PALETA_RED.length - 1))]])]);
+    return new Map([...new Set([...a.red.values()])].map((k) => [k, window.CHCP_RED.verdeRed(k, a.distPrincipal, a.principal)]));
   }
   function clicSubcuenca(f, l) {
     const x = st.data.territorios[f.properties.id];
@@ -345,7 +347,9 @@
         const filtro = aj && aj.min > 0 && (porRed || modo === 'conexiones') ? `<div><i style="background:#e4e4dc"></i>Parches de menos de ${number(aj.min, 0)} ha (no se cuentan)</div>` : '';
         const base500 = uL !== umbralBase() && (modo === 'importancia' || modo === 'puentes') ? `<p class="pe-lg-nota">Esta vista se calculó con ${number(umbralBase(), 0)} m; la distancia elegida cambia Grupos y Conexiones.</p>` : '';
         const cuerpoL = porRed
-          ? `<div><i style="background:${PALETA_RED[0]}"></i>Red principal (la de más bosque)</div>${nRedes > 1 ? `<div><i style="background:linear-gradient(90deg,${PALETA_RED.slice(1, 5).join(',')})"></i>Otros grupos: un color por grupo (${nRedes - 1})</div>` : ''}${filtro}<p class="pe-lg-nota">${nRedes > 1 ? `Cada color es un grupo de parches unidos entre sí a menos de ${number(uL, 0)} m; entre grupos hay claros más anchos.` : `Todo es verde porque, a ${number(uL, 0)} m, todos los parches quedan unidos en un solo grupo. Pruebe una distancia menor en los resultados.`}</p>`
+          ? (() => { const V = window.CHCP_RED.VERDES_RED, cl = aj ? new Set([...new Set(geoParches().parches.features.map((f) => aj.red.get(f.properties.patch_id)).filter((k) => k != null))].map((k) => window.CHCP_RED.claseDistanciaRed(k, aj.distPrincipal, aj.principal))) : new Set([2]);
+            const fila = (k, t) => (cl.has(k) ? `<div><i style="background:${V[k]}"></i>${t}</div>` : '');
+            return `<div><i style="background:${V[0]}"></i>Red principal (la de más bosque)</div>${nRedes > 1 ? (aj ? fila(1, 'Otra red a 500 m o menos de la principal') + fila(2, 'Otra red a 1 km o menos') + fila(3, 'Otra red a más de 1 km') : fila(2, 'Otras redes')) : ''}${filtro}<p class="pe-lg-nota">${nRedes > 1 ? `Cada red es un grupo de parches unidos entre sí a menos de ${number(uL, 0)} m. Las demás redes van en verdes más claros cuanto más lejos quedan de la principal.` : `Todo es verde porque, a ${number(uL, 0)} m, todos los parches quedan unidos en un solo grupo. Pruebe una distancia menor en los resultados.`}</p>`; })()
           : modo === 'conexiones' ? `${CORTES_GRADO.map(([, , n], k) => `<div><i style="background:${COLOR_GRADO[k]}"></i>${n}</div>`).join('')}${filtro}<p class="pe-lg-nota">Cuántos parches vecinos tiene cada uno a menos de ${number(uL, 0)} m. Más vecinos, más caminos alternativos.</p>`
           : modo === 'puentes' ? `<div><i style="background:#e8590c"></i>Parche puente: sin él la red se parte</div><div><i style="background:#1b5e20"></i>Gran hábitat: aporta mucho por su tamaño</div><div><i style="background:#dfe8d7"></i>Resto de parches</div><p class="pe-lg-nota">Los 10 parches cuya pérdida más bajaría la conectividad (dIIC). Grupos muestra cómo está dividido el bosque; Puentes, qué parches impiden que se divida.</p>${base500}`
           : `<div><i style="background:${COLOR_IMPORTANCIA.Alta}"></i>Prioridad alta: conservar primero</div><div><i style="background:${COLOR_IMPORTANCIA.Media}"></i>Prioridad media: soporte de la red</div><div><i style="background:${COLOR_IMPORTANCIA.Baja}"></i>Prioridad baja: valor local</div><p class="pe-lg-nota">Índice conector del parche: conexiones, papel de paso, tamaño.</p>${base500}`;
