@@ -1627,3 +1627,4 @@ html.fi-pdf .fi-visita-nota[hidden] { display:block; }
 .rs-clave-lista { margin:8px 0 0; padding-left:20px; display:grid; gap:8px; font-size:13px; line-height:1.45; }
 .rs-clave-lista small { display:block; color:var(--muted); font-size:12px; }
 .rs-clave-t { font-size:13px; margin:12px 0 2px; color:var(--azul-tinta); }
+.met-formula { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:15px; background:var(--azul-suave, #eef2fa); border-left:4px solid var(--azul, #1a4fa0); padding:10px 14px; border-radius:6px; margin:12px 0; overflow-x:auto; }

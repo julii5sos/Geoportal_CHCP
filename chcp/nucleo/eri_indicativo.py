@@ -4,6 +4,12 @@ El módulo no depende de Streamlit ni de Earth Engine. La aplicación construye
 las cuatro imágenes componentes y este archivo conserva pesos, clases y textos
 en un único lugar verificable. El ERI no modifica el índice de indicios ni la
 prioridad de visita de la preevaluación vigente.
+
+Estructura y pesos: Malaperdas, G. y Soler, M. (2026). Landscape structure, hydrological
+ecosystem services, and regional resilience: A GIS-based vegetation plot assessment of
+the Panama Canal Watershed, Panama. Urban Resilience and Sustainability 4(2): 111-128.
+https://doi.org/10.3934/urs.2026007. Las entradas de cada componente se adaptan a capas
+satelitales globales (ver METODOLOGIA.md).
 """
 
 from __future__ import annotations
