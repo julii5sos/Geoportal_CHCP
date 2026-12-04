@@ -267,7 +267,7 @@
     $('#cob-results-body').innerHTML = html;
     $('#cob-csv').disabled = false;
   }
-  const STATIC_PRODUCTS = { 2019: '2019_general', 2021: '2021_general', 2023: '2023_general' };
+  const STATIC_PRODUCTS = { 2012: '2012_binario', 2019: '2019_general', 2021: '2021_general', 2023: '2023_general' };
   /** Superficies precalculadas de data/coberturas (los ocho productos), con la leyenda vigente. */
   async function superficiesPrecalculadas(products) {
     const id = territorioId();

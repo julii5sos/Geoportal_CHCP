@@ -25,11 +25,13 @@ on:
         # solo-entorno: rehace solo las capas de la cuenca + 25 km que usan las rutas del simulador.
         # solo-eri: recalcula SOLO el ERI (ERI-2026.2: valor, clase, componentes y mapa) con scripts/recalcular_eri.py;
         #   no toca la preevaluación ni los demás indicadores. Reanudable; con «limite» hace solo N territorios.
-        # solo-mapa-sinia-detalle: rehace solo el mapa SINIA 2021 detallado de la ficha (lectura por moda).
+        # solo-mapa-sinia-detalle: rehace el mapa SINIA 2021 detallado donde falta o tiene códigos que no existen
+        #   a escala nativa (mapas anteriores a la lectura por moda); también rehace las capas del entorno.
+        # solo-sinia-2012: agrega la capa SINIA 2012 bosque / no bosque a las barras de cada territorio; no toca nada más.
         # solo-capa-ventana: agrega a cada territorio la capa de pérdida 2020–2025 de MT-2026.8 (análisis de polígonos).
         # mapas-finos: rehace a 10 m los mapas de las subcuencas con píxel grueso (> 10.5 m); reanudable.
         # solo-capa-pendiente: agrega a cada territorio la pendiente (Copernicus DEM GLO-30) que usa el simulador de restauración.
-        options: [completo, rehacer-todo, solo-mapas, sin-mapas, solo-entorno, solo-eri, solo-mapa-sinia-detalle, mapas-finos, solo-capa-ventana, solo-capa-pendiente]
+        options: [completo, rehacer-todo, solo-mapas, sin-mapas, solo-entorno, solo-eri, solo-mapa-sinia-detalle, solo-sinia-2012, mapas-finos, solo-capa-ventana, solo-capa-pendiente]
         default: completo
 
 permissions:
@@ -79,7 +81,11 @@ jobs:
           fi
           OPCIONES="--sin-mapa-eri"
           if [ "${{ github.event.inputs.modo }}" = "solo-mapas" ]; then OPCIONES="--solo-mapas"; fi
-          if [ "${{ github.event.inputs.modo }}" = "solo-mapa-sinia-detalle" ]; then OPCIONES="--solo-capas sinia_2021_detalle"; fi
+          if [ "${{ github.event.inputs.modo }}" = "solo-mapa-sinia-detalle" ]; then
+            python scripts/precalcular_panel.py --solo-entorno
+            OPCIONES="--solo-capas sinia_2021_detalle"
+          fi
+          if [ "${{ github.event.inputs.modo }}" = "solo-sinia-2012" ]; then OPCIONES="--solo-sinia 2012"; fi
           if [ "${{ github.event.inputs.modo }}" = "mapas-finos" ]; then OPCIONES="--mapas-finos"; fi
           if [ "${{ github.event.inputs.modo }}" = "solo-capa-ventana" ]; then OPCIONES="--solo-capas ventana_2026_8"; fi
           if [ "${{ github.event.inputs.modo }}" = "solo-capa-pendiente" ]; then OPCIONES="--solo-capas pendiente"; fi

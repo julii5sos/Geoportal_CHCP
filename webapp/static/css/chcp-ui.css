@@ -171,6 +171,7 @@
 .mon-donut .d2 { font-size:8.5px; fill:var(--muted); }
 .cards2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .cards3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.cards4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
 .mc { background:var(--bg-2); border-radius:10px; padding:11px 13px; display:flex; flex-direction:column; gap:2px; min-width:0; }
 .mc span { font-size:11.5px; font-weight:700; color:var(--azul-medio); text-transform:uppercase; letter-spacing:.03em; }
 .mc b { font-size:20px; color:var(--azul-tinta); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
@@ -218,7 +219,7 @@
   #v-monitoreo { grid-template-columns:1fr; grid-template-rows:auto 50vh; height:auto; }
   .mon { overflow:visible; border-right:0; }
   .mon-map { min-height:50vh; }
-  .cards3 { grid-template-columns:1fr 1fr; }
+  .cards3, .cards4 { grid-template-columns:1fr 1fr; }
 }
 .mon-top { position:static; }
 .mon-top h1 { font-size:27px; }

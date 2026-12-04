@@ -402,3 +402,9 @@ fuente. Por ello el motor no calcula una diferencia científica de hectáreas ni
 pérdida, ganancia o restauración entre 2021 y 2023. Una comparación temporal de cambio
 requiere demostrar compatibilidad temática, espacial y metodológica antes de habilitar
 esas operaciones.
+
+## Bosque por producto SINIA
+
+Las barras de bosque por producto muestran 2012 (capa bosque / no bosque a 5 m; su clase «Bosque» incluye
+plantaciones), 2019, 2021 y 2023 («Bosques y otras tierras boscosas»), cada una sobre la superficie clasificada
+de su mapa. Son productos independientes: la diferencia entre años no mide pérdida ni ganancia.

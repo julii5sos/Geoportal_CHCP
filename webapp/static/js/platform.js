@@ -934,7 +934,7 @@
     container.dataset.loaded = 'loading';
     container.innerHTML = `<div class="empty-result"><h3>Calculando superficies SINIA…</h3><p>Earth Engine está midiendo las tres categorías de 2019, 2021 y 2023 en este territorio.</p></div>`;
     try {
-      const response = await api('/api/v1/official-coverages/sinia', {method: 'POST', body: JSON.stringify({area: state.siniaArea || currentAreaRequest(), territory_id: state.territoryId, years: [2019, 2021, 2023]})});
+      const response = await api('/api/v1/official-coverages/sinia', {method: 'POST', body: JSON.stringify({area: state.siniaArea || currentAreaRequest(), territory_id: state.territoryId, years: [2012, 2019, 2021, 2023]})});
       renderSiniaCoverages(container, response);
       container.dataset.loaded = 'true';
     } catch (error) {

@@ -1,7 +1,7 @@
 """Superficie por categoría de las coberturas generales SINIA–MiAMBIENTE.
 
-Solo se resumen los tres productos con las mismas tres categorías amplias
-(bosques y otras tierras boscosas, otras tierras, agua): 2019, 2021 y 2023.
+Se resumen los productos con categorías amplias: 2019, 2021 y 2023 (bosques y otras
+tierras boscosas, otras tierras, agua) y la capa bosque / no bosque de 2012 (5 m).
 Cada año se calcula de forma independiente y conserva su propia leyenda; las
 diferencias entre años **no** se interpretan como pérdida o ganancia porque los
 productos tienen métodos, escalas y fechas de elaboración distintos.
@@ -22,6 +22,9 @@ COLORES = {1: "#237A4B", 2: "#D8C49C", 3: "#388FC4"}
 CATEGORIA_BOSQUE = 1
 
 PRODUCTOS: dict[int, dict[str, Any]] = {
+    # 2012: capa oficial bosque / no bosque (5 m). Su clase «Bosque» es la categoría amplia de ese año
+    # (incluye plantaciones); colores de la tabla de atributos del ráster oficial.
+    2012: {"clave": "2012_binario", "escala_m": 5, "tipo": "raster", "colores": {1: "#00A600", 2: "#FFFFBE"}},
     2019: {"clave": "2019_general", "escala_m": 19.799712, "tipo": "raster"},
     2021: {"clave": "2021_general", "escala_m": 10, "tipo": "vector", "campo": "Categoria"},
     2023: {"clave": "2023_general", "escala_m": 10, "tipo": "raster"},
@@ -29,7 +32,7 @@ PRODUCTOS: dict[int, dict[str, Any]] = {
 ANIOS_DISPONIBLES = tuple(PRODUCTOS)
 
 ADVERTENCIA_COMPARABILIDAD = (
-    "Los productos 2019, 2021 y 2023 se presentan uno al lado del otro como referencias "
+    "Los productos 2012, 2019, 2021 y 2023 se presentan uno al lado del otro como referencias "
     "institucionales independientes. Sus diferencias reflejan también cambios de método, "
     "escala e insumos; no constituyen una medición de pérdida o ganancia de bosque."
 )
@@ -64,7 +67,7 @@ def construir_resumen(anio: int, grupos: list[dict[str, Any]], area_aoi_ha: floa
         filas.append({
             "code": int(codigo),
             "label": etiqueta,
-            "color": COLORES.get(int(codigo), "#777777"),
+            "color": (producto.get("colores") or COLORES).get(int(codigo), "#777777"),
             "area_ha": round(ha, 4),
             "percentage": round(ha / clasificada * 100, 4) if clasificada else 0.0,
         })

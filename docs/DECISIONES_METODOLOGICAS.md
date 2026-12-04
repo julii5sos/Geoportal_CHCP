@@ -205,6 +205,16 @@ Detalle y estado en `docs/auditoria/E_COHERENCIA_ECOLOGICA.md` (tabla de limitac
 - La ribera sin bosque tiene una resistencia menor que las otras tierras: así la ruta tiende a seguir los ríos donde habría que restaurar, que son franjas protegidas por ley.
 - Las rutas informan los km por ribera con bosque, los km de ribera sin bosque y los km por plantación.
 
+## SINIA 2012 en las barras de bosque por producto (2026-12-03)
+
+- Se agrega la capa oficial 2012 bosque / no bosque (5 m, `SINIA_2012_BOSQUE_BINARIO_RASTER5M`) a las barras de
+  bosque por producto. Su clase «Bosque» es la categoría amplia de ese año e incluye plantaciones
+  (`MASCARAS_FORESTALES["2012_binario"]`); colores de la tabla de atributos del ráster oficial.
+- Se calcula con el modo «solo-sinia-2012», que solo agrega ese año a `territorios[*].sinia`.
+- El mapa SINIA 2021 detallado de la cuenca completa y del entorno (+25 km) se generó antes de la lectura por
+  moda y tenía códigos que no existen a escala nativa (p. ej. 15, Cítrico). El modo «solo-mapa-sinia-detalle»
+  ahora rehace las capas con esos códigos y las del entorno.
+
 ## Series anuales y Plataforma SIG por temas (2026-11-23)
 
 - **Por qué:** la Plataforma SIG mostraba sobre todo JRC; ESRI, NDVI, Hansen y GEDI apenas aparecían, y no se podía ver la evolución año por año ni comparar dos años.

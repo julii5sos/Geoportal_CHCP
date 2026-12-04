@@ -86,7 +86,7 @@ class OfficialCoverageRequest(BaseModel):
 class SiniaCoverageRequest(BaseModel):
     area: AreaSelection
     territory_id: str | None = Field(default=None, max_length=180)
-    years: list[Literal[2019, 2021, 2023]] = Field(default_factory=lambda: [2019, 2021, 2023], min_length=1, max_length=3)
+    years: list[Literal[2012, 2019, 2021, 2023]] = Field(default_factory=lambda: [2012, 2019, 2021, 2023], min_length=1, max_length=4)
 
 
 SiniaProduct = Literal[
