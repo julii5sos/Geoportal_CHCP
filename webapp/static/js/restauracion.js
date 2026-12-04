@@ -382,6 +382,13 @@
     out.push(bloque('¿Cuánto del bosque está unido a la red principal?',
       `La red principal es el bloque de bosque conectado más grande: hoy reúne <b>${hectares(base.r.red_mayor_ha, 0)}</b>, el ${pct(base.r.red_mayor_pct, 1)} del bosque de la subcuenca. ${X.n ? (dP >= 0.05 ? `Con la propuesta ${st.esc} pasaría a <b>${pct(X.r.red_mayor_pct, 1)}</b> (${hectares(X.r.red_mayor_ha, 0)}).` : base.r.redes - X.r.redes > 0 ? `Con la propuesta ${st.esc} casi no cambia, porque las redes que se unen son pequeñas frente a la principal.` : `La propuesta ${st.esc} no cambia esta cifra: no une redes distintas, sino que acorta caminos dentro de la red (por eso sí mejora la conectividad).`) : ''} ${base.r.red_mayor_pct >= 95 ? 'Casi todo el bosque ya está unido: aquí restaurar sirve sobre todo para no dejar aislados los parches pequeños.' : 'Hay bastante bosque fuera de la red principal: unirlo es donde más se gana.'}`,
       `<div class="rs-segs"><div class="rs-seg-ley"><span><i style="background:#145A32"></i>Red principal</span><span><i style="background:#D6F0A2"></i>Otras redes y parches aislados</span></div>${segs}</div><p class="rs-note">Conectividad estructural <b>${estado(base.r.red_mayor_pct)}</b> hoy${X.n && estado(X.r.red_mayor_pct) !== estado(base.r.red_mayor_pct) ? ` y <b>${estado(X.r.red_mayor_pct)}</b> con la propuesta ${st.esc}` : ''}. Alta: 75 % o más del bosque en la red principal; media: 50 a 75 %; baja: menos de 50 %. Aquí se cuenta también el bosque del margen de 1 km.</p>`, '', ''));
+    // 2b. ERI del terreno a restaurar (contexto, no cambia el orden)
+    const eriX = X.n ? eriPropuesta(st.escenarios[st.esc]) : null;
+    if (eriX != null) {
+      out.push(bloque('¿Por qué terreno pasa la restauración? (resiliencia, ERI)',
+        `El <b>${pct(eriX, 0)}</b> de la superficie a restaurar de la propuesta ${st.esc} está en zonas de ERI bajo o intermedio (menos de 50/100). ${eriX >= 20 ? 'Allí reforestar, además de unir bosque, ayuda a que el paisaje mantenga y recupere sus funciones.' : 'Casi toda la restauración pasa por terreno de resiliencia moderada o alta: el beneficio principal de esta propuesta es unir el bosque.'} Cada corredor indica su ERI en «por qué aquí». ${NOTA_ERI}`,
+        '', '', ''));
+    }
     // 3. Conectividad
     if (hay) {
       const ts = umbralesDisponibles();
@@ -434,6 +441,54 @@
     return Math.min(b.ha.get(ra) || 0, b.ha.get(rb) || 0) < st.minHa;
   }
   /** «Por qué aquí»: razones en palabras simples para una brecha o corredor. */
+  // ---------------------------------------------------------------- ERI a lo largo de los corredores
+  // Valores del mapa ERI (ERI-2026.2, Malaperdas y Soler 2026) donde hay que restaurar. Es solo
+  // contexto: no cambia el orden ni el puntaje de los corredores.
+  const ERI_PASO = 0.004, ERI_BAJO = 0.5;
+  const NOMBRE_ERI = { integridad_estructural: 'la integridad del dosel (árboles altos y densos)', conectividad: 'la conexión del bosque en red', estabilidad_topografica: 'la cobertura de las laderas', proximidad_riparia: 'la cercanía a ríos' };
+  const claseEri = (v) => (v < 0.4 ? 'baja' : v < 0.5 ? 'intermedia' : v < 0.75 ? 'moderada' : 'alta');
+  /** Muestras de ERI cada ~10 m sobre líneas [[lat, lon], …]. */
+  function muestrasEri(lineas) {
+    const im = st.eriImg;
+    if (!im) return [];
+    const out = [];
+    for (const ln of lineas) for (let i = 1; i < ln.length; i += 1) {
+      const [a, b] = [im.aPix(ln[i - 1][1], ln[i - 1][0]), im.aPix(ln[i][1], ln[i][0])];
+      const pasos = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * im.pixel / 10));
+      for (let k = 0; k < pasos; k += 1) {
+        const x = Math.floor(a[0] + (b[0] - a[0]) * k / pasos), y = Math.floor(a[1] + (b[1] - a[1]) * k / pasos);
+        if (x < 0 || y < 0 || x >= im.w || y >= im.h) continue;
+        const q = im.v[y * im.w + x];
+        if (q !== 255) out.push(q * ERI_PASO);
+      }
+    }
+    return out;
+  }
+  /** Tramos que hay que restaurar de un corredor (o la línea recta si aún no hay trazado). */
+  const lineasRestaurar = (c, tz = st.trazos.get(clave(c.a, c.b))) => (tz && !tz.sin_paso && tz.tramos?.length
+    ? tz.tramos.filter((tr) => tr.fuera && tr.linea.length > 1).map((tr) => tr.linea)
+    : [c.linea.map(([lo, la]) => [la, lo])]);
+  function eriCorredor(lineas) {
+    const xs = muestrasEri(lineas);
+    return xs.length ? { media: xs.reduce((t, v) => t + v, 0) / xs.length, bajo: xs.filter((v) => v < ERI_BAJO).length, n: xs.length } : null;
+  }
+  /** Frase para «por qué aquí». */
+  function fraseEri(e) {
+    if (!e) return '';
+    const comp = st.data.territorios[st.id]?.eri?.componentes, debil = comp ? Object.entries(comp).filter(([k]) => k !== 'proximidad_riparia').sort((a, b) => a[1] - b[1])[0]?.[0] : null;
+    const base = `pasa por terreno con ERI medio de <b>${number(e.media * 100, 0)}</b> (${claseEri(e.media)})`;
+    return e.media < ERI_BAJO
+      ? `${base}${debil ? `; en la subcuenca el componente más débil es ${NOMBRE_ERI[debil]}` : ''}: reforestar aquí también mejora la resiliencia`
+      : `${base}: la resiliencia del terreno ya es aceptable; el beneficio principal de este corredor es la conexión`;
+  }
+  /** % de la restauración de una lista de corredores en zonas de ERI bajo o intermedio. */
+  function eriPropuesta(lista) {
+    let bajo = 0, n = 0;
+    for (const c of lista) { const e = eriCorredor(c.lineas || lineasRestaurar(c)); if (e) { bajo += e.bajo; n += e.n; } }
+    return n ? bajo / n * 100 : null;
+  }
+  const NOTA_ERI = 'El ERI es indicativo (Malaperdas y Soler, 2026) y no cambia el orden de los corredores.';
+
   function porQue(c) {
     const b = redesActuales(), ra = b.red.get(c.a), rb = b.red.get(c.b), out = [];
     if (ra !== rb) {
@@ -455,6 +510,8 @@
     }
     const rio = textoRio(c.rio || riberena(c, cr));
     if (rio) out.push(rio);
+    const eriL = fraseEri(eriCorredor(lineasRestaurar(c, tz)));
+    if (eriL) out.push(eriL);
     const ev = c.robustez ? c : st.evaluados.find((e) => clave(e.a, e.b) === clave(c.a, c.b));
     if (ev?.robustez === 'robusta') out.push('sigue entre las mejores con 250 m, 500 m y 1 km de distancia');
     if (tz?.sin_paso) out.push('<b class="rs-down">no hay paso sin cruzar un lago o una zona urbana</b>');
@@ -498,12 +555,13 @@
     return [L.polyline(linea, { color, weight: 2, dashArray: '2 6', opacity: 1, lineCap: 'round' })];
   }
   const sinEtiquetas = (h) => String(h).replace(/<[^>]+>/g, '');
-  function datosFicha() {
+  function datosFicha(modo = '') {
     const t = st.data.territorios[st.id], nombre = t?.nombre || '';
     const feature = st.territory.subbasins.features.find((f) => f.properties.id === st.id);
     const ancho = Number($('#rs-ancho').value);
     const cajaDe = (coords) => { const xs = coords.map((c) => c[0]), ys = coords.map((c) => c[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
     const cajaSub = feature ? cajaDe(P.poligonos(feature.geometry).flat(2)) : null;
+    if (modo === 'rutas' && st.rutas.ultimo && st.rutas.base) return datosFichaRutas(nombre, feature, ancho, cajaDe);
     const supuestos = [`corredores de ${ancho} m de ancho`, `parches unidos si están a menos de ${number(st.umbral, 0)} m`, `parches de al menos ${st.minHa} ha`];
     if (st.tarea === 'finca' && (mio.enlaces || mio.cbm)) {
       const lista = franjasMio();
@@ -513,9 +571,9 @@
       return {
         titulo: `Corredor de ${mio.enlaces?.n > 1 ? `sus ${mio.enlaces.n} fincas` : 'su finca'}`, lugar: nombre,
         cifras: [['Fincas unidas hoy al bosque principal', `${mio.enlaces ? unidasPorBosque(mio.enlaces) : 0} de ${mio.enlaces?.n || 1}`], ['Corredores propuestos', number(lista.length, 0)], ['Largo a restaurar', `${number(m / 1000, 2)} km`], ['Superficie a restaurar', hectares(m * ancho / 10_000, 1)]],
-        filas: lista.map((f, k) => [k + 1, f.titulo, `${number(f.t.restaurar_m, 0)} m`, hectares(f.t.restaurar_m * ancho / 10_000, 2), razonesTrazo(f.t, mio.enlaces?.con2023).slice(1, 4).map(sinEtiquetas).join('; ')]),
+        filas: lista.map((f, k) => [k + 1, f.titulo, `${number(f.t.restaurar_m, 0)} m`, hectares(f.t.restaurar_m * ancho / 10_000, 2), [...razonesTrazo(f.t, mio.enlaces?.con2023).slice(1, 4), fraseEri(eriCorredor((f.t.tramos || []).filter((tr) => tr.fuera && tr.linea.length > 1).map((tr) => tr.linea)))].filter(Boolean).map(sinEtiquetas).join('; ')]),
         mapa: svgMapa({ poligonos: P.poligonos(mio.geo).map((c) => ({ type: 'Polygon', coordinates: c })), corredores: cs, llegada: mio.cbm?.linea?.at(-1), parches: st.geo?.parches?.features || [], caja: (() => { const c = cajaDe(coords); const px = (c[2] - c[0]) * 0.08 || 0.005, py = (c[3] - c[1]) * 0.08 || 0.005; return [c[0] - px, c[1] - py, c[2] + px, c[3] + py]; })() }),
-        supuestos: [`corredores de ${ancho} m de ancho`], lectura: 'Los corredores siguen el terreno: aprovechan el bosque existente, prefieren rastrojo y orillas sin bosque y evitan pastos y cultivos cuando hay alternativa.',
+        supuestos: [`corredores de ${ancho} m de ancho`, ...(st.eriImg ? ['el ERI es indicativo (Malaperdas y Soler, 2026) y no cambia el orden de los corredores'] : [])], lectura: 'Los corredores siguen el terreno: aprovechan el bosque existente, prefieren rastrojo y orillas sin bosque y evitan pastos y cultivos cuando hay alternativa.',
       };
     }
     if (st.planTodo && st.planTodo.id === st.id) {
@@ -533,9 +591,38 @@
     return {
       titulo: `Propuesta ${st.esc}`, lugar: nombre,
       cifras: [['Redes de bosque separadas', `${number(base.r.redes, 0)} hoy, ${number(x.r.redes, 0)} con la propuesta`], ['Bosque en la red principal', `${pct(base.r.red_mayor_pct, 1)} hoy, ${pct(x.r.red_mayor_pct, 1)} con la propuesta`], ['Mejora de la conectividad (IIC)', gpct(gananciaPct(x, base))], ['Corredores y superficie a restaurar', `${number(lista.length, 0)}, ${hectares(x.ha, 1)}`]],
-      filas: lista.map((y, k) => [k + 1, `Parches #${y.a} y #${y.b}`, `${number(metros(y), 0)} m`, hectares(haFranja(y), 2), porQue(y).slice(0, 3).map(sinEtiquetas).join('; ')]),
+      filas: lista.map((y, k) => [k + 1, `Parches #${y.a} y #${y.b}`, `${number(metros(y), 0)} m`, hectares(haFranja(y), 2), [...porQue(y).slice(0, 3), fraseEri(eriCorredor(lineasRestaurar(y)))].filter(Boolean).map(sinEtiquetas).join('; ')]),
       mapa: svgMapa({ limite: feature?.geometry, parches: st.geo?.parches?.features || [], corredores: lista.map((y, k) => ({ n: k + 1, linea: st.trazos.get(clave(y.a, y.b))?.linea || y.linea.map(([lo, la]) => [la, lo]) })), caja: cajaSub }),
-      supuestos, lectura: 'Los corredores siguen el terreno: aprovechan el bosque existente, prefieren rastrojo y orillas sin bosque y evitan pastos y cultivos cuando hay alternativa.',
+      supuestos: [...supuestos, ...(eriPropuesta(lista) != null ? [`${pct(eriPropuesta(lista), 0)} de la superficie a restaurar en zonas de ERI bajo o intermedio (el ERI es indicativo, Malaperdas y Soler 2026, y no cambia el orden de los corredores)`] : [])], lectura: 'Los corredores siguen el terreno: aprovechan el bosque existente, prefieren rastrojo y orillas sin bosque y evitan pastos y cultivos cuando hay alternativa.',
+    };
+  }
+  /** Ficha de las rutas de menor costo hacia el Corredor Biológico Mesoamericano. */
+  function datosFichaRutas(nombre, feature, ancho, cajaDe) {
+    const b = st.rutas.base, u = st.rutas.ultimo, R = RC.RESISTENCIA;
+    const ok = u.rutas.filter((r) => r.alcanzable && !r.dentro), dentro = u.rutas.find((r) => r.dentro), mejor = ok[0];
+    const km = (v) => (v > 0 ? `${number(v, v >= 1 ? 1 : 2)} km` : '0 km');
+    const cs = ok.map((r, k) => ({ n: k + 1, linea: lineaRuta(b, r.ruta), color: k === 0 ? COLOR_CORREDOR : '#9e9e9e' })).reverse();
+    // Encuadre: la subcuenca y la ruta de menor costo; las demás pueden salir del cuadro.
+    const coords = [...(feature ? P.poligonos(feature.geometry).flat(2) : []), ...(cs.length ? cs[cs.length - 1].linea.map(([la, lo]) => [lo, la]) : [])];
+    const caja = (() => { const c = cajaDe(coords); const px = (c[2] - c[0]) * 0.06 || 0.005, py = (c[3] - c[1]) * 0.06 || 0.005; return [c[0] - px, c[1] - py, c[2] + px, c[3] + py]; })();
+    const x = mejor?.resumen;
+    return {
+      titulo: `Rutas ${sinEtiquetas(u.titulo)} al Corredor Biológico Mesoamericano`, lugar: nombre,
+      cifras: dentro ? [['Tramo del corredor', dentro.tramo.nombre], ['Situación', 'Ya está dentro de este tramo']] : mejor ? [
+        ['Tramo de destino (menor costo)', mejor.tramo.nombre], ['Longitud de la ruta', km(x.longitud_km)],
+        ['Por bosque que ya existe', km(x.por_bosque_km)],
+        ['Fuera del bosque, a restaurar', `${km(x.fuera_bosque_km)}, ${hectares(x.fuera_bosque_km * 1000 * ancho / 10_000, 1)} con ${ancho} m de ancho`],
+      ] : [['Resultado', 'Sin ruta posible dentro del área evaluada']],
+      cabecera: ['N.º', 'Tramo de destino', 'Longitud', 'Fuera del bosque', 'Qué corta la ruta'],
+      filas: ok.map((r, k) => [k + 1, `${r.tramo.nombre}${k === 0 ? ' (menor costo)' : ''}`, km(r.resumen.longitud_km), km(r.resumen.fuera_bosque_km),
+        r.resumen.fuera_bosque_km > 0 ? sinEtiquetas(textoComposicion(r.composicion, 0, 'km', 4)) : 'Todo por bosque']),
+      mapa: svgMapa({ limite: feature?.geometry, parches: st.geo?.parches?.features || [], corredores: cs, llegada: cs.length ? cs[cs.length - 1].linea.at(-1) : null, caja }),
+      sinTarjetas: true,
+      supuestos: [`ruta de menor resistencia acumulada sobre celdas de unos ${number(b.paso, 0)} m`,
+        `resistencias supuestas: bosque ${R.bosque}${b.ribera ? `, bosque de ribera ${R.bosque_ribera}` : ''}, bosque degradado ${R.bosque_degradado}${b.detalle ? `, plantación ${R.plantacion}` : ''}, rastrojo ${R.regeneracion}${b.ribera ? `, ribera sin bosque ${R.ribera_sin_bosque}` : ''}, otras tierras ${R.otras_tierras}${b.construido ? `, construido ${R.construido}` : ''}, agua ${R.agua}`,
+        'la resistencia es un índice relativo de dificultad, no un costo en dinero',
+        `superficie = largo fuera del bosque × ${ancho} m de ancho`],
+      lectura: 'La línea amarilla es la ruta de menor resistencia acumulada: aprovecha el bosque y los ríos con bosque aunque dé más vueltas, y evita pastos, zonas construidas y lagos. Las líneas grises van a los demás tramos; el mapa se centra en la subcuenca y la ruta principal.',
     };
   }
   /** Las mismas tarjetas explicadas (pregunta, gráfica y lectura) que se ven en pantalla. */
@@ -556,8 +643,8 @@
     copia.querySelectorAll('.rs-i, button').forEach((b) => b.remove());
     return `<details class="rs-ficha-anexo" open><summary><b>Anexo técnico: indicadores completos</b></summary>${copia.outerHTML}</details>`;
   }
-  function abrirFicha() {
-    const f = datosFicha();
+  function abrirFicha(modo = '') {
+    const f = datosFicha(typeof modo === 'string' ? modo : '');
     let m = document.getElementById('rs-ficha');
     if (!m) { m = document.createElement('div'); m.id = 'rs-ficha'; m.className = 'rs-ficha-fondo'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m); }
     const hoy = new Date().toLocaleDateString('es-PA', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -565,9 +652,9 @@
       <header><p class="rs-ficha-k">Ficha resumen del Simulador de restauración, Geoportal CHCP</p><h2 id="rs-ficha-t">${esc(f.titulo)}</h2><p>${esc(f.lugar)} | ${hoy}</p></header>
       <div class="rs-ficha-cuerpo">${f.mapa}<dl class="rs-ficha-cifras">${f.cifras.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></div>
       <p class="rs-ficha-lectura">${esc(f.lectura)}</p>
-      ${tarjetasParaFicha()}
-      ${f.filas.length ? `<table class="fi-table"><thead><tr><th>N.º</th><th>Une</th><th>A restaurar</th><th>Superficie</th><th>Por qué aquí</th></tr></thead><tbody>${f.filas.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p>Aún no hay corredores propuestos.</p>'}
-      ${tablaTecnicaParaFicha()}
+      ${f.sinTarjetas ? '' : tarjetasParaFicha()}
+      ${f.filas.length ? `<table class="fi-table"><thead><tr>${(f.cabecera || ['N.º', 'Une', 'A restaurar', 'Superficie', 'Por qué aquí']).map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${f.filas.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p>Aún no hay corredores propuestos.</p>'}
+      ${f.sinTarjetas ? '' : tablaTecnicaParaFicha()}
       <p class="rs-ficha-sup"><b>Supuestos:</b> ${esc(f.supuestos.join('; '))}. <b>Fuentes:</b> cobertura SINIA 2021 (MiAMBIENTE), mapa oficial 2023 como segunda revisión, hidrografía IGNTG, JRC 2025, tramos del Corredor Mesoamericano del Almanaque Azul.</p>
       <p class="rs-ficha-aviso">Es un escenario hipotético y un punto de partida para el diseño: mide la conectividad estructural del bosque, no el paso de fauna. Antes de restaurar hay que verificar en campo la tenencia de la tierra, el uso actual y el acceso.</p>
       <footer class="rs-ficha-botones"><button class="btn" type="button" id="rs-ficha-imprimir">Imprimir o guardar en PDF</button><button class="btn btn-s" type="button" id="rs-ficha-cerrar">Cerrar</button></footer>
@@ -1376,11 +1463,11 @@
     const r = RC.RESISTENCIA;
     const sinTramos = !u.rutas.length;
     $('#rs-rutas').innerHTML = `
-      <div class="rs-res-head"><h2>Rutas ${esc(u.titulo)} al Corredor Biológico Mesoamericano</h2><button class="btn btn-s" type="button" id="rs-rutas-cerrar">Quitar rutas</button></div>
+      <div class="rs-res-head"><h2>Rutas ${esc(u.titulo)} al Corredor Biológico Mesoamericano</h2><span class="rs-res-acc">${sinTramos ? '' : '<button class="btn btn-s" type="button" id="rs-rutas-ficha">Ficha resumen</button>'}<button class="btn btn-s" type="button" id="rs-rutas-cerrar">Quitar rutas</button></span></div>
       ${window.CHCP.procedencia(st.data, 'C', st.data.territorios.chcp, '<span>Rutas de menor costo calculadas en su navegador</span>')}
       ${sinTramos ? `<p class="rs-warn">Ningún tramo del Corredor Mesoamericano cae dentro de la cuenca${b.margen ? ` ni a menos de ${number(b.margen / 1000, 0)} km de ella` : ''}.</p>` : `
       <table class="fi-table rs-table rs-rutas-t"><thead><tr><th>Tramo de destino</th><th>Longitud</th><th>Por bosque</th><th>Fuera del bosque<small>a restaurar</small></th><th>Sobre agua</th><th>Zona construida</th></tr></thead><tbody>${filas}</tbody></table>
-      <p class="rs-note">La <b>zona morada clara</b> bajo la línea es la zona de rutas alternativas: la ruta podría ir por cualquier parte de ella con un costo parecido. Donde se estrecha, el paso es casi obligado.</p>
+      <p class="rs-note">La <b>zona morada clara</b> bajo la línea es la zona de rutas alternativas: la ruta podría ir por cualquier parte de ella con una resistencia acumulada parecida (un índice de dificultad según la cobertura, no un costo en dinero). Donde se estrecha, el paso es casi obligado.</p>
       <label class="rs-field rs-tol">Zona de rutas alternativas<select id="rs-tol">${[0.05, 0.1, 0.2].map((t) => `<option value="${t}"${t === st.rutas.tolerancia ? ' selected' : ''}>hasta ${t * 100} % más costosas que la mejor ruta</option>`).join('')}</select></label>`}
       <details class="rs-supuestos"><summary>Cómo se calculan y qué no dicen</summary>
         <ul>
@@ -1394,6 +1481,7 @@
         <p class="rs-note">Tramos del corredor: capa del Almanaque Azul de Panamá.</p>
       </details>`;
     $('#rs-rutas-cerrar').addEventListener('click', limpiarRutas);
+    $('#rs-rutas-ficha')?.addEventListener('click', () => abrirFicha('rutas'));
     if (st.areas) resumen();
     $('#rs-tol')?.addEventListener('change', (e) => { st.rutas.tolerancia = Number(e.target.value); pintarRutas(); });
   }
@@ -1922,6 +2010,16 @@
     }
     $('#rs-unir').disabled = false; $('#rs-rutas-btn').disabled = false;
     try { st.rios = await (await fetch(mapFile(id, 'rios.json'))).json(); } catch (_) { st.rios = null; }
+    // Mapa ERI de la subcuenca (solo ERI-2026.2), para dar contexto a los corredores.
+    st.eriImg = null;
+    const mE = t?.mapas;
+    if (mE?.valores?.includes('eri') && t?.eri?.metodo === 'ERI-2026.2' && mE.limites) {
+      bytes(mapFile(id, 'eri.v.png')).then((im) => {
+        if (st.id !== id) return;
+        st.eriImg = { ...im, aPix: P.transformador(mE.limites, im.w, im.h), pixel: mE.tamano_pixel_m || 10 };
+        if (st.areas) actualizar();
+      }).catch(() => {});
+    }
     if (st.capaRios) st.map.removeLayer(st.capaRios);
     st.capaRios = st.rios ? L.geoJSON(st.rios, { style: { color: '#1f78b4', weight: 2, opacity: 0.9 }, onEachFeature: (f, l) => l.bindTooltip(esc(((f) => [f.properties.nombre || `${f.properties.tipo || 'Cauce'} sin nombre en la cartografía`, f.properties.nombre_alt && `(${f.properties.nombre_alt})`, f.properties.tributario_de && `(afluente del ${f.properties.tributario_de})`].filter(Boolean).join(' '))(f)), { sticky: true }) }).addTo(st.map) : null;
     aplicarVisibilidad();

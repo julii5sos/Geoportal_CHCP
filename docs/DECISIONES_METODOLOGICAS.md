@@ -362,3 +362,9 @@ Se mantienen los verdes del geoportal para la prioridad (más oscuro, más prior
 - **Estado general de conectividad:** se mide con el porcentaje de la superficie de bosque del territorio que está en la red principal, no con el porcentaje de parches. Ejemplo: Río Palenque I tiene 6 de 9 parches en la red principal (67 %), pero esos 6 reúnen el 99.3 % del bosque; contar parches la dejaba en «media» por tres manchas mínimas.
 - **Cortes:** se vuelve a los del método original del proyecto (alta ≥ 75 %, media 50–75 %, baja < 50 %), en lugar de 90 % y 60 %. Ninguno está calibrado; se prefieren los ya documentados. A 500 m: 52 subcuencas alta y 1 media (Lago Miraflores, 61 %).
 - **Colores de las redes** (simulador, vista «Grupos» y mapa de la ficha del simulador): red principal #145A32; otra red a ≤ 500 m de la principal #73BE45; más lejos #D6F0A2. Distancia = hueco directo más corto entre la red y la principal (aristas precalculadas hasta 1 km).
+
+## ERI como contexto en el simulador (2026-12-03)
+
+- Cada corredor muestra el ERI medio del terreno a restaurar (muestra cada 10 m sobre `eri.v.png`) y una frase: si es bajo o intermedio (< 0,50), que reforestar allí también mejora la resiliencia y cuál es el componente más débil de la subcuenca (sin contar la cercanía a ríos, que no se cambia restaurando); si es moderado o alto, que el beneficio principal es la conexión.
+- La propuesta y su ficha informan el % de la superficie a restaurar en ERI bajo o intermedio.
+- El ERI no entra en el puntaje del asistente ni en el orden: sus pesos no están calibrados y la pendiente y las orillas ya están en el costo del trazado (contarlas otra vez las duplicaría).
