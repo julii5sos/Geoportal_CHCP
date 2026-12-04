@@ -618,11 +618,11 @@
         r.resumen.fuera_bosque_km > 0 ? sinEtiquetas(textoComposicion(r.composicion, 0, 'km', 4)) : 'Todo por bosque']),
       mapa: svgMapa({ limite: feature?.geometry, parches: st.geo?.parches?.features || [], corredores: cs, llegada: cs.length ? cs[cs.length - 1].linea.at(-1) : null, caja }),
       sinTarjetas: true,
-      supuestos: [`ruta de menor resistencia acumulada sobre celdas de unos ${number(b.paso, 0)} m`,
+      supuestos: [`ruta de menor costo sobre celdas de unos ${number(b.paso, 0)} m`,
         `resistencias supuestas: bosque ${R.bosque}${b.ribera ? `, bosque de ribera ${R.bosque_ribera}` : ''}, bosque degradado ${R.bosque_degradado}${b.detalle ? `, plantación ${R.plantacion}` : ''}, rastrojo ${R.regeneracion}${b.ribera ? `, ribera sin bosque ${R.ribera_sin_bosque}` : ''}, otras tierras ${R.otras_tierras}${b.construido ? `, construido ${R.construido}` : ''}, agua ${R.agua}`,
-        'la resistencia es un índice relativo de dificultad, no un costo en dinero',
+        'el costo es la resistencia acumulada (resistencia × distancia), como en Linkage Mapper; no es dinero',
         `superficie = largo fuera del bosque × ${ancho} m de ancho`],
-      lectura: 'La línea amarilla es la ruta de menor resistencia acumulada: aprovecha el bosque y los ríos con bosque aunque dé más vueltas, y evita pastos, zonas construidas y lagos. Las líneas grises van a los demás tramos; el mapa se centra en la subcuenca y la ruta principal.',
+      lectura: 'La línea amarilla es la ruta de menor costo: aprovecha el bosque y los ríos con bosque aunque dé más vueltas, y evita pastos, zonas construidas y lagos. Las líneas grises van a los demás tramos; el mapa se centra en la subcuenca y la ruta principal.',
     };
   }
   /** Las mismas tarjetas explicadas (pregunta, gráfica y lectura) que se ven en pantalla. */
@@ -1470,7 +1470,7 @@
       ${window.CHCP.procedencia(st.data, 'C', st.data.territorios.chcp, '<span>Rutas de menor costo calculadas en su navegador</span>')}
       ${sinTramos ? `<p class="rs-warn">Ningún tramo del Corredor Mesoamericano cae dentro de la cuenca${b.margen ? ` ni a menos de ${number(b.margen / 1000, 0)} km de ella` : ''}.</p>` : `
       <table class="fi-table rs-table rs-rutas-t"><thead><tr><th>Tramo de destino</th><th>Longitud</th><th>Por bosque</th><th>Fuera del bosque<small>a restaurar</small></th><th>Sobre agua</th><th>Zona construida</th></tr></thead><tbody>${filas}</tbody></table>
-      <p class="rs-note">La <b>zona morada clara</b> bajo la línea es la zona de rutas alternativas: la ruta podría ir por cualquier parte de ella con una resistencia acumulada parecida (un índice de dificultad según la cobertura, no un costo en dinero). Donde se estrecha, el paso es casi obligado.</p>
+      <p class="rs-note">La <b>zona morada clara</b> bajo la línea es la zona de rutas alternativas: la ruta podría ir por cualquier parte de ella con un costo parecido <button type="button" class="rs-i" data-def="costo" aria-label="Qué significa costo">i</button>. Donde se estrecha, el paso es casi obligado.</p>
       <label class="rs-field rs-tol">Zona de rutas alternativas<select id="rs-tol">${[0.05, 0.1, 0.2].map((t) => `<option value="${t}"${t === st.rutas.tolerancia ? ' selected' : ''}>hasta ${t * 100} % más costosas que la mejor ruta</option>`).join('')}</select></label>`}
       <details class="rs-supuestos"><summary>Cómo se calculan y qué no dicen</summary>
         <ul>
@@ -2276,6 +2276,7 @@
   $$('.rs-tareas [data-tarea]').forEach((b) => b.addEventListener('click', () => tarea(b.dataset.tarea)));
   // Definiciones breves de cada término (botones «i»). Un clic abre; otro clic, Escape o clic fuera cierra.
   const DEF = {
+    costo: '<b>Costo:</b> no es dinero. Es la <b>resistencia acumulada</b> del método de rutas de menor costo que usa Linkage Mapper (McRae y Kavanagh, 2011). Cada celda tiene una resistencia según su cobertura (bosque de ribera 0,5; bosque 1; bosque degradado 2; plantación 3; rastrojo 5; orilla sin bosque 10; pasto o cultivo 25; zona construida 100; agua 1 000), y el costo de una ruta es la suma de resistencia × distancia. «Costo parecido» quiere decir hasta 5, 10 o 20 % más que la mejor ruta, según el selector. Las resistencias son un supuesto del modelo, no una medición ni un dato de una especie.',
     red: '<b>Red de bosque:</b> parches de bosque separados por menos de la distancia de análisis (500 m por defecto). Cada color del mapa es una red; menos redes significa un bosque más unido.',
     brecha: '<b>Opción del asistente:</b> el tramo sin bosque más corto entre dos parches de redes distintas. Restaurarlo con un corredor uniría las dos redes.',
     corredor: '<b>Corredor:</b> la restauración hipotética que une dos parches. No es una línea recta: sigue el camino de menor costo de restauración sobre la cobertura 2021. Aprovecha el bosque que ya existe, prefiere rastrojo y orillas sin bosque, evita pastos y cultivos cuando hay alternativa y nunca pasa por agua ni zonas construidas. Donde el mapa 2023 ya muestra bosque, restaurar cuesta menos. Su superficie es lo que falta restaurar × el ancho elegido.',
