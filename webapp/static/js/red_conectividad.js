@@ -280,7 +280,107 @@
     return false;
   }
 
-  const api = { utm17, analizar, preparar, masCercano, candidatosEntreRedes, priorizar, puntoEnPoligono, cercaDeLineas, preparar_red, gananciaEnlace, conEnlace, planVoraz };
+
+  // --------------------------------------------------------------- parches clave (dIIC)
+  /** Puntos de articulación («puentes»): parches cuya pérdida parte una red en dos o más (Tarjan, iterativo). */
+  function puentes(vecinos) {
+    const disc = new Map(), low = new Map(), padre = new Map(), out = new Set();
+    let t = 0;
+    for (const raiz of vecinos.keys()) {
+      if (disc.has(raiz)) continue;
+      let hijosRaiz = 0;
+      disc.set(raiz, t); low.set(raiz, t); t += 1;
+      const pila = [[raiz, [...vecinos.get(raiz)], 0]];
+      while (pila.length) {
+        const marco = pila[pila.length - 1], [u, vs] = marco;
+        if (marco[2] < vs.length) {
+          const v = vs[marco[2]]; marco[2] += 1;
+          if (!disc.has(v)) {
+            padre.set(v, u); if (u === raiz) hijosRaiz += 1;
+            disc.set(v, t); low.set(v, t); t += 1;
+            pila.push([v, [...vecinos.get(v)], 0]);
+          } else if (v !== padre.get(u)) low.set(u, Math.min(low.get(u), disc.get(v)));
+        } else {
+          pila.pop();
+          const p = padre.get(u);
+          if (p != null) {
+            low.set(p, Math.min(low.get(p), low.get(u)));
+            if (p !== raiz && low.get(u) >= disc.get(p)) out.add(p);
+          }
+        }
+      }
+      if (hijosRaiz > 1) out.add(raiz);
+    }
+    return out;
+  }
+
+  /** Red de una componente en arreglos compactos (CSR) para recorrerla rápido muchas veces. */
+  function compacta(red, g) {
+    red.csr = red.csr || new Map();
+    if (red.csr.has(g)) return red.csr.get(g);
+    const nodos = red.grupos[g], n = nodos.length, idx = new Map(nodos.map((id, k) => [id, k]));
+    const inicio = new Int32Array(n + 1), area = new Float64Array(n);
+    nodos.forEach((id, k) => { inicio[k + 1] = inicio[k] + red.vecinos.get(id).size; area[k] = red.areas.get(id); });
+    const ady = new Int32Array(inicio[n]);
+    nodos.forEach((id, k) => { let p = inicio[k]; for (const v of red.vecinos.get(id)) ady[p++] = idx.get(v); });
+    const c = { nodos, idx, n, inicio, ady, area, dist: new Int32Array(n), marca: new Int32Array(n), cola: new Int32Array(n), sello: 0 };
+    red.csr.set(g, c);
+    return c;
+  }
+
+  /** Suma del IIC de una componente sin el nodo `fuera` (índice local), y en cuántas partes queda. */
+  function sumaSin(c, fuera) {
+    const { n, inicio, ady, area, dist, marca, cola } = c;
+    let total = 0;
+    for (let o = 0; o < n; o += 1) {
+      if (o === fuera) continue;
+      c.sello += 1; const s = c.sello;
+      marca[o] = s; dist[o] = 0; cola[0] = o;
+      let fin = 1;
+      const ao = area[o];
+      for (let i = 0; i < fin; i += 1) {
+        const u = cola[i], du = dist[u];
+        total += ao * area[u] / (1 + du);
+        for (let p = inicio[u]; p < inicio[u + 1]; p += 1) { const v = ady[p]; if (v !== fuera && marca[v] !== s) { marca[v] = s; dist[v] = du + 1; cola[fin++] = v; } }
+      }
+    }
+    c.sello += 1; const s = c.sello;
+    let partes = 0;
+    for (let o = 0; o < n; o += 1) {
+      if (o === fuera || marca[o] === s) continue;
+      partes += 1; marca[o] = s; cola[0] = o; let fin = 1;
+      for (let i = 0; i < fin; i += 1) { const u = cola[i]; for (let p = inicio[u]; p < inicio[u + 1]; p += 1) { const v = ady[p]; if (v !== fuera && marca[v] !== s) { marca[v] = s; cola[fin++] = v; } } }
+    }
+    return { total, partes };
+  }
+
+  /**
+   * Importancia de cada parche para mantener la conectividad: dIIC = % que baja el IIC si se pierde
+   * (Saura y Rubio, 2010). Se separa en «propio» (su superficie) y «conector» (lo que sostiene entre
+   * otros parches). `candidatos`: ids a evaluar. Devuelve [{id, diic, conector, partes, puente}] ordenado.
+   */
+  function parchesClave(red, candidatos, maxNodos = 2500) {
+    const art = puentes(red.vecinos), A = red.areas, N = red.numerador;
+    if (!(N > 0)) return [];
+    const out = [];
+    for (const id of candidatos) {
+      if (!A.has(id)) continue;
+      const g = red.comp.get(id);
+      if (red.grupos[g].length > maxNodos) continue;
+      // Pares que se pierden: los del propio parche (con todos los de su red) más los que dependían de él.
+      const c = compacta(red, g);
+      const sin = c.n > 1 ? sumaSin(c, c.idx.get(id)) : { total: 0, partes: 0 };
+      const perdida = red.sumas[g] - sin.total;
+      // Parte «propia»: lo que aporta el parche por sí mismo (a²) y sus pares con los demás por caminos que no lo atraviesan.
+      let propio = 0;
+      const d = bfs(red, id);
+      for (const [v, k] of d) propio += (v === id ? 1 : 2) * A.get(id) * A.get(v) / (1 + k);
+      out.push({ id, diic: perdida / N * 100, conector: Math.max(0, perdida - propio) / N * 100, partes: sin.partes, puente: art.has(id) });
+    }
+    return out.sort((x, y) => y.diic - x.diic);
+  }
+
+  const api = { utm17, analizar, preparar, masCercano, candidatosEntreRedes, priorizar, puntoEnPoligono, cercaDeLineas, preparar_red, gananciaEnlace, conEnlace, planVoraz, puentes, parchesClave };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else raiz.CHCP_RED = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -798,7 +798,68 @@
     const ll = pasos.flatMap((x) => x.linea.map(([lon, lat]) => [lat, lon]));
     if (ll.length) st.map.fitBounds(L.latLngBounds(ll).pad(0.25));
   }
-  function actualizar() { dibujar(); lista(); resultados(); guardarHash(); }
+  function actualizar() { dibujar(); lista(); resultados(); guardarHash(); if (st.claveOn) calcularClave(); }
+
+  // ---------------------------------------------------------------- parches clave a conservar
+  // Parches cuya pérdida más bajaría la conectividad (dIIC, Saura y Rubio 2010), en la red de hoy más
+  // los corredores de la propuesta activa: son los que hay que conservar para que los corredores sirvan.
+  const COLOR_CLAVE = '#00e5ff';
+  async function calcularClave() {
+    if (!st.areas) return;
+    const caja = $('#rs-clave');
+    caja.innerHTML = '<p class="rs-note">Calculando qué parches sostienen la red…</p>';
+    await new Promise((ok) => setTimeout(ok, 30));
+    const red = R.preparar_red(st.areas, enlaces(st.esc));
+    const porArea = (a, b) => st.areas.get(b) - st.areas.get(a);
+    const obj = [...st.objetivo].filter((id) => (st.areas.get(id) || 0) >= st.minHa);
+    const art = R.puentes(red.vecinos);
+    const extremos = new Set(st.escenarios[st.esc].flatMap((x) => [x.a, x.b]));
+    // Candidatos: los más grandes, los puentes, los de mayor índice de conector (precalculado) y los extremos de los corredores.
+    const conector = new Map(st.geo.parches.features.map((f) => [f.properties.patch_id, f.properties.indice_conector || 0]));
+    const cand = [...new Set([...obj.filter((i) => art.has(i)).sort(porArea).slice(0, 25), ...obj.slice().sort(porArea).slice(0, 25),
+      ...obj.slice().sort((a, b) => (conector.get(b) || 0) - (conector.get(a) || 0)).slice(0, 25), ...[...extremos].filter((i) => st.objetivo.has(i))])];
+    const res = R.parchesClave(red, cand);
+    // Tres grupos: los que sostienen la red (mayor dIIC), los de paso (mayor parte «conector») y donde se apoyan los corredores.
+    const sosten = res.filter((x) => x.diic >= 0.5).slice(0, 3).map((x) => ({ ...x, grupo: 'sosten' }));
+    const usados = new Set(sosten.map((x) => x.id));
+    const paso = res.filter((x) => !usados.has(x.id) && x.conector >= 0.1).sort((a, b) => b.conector - a.conector).slice(0, 5).map((x) => ({ ...x, grupo: 'paso' }));
+    paso.forEach((x) => usados.add(x.id));
+    const anclas = res.filter((x) => !usados.has(x.id) && extremos.has(x.id)).slice(0, 6).map((x) => ({ ...x, grupo: 'ancla' }));
+    st.clave = { lista: [...sosten, ...paso, ...anclas], extremos, n: st.escenarios[st.esc].length };
+    pintarClave();
+  }
+  function quitarClave() { if (st.capaClave) { st.map.removeLayer(st.capaClave); st.capaClave = null; } }
+  function pintarClave() {
+    quitarClave();
+    const caja = $('#rs-clave'), c = st.clave;
+    if (!st.claveOn || !c) return;
+    const capas = [];
+    c.lista.forEach((x, k) => {
+      const f = featureParche(x.id);
+      if (!f) return;
+      const g = L.geoJSON(f, { style: { color: '#0b2a5c', weight: 6, opacity: 0.7, fill: false }, interactive: false });
+      const borde = L.geoJSON(f, { style: { color: COLOR_CLAVE, weight: 3, opacity: 1, fillColor: COLOR_CLAVE, fillOpacity: 0.12 } })
+        .bindTooltip(`<b>Parche clave ${k + 1}</b>: si se pierde, la conectividad baja ${gpct(x.diic)}.`, { sticky: true });
+      capas.push(g, borde, L.marker(borde.getBounds().getCenter(), { icon: L.divIcon({ className: 'rs-clave-mapa', html: String(k + 1), iconSize: [22, 22] }), keyboard: false, interactive: false }));
+    });
+    st.capaClave = L.layerGroup(capas).addTo(st.map);
+    const conProp = c.n ? ` con los ${c.n === 1 ? 'corredor' : `${c.n} corredores`} de la propuesta ${st.esc}` : '';
+    caja.innerHTML = `<p class="rs-note">Son los parches cuya pérdida más bajaría la conectividad de la red de ${number(st.umbral, 0)} m${conProp}. Conservarlos es lo que mantiene unidos los corredores, y cuesta menos que restaurar. Se miden con el dIIC: cuánto baja el índice integral de conectividad (IIC) si el parche desaparece. <button type="button" class="rs-i" data-def="clave" aria-label="Qué significa">i</button></p>`
+      + (c.lista.length ? ['sosten', 'paso', 'ancla'].map((grupo) => {
+        const items = c.lista.map((x, k) => ({ x, k })).filter(({ x }) => x.grupo === grupo);
+        if (!items.length) return '';
+        const titulo = { sosten: 'Sostienen la red', paso: 'Parches de paso', ancla: `Donde se apoyan los corredores de la propuesta ${st.esc}` }[grupo];
+        const nota = { sosten: 'Los que más conectividad aportan, sobre todo por su tamaño.', paso: 'Parches que unen a otros: su valor está en servir de paso, no en su tamaño.', ancla: 'Parches a los que llega un corredor: si se pierden, el corredor deja de unir.' }[grupo];
+        return `<h3 class="rs-clave-t">${titulo}</h3><p class="rs-note">${nota}</p><ol class="rs-clave-lista">${items.map(({ x, k }) => {
+          const notas = [];
+          if (x.puente && x.partes > 1) notas.push(`Es un puente: sin él, su red quedaría partida en ${number(x.partes, 0)}.`);
+          if (grupo === 'paso') notas.push(`Como paso aporta ${gpct(x.conector)} de la conectividad.`);
+          if (grupo !== 'ancla' && c.extremos.has(x.id)) notas.push(`Un corredor de la propuesta ${st.esc} llega a este parche.`);
+          return `<li value="${k + 1}"><button type="button" class="rs-link" data-clave="${x.id}"><b>Parche #${x.id}</b></button>, ${hectares(st.areas.get(x.id), 1)}. Si se pierde, la conectividad baja <b>${gpct(x.diic)}</b>.${notas.length ? ` <small>${notas.join(' ')}</small>` : ''}</li>`;
+        }).join('')}</ol>`;
+      }).join('') : '<p class="rs-note">Ningún parche sostiene más del 0.5 % de la conectividad: la red no depende de uno solo.</p>');
+    caja.querySelectorAll('[data-clave]').forEach((b) => b.addEventListener('click', () => { const f = featureParche(Number(b.dataset.clave)); if (f) st.map.fitBounds(L.geoJSON(f).getBounds().pad(0.6)); }));
+  }
   function exportar() {
     const features = ['A', 'B'].flatMap((s) => st.escenarios[s].map((x) => ({ type: 'Feature', properties: ((t) => ({ propuesta: s, parche_a: x.a, parche_b: x.b, distancia_recta_m: Math.round(x.d), recorrido_m: t?.total_m ?? null, a_restaurar_m: Math.round(metros(x)), por_bosque_existente_m: t?.por_bosque_m ?? null, orilla_m: t?.ribera_m ?? null, rastrojo_m: t?.rastrojo_m ?? null, bosque_en_2023_m: t?.regenera2023_m ?? null, ancho_m: x.ancho, superficie_ha: Number(haFranja(x).toFixed(3)), trazado: t?.linea ? 'menor costo de restauracion sobre la cobertura' : 'linea recta (sin cobertura)' }))(st.trazos.get(clave(x.a, x.b))), geometry: { type: 'LineString', coordinates: ((t) => (t?.linea?.length > 1 ? t.linea.map(([lat, lon]) => [lon, lat]) : x.linea))(st.trazos.get(clave(x.a, x.b))) } })));
     const blob = new Blob([JSON.stringify({ type: 'FeatureCollection', name: `restauracion_${st.id}`, features }, null, 1)], { type: 'application/geo+json' });
@@ -1285,8 +1346,10 @@
       const ll = lineaRuta(b, r.ruta);
       lineas.push(...ll);
       const principal = k === 0;
-      capas.push(L.polyline(ll, { color: '#fff', weight: principal ? 7 : 5, opacity: 0.9, interactive: false }));
-      const linea = L.polyline(ll, { color: '#7b1fa2', weight: principal ? 4 : 3, dashArray: principal ? null : '8 6' });
+      // Misma línea amarilla que los corredores propuestos; las alternativas, punteadas.
+      if (principal) capas.push(L.polyline(ll, { color: COLOR_CORREDOR, weight: 12, opacity: 0.3, interactive: false, lineJoin: 'round' }));
+      capas.push(L.polyline(ll, { color: TINTA_CORREDOR, weight: principal ? 7.5 : 5.5, opacity: 0.85, interactive: false, lineJoin: 'round' }));
+      const linea = L.polyline(ll, { color: COLOR_CORREDOR, weight: principal ? 5 : 3, dashArray: principal ? null : '8 6', lineJoin: 'round' });
       linea.bindTooltip(`Ruta ${principal ? 'de menor costo' : 'alternativa'} al tramo ${esc(r.tramo.nombre)}: ${number(r.resumen.longitud_km, 1)} km, ${number(r.resumen.fuera_bosque_km, 1)} km fuera del bosque`);
       capas.push(linea);
       capas.push(L.circleMarker(ll[ll.length - 1], { radius: 6, color: '#fff', weight: 2, fillColor: '#7b1fa2', fillOpacity: 1 }).bindTooltip(`Llega al Corredor Mesoamericano, tramo ${esc(r.tramo.nombre)}`));
@@ -2023,11 +2086,12 @@
       ${marcar('brechas', item(sim('<line x1="5" y1="8" x2="29" y2="8" stroke="#e53935" stroke-width="3" stroke-dasharray="5 4"/><circle cx="5" cy="8" r="3.2" fill="#e53935" stroke="#fff"/><circle cx="29" cy="8" r="3.2" fill="#e53935" stroke="#fff"/>'), 'Opción del asistente', 'tramo sin bosque que convendría cerrar; haga clic para añadirlo a su propuesta', 'candidatos'))}
       ${marcar('brechas', item(sim('<line x1="5" y1="8" x2="29" y2="8" stroke="#78909c" stroke-width="3" stroke-dasharray="1.5 4"/><circle cx="5" cy="8" r="3.2" fill="#78909c" stroke="#fff"/><circle cx="29" cy="8" r="3.2" fill="#78909c" stroke="#fff"/>'), 'Opción que cruza agua o zona construida', 'excluida de las prioridades', 'candidatos'))}
       ${item(sim('<line x1="5" y1="8" x2="29" y2="8" stroke="#ffe14d" stroke-opacity="0.35" stroke-width="11" stroke-linecap="round"/><line x1="5" y1="8" x2="29" y2="8" stroke="#263238" stroke-width="7" stroke-linecap="round"/><line x1="5" y1="8" x2="29" y2="8" stroke="#ffe14d" stroke-width="4.5" stroke-linecap="round"/>'), 'Corredor propuesto', 'sigue el terreno: continua donde hay que restaurar, punteada donde usa bosque que ya existe', 'restaurado')}
+      <li data-si="clave" hidden>${sim('<rect x="4" y="2" width="26" height="12" rx="3" fill="#00e5ff" fill-opacity="0.15" stroke="#0b2a5c" stroke-width="4" stroke-opacity="0.7"/><rect x="4" y="2" width="26" height="12" rx="3" fill="none" stroke="#00e5ff" stroke-width="2"/>')}<span><b>Parche clave a conservar</b><small>su pérdida es la que más bajaría la conectividad</small></span></li>
       <li data-si="finca" hidden>${sim('<circle cx="17" cy="8" r="5.5" fill="#7b1fa2" stroke="#fff" stroke-width="2"/>')}<span><b>Llegada al Corredor Mesoamericano</b><small>donde el corredor de sus fincas toca el corredor</small></span></li>
     </ul></div>
     <div class="rs-lg-grupo" data-modo="rutas" hidden><h3>Rutas al corredor</h3><ul>
-      ${item(sim('<line x1="3" y1="8" x2="31" y2="8" stroke="#fff" stroke-width="6"/><line x1="3" y1="8" x2="31" y2="8" stroke="#7b1fa2" stroke-width="3.5"/>'), 'Ruta de menor costo', 'evita agua y zonas sin bosque', 'rutas')}
-      ${item(sim('<line x1="3" y1="8" x2="31" y2="8" stroke="#fff" stroke-width="5"/><line x1="3" y1="8" x2="31" y2="8" stroke="#7b1fa2" stroke-width="2.6" stroke-dasharray="6 4"/>'), 'Ruta a otro tramo', 'una opción por cada tramo del corredor', 'rutas')}
+      ${item(sim('<line x1="5" y1="8" x2="29" y2="8" stroke="#ffe14d" stroke-opacity="0.35" stroke-width="11" stroke-linecap="round"/><line x1="5" y1="8" x2="29" y2="8" stroke="#263238" stroke-width="7" stroke-linecap="round"/><line x1="5" y1="8" x2="29" y2="8" stroke="#ffe14d" stroke-width="4.5" stroke-linecap="round"/>'), 'Ruta de menor costo', 'evita agua y zonas sin bosque', 'rutas')}
+      ${item(sim('<line x1="3" y1="8" x2="31" y2="8" stroke="#263238" stroke-width="5"/><line x1="3" y1="8" x2="31" y2="8" stroke="#ffe14d" stroke-width="2.6" stroke-dasharray="6 4"/>'), 'Ruta a otro tramo', 'una opción por cada tramo del corredor', 'rutas')}
       ${item(sim('<rect x="2" y="3" width="30" height="10" rx="2" fill="#7b1fa2" fill-opacity="0.38"/>'), 'Zona de rutas alternativas', 'la ruta podría ir por cualquier parte de esta zona con un costo parecido', 'rutas')}
     </ul></div>
     <div class="rs-lg-grupo"><h3>Referencia</h3><ul>
@@ -2077,6 +2141,7 @@
     $$('#rs-legend [data-si="otras"]').forEach((x) => { x.hidden = !(st.redesVisibles > 1); });
     $$('#rs-legend [data-si="brechas"]').forEach((x) => { x.hidden = st.tarea !== 'red' || !st.asistente || !st.candidatos.length; });
     $$('#rs-legend [data-si="mipoligono"]').forEach((x) => { x.hidden = !mio.geo; });
+    $$('#rs-legend [data-si="clave"]').forEach((x) => { x.hidden = !(st.claveOn && st.tarea === 'red'); });
     $$('#rs-legend [data-si="finca"]').forEach((x) => { x.hidden = !(st.tarea === 'finca' && mio.cbm && !mio.cbm.dentro); });
   }
   // Dos modos excluyentes: restaurar brechas (clic en líneas o parches elegidos) y rutas al corredor.
@@ -2118,6 +2183,7 @@
     robusta: '<b>Robusta:</b> la brecha sigue entre las mejores con distancias de 250 m, 500 m y 1 km. Si solo destaca con una, el resultado depende de ese supuesto.',
     umbral: '<b>Parches unidos si están a menos de:</b> para muchas especies, dos parches separados por un claro corto funcionan como un solo bosque. 500 m es la distancia del método original; 250 m es más exigente y 1 km más permisivo.',
     efectividad: '<b>Ancho funcional de referencia:</b> ancho desde el cual se supone que un enlace funciona plenamente. Un corredor más angosta rinde en proporción a su ancho, porque buena parte sería borde.',
+    clave: '<b>Parches clave (dIIC):</b> para cada parche se calcula cuánto bajaría el índice integral de conectividad (IIC) si desapareciera (Pascual-Hortal y Saura, 2006; Saura y Rubio, 2010). Esa pérdida tiene dos partes: lo que aporta el parche por su tamaño y lo que sostiene como paso entre otros parches. Se evalúan los parches más grandes, los puentes de la red y los extremos de los corredores de la propuesta. Es conectividad estructural: no mide el movimiento de una especie concreta.',
     rios: '<b>Preferencia por ríos y quebradas:</b> entre opciones con beneficio parecido, sube en la lista las que restauran orilla sin bosque (franja de 50 m a cada lado del cauce, IGNTG). La vegetación de ribera protege el agua y sirve de paso, y la Ley 1 de 1994 (art. 23) protege al menos 10 m a cada lado. Solo cambia el orden; la mejora de conectividad mostrada no cambia.',
     minimo: '<b>Unir parches de al menos:</b> los parches más pequeños se siguen viendo y protegiendo, pero no se pueden elegir y el simulador no los une. Súbalo para concentrarse en los parches que importan.',
     dentro: '<b>Solo brechas que tocan mi polígono:</b> las sugerencias se limitan a corredores cuyo trazado pasa por su finca o polígono, para restaurar dentro de él. Desmárquelo para ver las de toda la subcuenca.',
@@ -2161,6 +2227,15 @@
     if (st.areas) { prioridades(); actualizar(); }
   });
   $('#rs-todos').addEventListener('click', activarPlanTodos);
+  $('#rs-clave-btn').addEventListener('click', (e) => {
+    st.claveOn = !st.claveOn;
+    $('#rs-clave').hidden = !st.claveOn;
+    e.currentTarget.setAttribute('aria-expanded', String(st.claveOn));
+    e.currentTarget.classList.toggle('on', st.claveOn);
+    e.currentTarget.textContent = st.claveOn ? 'Ocultar los parches clave' : 'Parches clave a conservar';
+    if (st.claveOn) calcularClave(); else quitarClave();
+    leyendaVisible();
+  });
   $('#rs-rios').addEventListener('change', () => { if (st.areas) { prioridades(); resultados(); } });
   $('#rs-unir').addEventListener('click', (e) => {
     if (st.tarea !== 'red') tarea('red');
