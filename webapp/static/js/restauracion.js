@@ -121,20 +121,20 @@
     })).addTo(map);
     st.capas.restaurado = L.layerGroup(st.escenarios[st.esc].map((x) => {
       const tz = st.trazos.get(clave(x.a, x.b));
-      // Grosor en pantalla = ancho real de el corredor a este zoom (mínimo visible de 4 px).
+      // Línea de grosor fijo; el ancho real del corredor se indica en el tooltip y en la ficha.
       const mpp = 40075016.686 * Math.cos(map.getCenter().lat * Math.PI / 180) / 2 ** (map.getZoom() + 8);
       const ancho = Math.max(4, Math.min(48, x.ancho / mpp)) - 3;
       let g, medio;
       if (tz?.tramos?.length) {
-        // Gruesa donde hay que restaurar; fina y punteada donde el corredor aprovecha bosque existente.
+        // Continua donde hay que restaurar; fina y punteada donde el corredor aprovecha bosque existente.
         g = L.layerGroup(tz.tramos.flatMap((tr) => (tr.linea.length < 2 ? [] : tr.fuera
-          ? [L.polyline(tr.linea, { color: '#fff', weight: ancho + 6, opacity: 0.85 }), L.polyline(tr.linea, { color: '#7cb342', weight: ancho + 3, opacity: 0.95, lineJoin: 'round' })]
-          : [L.polyline(tr.linea, { color: '#1b5e20', weight: 2.5, dashArray: '2 5', opacity: 0.95 })])));
+          ? trazoCorredor(tr.linea, ancho + 3)
+          : trazoPorBosque(tr.linea))));
         const largo = tz.tramos.filter((tr) => tr.fuera && tr.linea.length).sort((a, b) => b.linea.length - a.linea.length)[0] || tz.tramos[0];
         medio = largo.linea[Math.floor(largo.linea.length / 2)];
       } else {
         const ll = x.linea.map(([a, b]) => [b, a]);
-        g = L.layerGroup([L.polyline(ll, { color: '#7cb342', weight: ancho + 4, opacity: 0.95 }), L.polyline(ll, { color: '#fff', weight: 2, dashArray: '6 5' })]);
+        g = L.layerGroup(trazoCorredor(ll, ancho + 3));
         medio = [(ll[0][0] + ll[1][0]) / 2, (ll[0][1] + ll[1][1]) / 2];
       }
       const k = st.escenarios[st.esc].indexOf(x) + 1;
@@ -473,10 +473,26 @@
       ${parches.map((f) => `<path d="${d(f.geometry)}" fill="#2e7d32" fill-opacity="0.75" stroke="none"/>`).join('')}
       ${limite ? `<path d="${d(limite)}" fill="none" stroke="#37474f" stroke-width="1.6"/>` : ''}
       ${poligonos.map((g) => `<path d="${d(g)}" fill="#f2c94c" fill-opacity="0.8" stroke="#8a6d00" stroke-width="1.2"/>`).join('')}
-      ${corredores.map((c) => `<path d="${linea(c.linea)}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="${linea(c.linea)}" fill="none" stroke="${c.color || '#7cb342'}" stroke-width="4.5" stroke-linejoin="round"/>`).join('')}
+      ${corredores.map((c) => `<path d="${linea(c.linea)}" fill="none" stroke="#263238" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="${linea(c.linea)}" fill="none" stroke="${c.color || COLOR_CORREDOR}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}
       ${corredores.filter((c) => c.n).map((c) => { const p = c.linea[Math.floor(c.linea.length / 2)]; return `<circle cx="${X(p[1])}" cy="${Y(p[0])}" r="9" fill="#1b5e20" stroke="#fff" stroke-width="1.5"/><text x="${X(p[1])}" y="${Number(Y(p[0])) + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${c.n}</text>`; }).join('')}
       ${llegada ? `<circle cx="${X(llegada[1])}" cy="${Y(llegada[0])}" r="7" fill="#7b1fa2" stroke="#fff" stroke-width="2"/>` : ''}
     </svg>`;
+  }
+  // Corredor propuesto: banda amarilla con halo y línea central oscura, para que resalte sobre el satélite y el bosque.
+  const COLOR_CORREDOR = '#ffe14d', COLOR_CORREDOR_CBM = '#b2ff59', TINTA_CORREDOR = '#263238';
+  function trazoCorredor(linea, grosor, color = COLOR_CORREDOR, interactivo = true) {
+    // Línea fina y constante (5 px), sin importar el zoom: el ancho real del corredor se lee en la ficha y en el tooltip.
+    const g = 5;
+    const o = (extra) => ({ lineJoin: 'round', lineCap: 'round', interactive: interactivo, ...extra });
+    return [
+      L.polyline(linea, o({ color, weight: g + 7, opacity: 0.3 })),
+      L.polyline(linea, o({ color: TINTA_CORREDOR, weight: g + 2.5, opacity: 0.85 })),
+      L.polyline(linea, o({ color, weight: g, opacity: 1 })),
+    ];
+  }
+  // Tramo que ya va por bosque existente: punteado amarillo sobre sombra oscura.
+  function trazoPorBosque(linea, color = COLOR_CORREDOR) {
+    return [L.polyline(linea, { color: TINTA_CORREDOR, weight: 5, opacity: 0.55 }), L.polyline(linea, { color, weight: 2.5, dashArray: '2 6', opacity: 1, lineCap: 'round' })];
   }
   const sinEtiquetas = (h) => String(h).replace(/<[^>]+>/g, '');
   function datosFicha() {
@@ -489,7 +505,7 @@
     if (st.tarea === 'finca' && (mio.enlaces || mio.cbm)) {
       const lista = franjasMio();
       const m = lista.reduce((a, f) => a + f.t.restaurar_m, 0);
-      const cs = lista.map((f, k) => ({ n: k + 1, linea: f.t.linea, color: f.tipo === 'cbm' ? '#9ccc65' : '#7cb342' }));
+      const cs = lista.map((f, k) => ({ n: k + 1, linea: f.t.linea, color: f.tipo === 'cbm' ? COLOR_CORREDOR_CBM : COLOR_CORREDOR }));
       const coords = [...P.poligonos(mio.geo).flat(2), ...cs.flatMap((c) => c.linea.map(([la, lo]) => [lo, la]))];
       return {
         titulo: `Corredor de ${mio.enlaces?.n > 1 ? `sus ${mio.enlaces.n} fincas` : 'su finca'}`, lugar: nombre,
@@ -1026,7 +1042,8 @@
       riparia: await riparia(st.id), con_pendiente: Boolean(pend), con2023: Boolean(cmp), principal,
     };
   }
-  const COLOR_PRIOR = { 1: '#1b5e20', 2: '#43a047', 3: '#9ccc65' };
+  // Prioridad del plan completo: amarillo, naranja y verde claro, con borde oscuro para que resalten sobre el satélite.
+  const COLOR_PRIOR = { 1: '#ffe14d', 2: '#ff9f43', 3: '#c5e1a5' };
   async function activarPlanTodos() {
     if (!st.areas) return;
     const boton = $('#rs-todos');
@@ -1049,8 +1066,8 @@
       const color = COLOR_PRIOR[e.prioridad];
       e.tramos.forEach((tr) => {
         if (tr.linea.length < 2) return;
-        if (tr.fuera) { capas.push(L.polyline(tr.linea, { color: '#fff', weight: grosor + 3, opacity: 0.8, interactive: false })); capas.push(L.polyline(tr.linea, { color, weight: grosor, opacity: 0.95, lineJoin: 'round' }).bindTooltip(`<b>Corredor ${e.n}, prioridad ${e.prioridad}</b><br>${razonesPlan(e).join('<br>')}`, { sticky: true })); }
-        else capas.push(L.polyline(tr.linea, { color: '#1b5e20', weight: 2, dashArray: '2 5', opacity: 0.9, interactive: false }));
+        if (tr.fuera) { const [halo, borde, cuerpo] = trazoCorredor(tr.linea, grosor, color); halo.options.interactive = borde.options.interactive = false; capas.push(halo, borde, cuerpo.bindTooltip(`<b>Corredor ${e.n}, prioridad ${e.prioridad}</b><br>${razonesPlan(e).join('<br>')}`, { sticky: true })); }
+        else capas.push(...trazoPorBosque(tr.linea, color).map((l) => { l.options.interactive = false; return l; }));
       });
       if (e.n <= 15) {
         const largo = e.tramos.filter((tr) => tr.fuera && tr.linea.length).sort((a, b) => b.linea.length - a.linea.length)[0];
@@ -1602,20 +1619,20 @@
     const dibujarT = (t, k, color) => {
       t.tramos.forEach((tr) => {
         if (tr.linea.length < 2) return;
-        if (tr.fuera) { capas.push(L.polyline(tr.linea, { color: '#fff', weight: grosor + 3, opacity: 0.85, interactive: false })); capas.push(L.polyline(tr.linea, { color, weight: grosor, opacity: 0.95, lineJoin: 'round' })); }
-        else capas.push(L.polyline(tr.linea, { color: '#1b5e20', weight: 2.5, dashArray: '2 5', opacity: 0.95 }));
+        if (tr.fuera) capas.push(...trazoCorredor(tr.linea, grosor, color));
+        else capas.push(...trazoPorBosque(tr.linea, color));
       });
     };
     const lista = franjasMio();
     lista.forEach((f, k) => {
-      dibujarT(f.t, k, f.tipo === 'cbm' ? '#9ccc65' : '#7cb342');
+      dibujarT(f.t, k, f.tipo === 'cbm' ? COLOR_CORREDOR_CBM : COLOR_CORREDOR);
       const largo = f.t.tramos.filter((tr) => tr.fuera && tr.linea.length).sort((a, b) => b.linea.length - a.linea.length)[0] || f.t.tramos[0];
       const medio = largo?.linea[Math.floor(largo.linea.length / 2)];
       if (medio) capas.push(L.marker(medio, { icon: L.divIcon({ className: `rs-num-mapa${f.tipo === 'cbm' ? ' rs-num-cbm' : ''}`, html: String(k + 1), iconSize: [24, 24] }), keyboard: false })
         .bindTooltip(`<b>Corredor ${k + 1}: ${esc(f.titulo)}</b><br>${razonesTrazo(f.t, mio.enlaces?.con2023).join('<br>')}`, { direction: 'top' }));
     });
     // Tramos que ya van por bosque (sin nada que restaurar): solo se marcan punteados.
-    (mio.enlaces?.enlaces || []).filter((e) => e.restaurar_m <= 0).forEach((e) => dibujarT(e, -1, '#7cb342'));
+    (mio.enlaces?.enlaces || []).filter((e) => e.restaurar_m <= 0).forEach((e) => dibujarT(e, -1, COLOR_CORREDOR));
     if (mio.cbm?.linea?.length) {
       const finCbm = mio.cbm.linea[mio.cbm.linea.length - 1];
       capas.push(L.circleMarker(finCbm, { radius: 7, color: '#fff', weight: 2, fillColor: '#7b1fa2', fillOpacity: 1 }).bindTooltip(`Llega al Corredor Mesoamericano, tramo ${esc(mio.cbm.tramo)}`));
@@ -2005,7 +2022,7 @@
     <div class="rs-lg-grupo" data-modo="restaurar"><h3>Restauración</h3><ul>
       ${marcar('brechas', item(sim('<line x1="5" y1="8" x2="29" y2="8" stroke="#e53935" stroke-width="3" stroke-dasharray="5 4"/><circle cx="5" cy="8" r="3.2" fill="#e53935" stroke="#fff"/><circle cx="29" cy="8" r="3.2" fill="#e53935" stroke="#fff"/>'), 'Opción del asistente', 'tramo sin bosque que convendría cerrar; haga clic para añadirlo a su propuesta', 'candidatos'))}
       ${marcar('brechas', item(sim('<line x1="5" y1="8" x2="29" y2="8" stroke="#78909c" stroke-width="3" stroke-dasharray="1.5 4"/><circle cx="5" cy="8" r="3.2" fill="#78909c" stroke="#fff"/><circle cx="29" cy="8" r="3.2" fill="#78909c" stroke="#fff"/>'), 'Opción que cruza agua o zona construida', 'excluida de las prioridades', 'candidatos'))}
-      ${item(sim('<line x1="3" y1="8" x2="31" y2="8" stroke="#7cb342" stroke-width="8" stroke-linecap="round"/><line x1="3" y1="8" x2="31" y2="8" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3"/>'), 'Corredor propuesto', 'sigue el terreno: gruesa donde hay que restaurar, punteada donde usa bosque que ya existe', 'restaurado')}
+      ${item(sim('<line x1="5" y1="8" x2="29" y2="8" stroke="#ffe14d" stroke-opacity="0.35" stroke-width="11" stroke-linecap="round"/><line x1="5" y1="8" x2="29" y2="8" stroke="#263238" stroke-width="7" stroke-linecap="round"/><line x1="5" y1="8" x2="29" y2="8" stroke="#ffe14d" stroke-width="4.5" stroke-linecap="round"/>'), 'Corredor propuesto', 'sigue el terreno: continua donde hay que restaurar, punteada donde usa bosque que ya existe', 'restaurado')}
       <li data-si="finca" hidden>${sim('<circle cx="17" cy="8" r="5.5" fill="#7b1fa2" stroke="#fff" stroke-width="2"/>')}<span><b>Llegada al Corredor Mesoamericano</b><small>donde el corredor de sus fincas toca el corredor</small></span></li>
     </ul></div>
     <div class="rs-lg-grupo" data-modo="rutas" hidden><h3>Rutas al corredor</h3><ul>
