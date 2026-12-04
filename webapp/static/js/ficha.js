@@ -66,8 +66,14 @@
     { k: 'ripario', label: 'Bosque en franja riparia de 30 m', unit: '%', better: 'high', get: (t) => rip30(t)?.bosque_sinia_pct,
       lee: 'Parte de la franja de 30 m a cada lado de los cauces que tiene bosque oficial 2021. Protege suelos y conecta parches a lo largo de los ríos.' },
     { k: 'eri', label: 'Resiliencia ecológica (ERI)', unit: '', better: 'high', get: (t) => (t.eri?.valor == null ? null : t.eri.valor * 100),
-      lee: 'Índice indicativo 0–100 (Malaperdas y Soler, 2026) que combina integridad del dosel, conectividad de la red de bosque, estabilidad del relieve y cercanía a ríos.' },
+      lee: 'Índice indicativo 0–100 (Malaperdas y Soler, 2026) que combina árboles altos y densos, bosque unido en red, laderas con cobertura y cercanía a ríos. Clases: baja (menos de 40), intermedia (40 a 50), moderada (50 a 75) y alta (75 a 100).' },
   ];
+  // Nombres sencillos de los componentes del ERI, los mismos en toda la ficha (sección ERI, respuestas,
+  // resumen, diagnóstico e indicadores). «falta» describe el componente cuando es el más débil.
+  const ERI_NOMBRE = { integridad_estructural: 'Árboles altos y densos', conectividad: 'Bosque unido en red', estabilidad_topografica: 'Laderas con cobertura', proximidad_riparia: 'Cercanía a ríos' };
+  const ERI_FALTA = { integridad_estructural: 'la falta de árboles altos y densos', conectividad: 'el bosque poco unido en red', estabilidad_topografica: 'las laderas sin cobertura', proximidad_riparia: 'la distancia a los ríos' };
+  const eriDebil = (e) => e?.componente_limitante || (e?.componentes ? Object.entries(e.componentes).sort((x, y) => x[1] - y[1])[0][0] : null);
+  const CLASE_RANGO = { Baja: 'menos de 40', Intermedia: '40 a 50', Moderada: '50 a 75', Alta: '75 a 100' };
   // Toda la cuenca no tiene un cálculo propio de fragmentación (se mide por subcuenca). Donde la
   // cifra se puede reunir sin cambiar su sentido, se da la de las 53 subcuencas juntas; si no, se dice.
   const MEDIDA_POR_SUBCUENCA = new Set(['lpi', 'enn', 'cohesion']);
@@ -189,7 +195,7 @@
     if (rp) frases.push(`<b>Ríos.</b> En la franja de 50 m a cada lado de los cauces hay ${hectares(rp.con)} con bosque oficial y ${hectares(rp.sin_suave + rp.sin_empinado)} sin bosque${rp.sin_empinado > 0 ? `, de ellas ${hectares(rp.sin_empinado)} en pendientes de 30 % o más` : ''}.`);
     if (rip30(t)?.bosque_sinia_pct != null) frases.push(`<b>Ríos.</b> Unos ${number(t.riparia.longitud_cauces_km, 0)} km de cauces; el ${pct(rip30(t).bosque_sinia_pct, 0)} de la franja de 30 m a cada lado tiene bosque oficial.`);
     frases.push(`<b>Corredores.</b> ${pct(t.corredores?.porcentaje, 0)} del territorio está dentro de corredores publicados${t.corredores?.intersecta_mesoamericano ? ', incluido el Corredor Biológico Mesoamericano' : ''}.`);
-    if (t.eri?.clase) frases.push(`<b>Resiliencia (ERI, indicativo).</b> Clase ${esc(t.eri.clase)} (${number(t.eri.valor * 100, 0)}/100)${t.eri.componente_limitante_etiqueta ? `; el componente más débil es ${esc(t.eri.componente_limitante_etiqueta.toLowerCase())}` : ''}.`);
+    if (t.eri?.clase) frases.push(`<b>Resiliencia (ERI, indicativo).</b> Clase ${esc(t.eri.clase)} (${number(t.eri.valor * 100, 0)}/100)${eriDebil(t.eri) ? `; lo que más la limita es ${ERI_FALTA[eriDebil(t.eri)] || 'uno de sus componentes'}` : ''}.`);
     // Todas las fuentes que suman, con sus puntos, para que la suma se pueda comprobar a mano.
     const NOMBRE_FUENTE = { tmf: 'JRC TMF', hansen: 'Hansen GFC', esri: 'ESRI LULC', gedi: 'GEDI', ndvi: 'NDVI Sentinel-2' };
     const suman = Object.keys(NOMBRE_FUENTE).filter((k) => p.senales?.[k]).map((k) => `${NOMBRE_FUENTE[k]} (${number(p.aportes?.[k] ?? 0, 1)})`);
@@ -209,7 +215,7 @@
     if (mp && !mp.error && mp.porcentaje_bosque_nucleo < 35) out.push({ t: 'Ampliar el bosque interior', i: 'forest', why: `Solo el ${pct(mp.porcentaje_bosque_nucleo, 0)} del bosque está a más de 100 m de un borde.`, how: 'Priorizar restauración que ensanche parches estrechos o cierre entrantes, más que plantar parches pequeños aislados.' });
     const f30 = rip30(t), empinado = (t.riparia?.sin_bosque_por_pendiente || []).find((x) => /30/.test(x.pendiente) && /≥/.test(x.pendiente));
     if (f30?.bosque_sinia_pct != null && (f30.bosque_sinia_pct < 60 || (empinado?.area_ha || 0) > 5)) out.push({ t: 'Restauración riparia', i: 'sprout', why: `Solo el ${pct(f30.bosque_sinia_pct, 0)} de la franja de 30 m junto a los cauces tiene bosque${empinado?.area_ha ? ` y hay ${hectares(empinado.area_ha)} de orillas sin bosque con pendiente ≥ 30 %` : ''}.`, how: 'Priorizar la revegetación de orillas sin bosque, empezando por las de mayor pendiente y las que unen parches; verificar en campo con hidrografía local.' });
-    else if (/ripar/i.test(t.eri?.componente_limitante_etiqueta || '')) out.push({ t: 'Revisar franjas riparias', i: 'sprout', why: 'La cercanía a cursos de agua es el componente más débil del ERI.', how: 'Verificar la cobertura en los márgenes de ríos y quebradas; la restauración riparia aporta a la conectividad y a la protección de suelos.' });
+    else if (eriDebil(t.eri) === 'proximidad_riparia') out.push({ t: 'Revisar franjas riparias', i: 'sprout', why: 'La cercanía a cursos de agua es el componente más débil del ERI.', how: 'Verificar la cobertura en los márgenes de ríos y quebradas; la restauración riparia aporta a la conectividad y a la protección de suelos.' });
     const nd = t.ndvi;
     if (nd && nd.ndvi_disminucion > 0 && t.area_ha && nd.ndvi_disminucion / t.area_ha > 0.05) out.push({ t: 'Revisar descensos de vigor (NDVI)', i: 'trend', why: `${hectares(nd.ndvi_disminucion)} (${pct(nd.ndvi_disminucion / t.area_ha * 100, 0)} del territorio) perdieron ≥ 0.15 de NDVI entre 2020 y 2025.`, how: 'Contrastar con el mapa de señales coincidentes: si JRC o Hansen no confirman, puede tratarse de cultivos, sequía o nubes.' });
     if ((p.mt8 || p.mt8poli ? ['Preventiva', 'Baja'].includes(p.prioridad) : p.puntaje < 1.5) && (sinia(t, 2021)?.forest_pct || 0) > 60) out.push({ t: 'Conservación y monitoreo preventivo', i: 'leaf', why: 'Bosque extenso y pocas señales de cambio.', how: 'Mantener el seguimiento anual y proteger la continuidad con subcuencas vecinas.' });
@@ -320,7 +326,7 @@
   }
   function seccionEri(t) {
     const e = t.eri;
-    const nombres = { integridad_estructural: 'Integridad estructural (35 %)', conectividad: e?.metodo === 'ERI-2026.2' ? 'Conectividad de la red de bosque (25 %)' : 'Conectividad local (25 %)', estabilidad_topografica: 'Estabilidad del relieve (20 %)', proximidad_riparia: 'Cercanía a ríos (20 %)' };
+    const nombres = ERI_NOMBRE;
     if (t.poligono && e?.valor != null) {
       return `<section class="fi-sec fi-two"><div><h2>${icon('shield', 22)} Resiliencia ecológica (ERI)</h2>
         <div class="fi-eri"><b style="background:${e.color};color:${window.CHCP.tintaSobre(e.color)}">${number(e.valor * 100, 0)}</b><div><strong>${esc(e.clase)}</strong><p>${esc(e.lectura)}</p></div></div>
@@ -543,11 +549,11 @@
         'GEDI mide la altura por huellas de láser dispersas, no en toda el área; las zonas sin huellas válidas quedan sin dato.',
         'GEDI L2A (NASA) | huellas de 25 m'));
       if (t.eri?.valor != null) {
-        const nombres = { integridad_estructural: 'Integridad estructural', conectividad: 'Conectividad local', estabilidad_topografica: 'Estabilidad del relieve', proximidad_riparia: 'Cercanía a ríos' };
+        const nombres = ERI_NOMBRE;
         const comp = t.eri.componentes ? Object.entries(t.eri.componentes) : [];
-        const debil = comp.length ? comp.slice().sort((x, y) => x[1] - y[1])[0][0] : null;
+        const debil = comp.length ? eriDebil(t.eri) : null;
         bloques.push(bloqueGfw('Resiliencia ecológica (ERI)',
-          `<p>Clase <b>${esc(t.eri.clase.toLowerCase())}</b>, con <b>${number(t.eri.valor * 100, 0)} de 100</b>.${debil ? ` El componente más débil es la ${esc(nombres[debil].toLowerCase())}.` : ''}</p>`,
+          `<p>Clase <b>${esc(t.eri.clase.toLowerCase())}</b>, con <b>${number(t.eri.valor * 100, 0)} de 100</b>.${debil ? ` Lo que más la limita es ${ERI_FALTA[debil]}.` : ''}</p>`,
           comp.length ? bars(comp.map(([k, v]) => ({ l: nombres[k] || k, v: v * 100, c: k === debil ? '#f28e2b' : '#76b72a' })), (v) => `${number(v, 0)}/100`) : '',
           'Índice indicativo: no está calibrado con mediciones de campo y no modifica la preevaluación.',
           `${t.eri.metodo === 'ERI-2026.2' ? 'Malaperdas y Soler (2026) | Dynamic World, GEDI, Copernicus DEM, red SINIA 2021 e IGNTG' : 'Dynamic World, GEDI, Copernicus DEM y MERIT Hydro'} | año de referencia ${t.eri.anio_referencia || 2024}`));
@@ -634,9 +640,8 @@
     else p1.push(fd.length >= 2 ? `La señal de pérdida es consistente: ${esc(enumerar(fd))} la detectan.` : fd.length === 1 ? `Solo ${esc(fd[0])} detecta pérdida por encima de su umbral, así que la señal necesita verificarse.` : 'Ninguna fuente detecta pérdida por encima de su umbral.');
     const p2 = [];
     if (mc && mr) p2.push(`El bosque está dividido en ${number(mc.numero_parches, 0)} parches que forman ${mr.numero_componentes === 1 ? 'una sola red' : `${number(mr.numero_componentes, 0)} redes separadas`}${mp?.porcentaje_bosque_nucleo != null && mp.porcentaje_bosque_nucleo < 50 ? `, y la mayor parte está a menos de 100 m de un borde (solo el ${pct(mp.porcentaje_bosque_nucleo, 0)} es bosque interior)` : ''}.`);
-    const nombres = { integridad_estructural: 'la integridad estructural del bosque', conectividad: 'la conectividad local', estabilidad_topografica: 'la estabilidad del relieve', proximidad_riparia: 'la cercanía a ríos' };
-    const comp = t.eri?.componentes ? Object.entries(t.eri.componentes).sort((x, y) => x[1] - y[1])[0] : null;
-    if (t.eri?.clase) p2.push(`Su resiliencia ecológica es ${esc(t.eri.clase.toLowerCase())}${comp ? `, limitada sobre todo por ${nombres[comp[0]] || 'uno de sus componentes'}` : ''}.`);
+    const debilP = eriDebil(t.eri);
+    if (t.eri?.clase) p2.push(`Su resiliencia ecológica es ${esc(t.eri.clase.toLowerCase())}${debilP ? `, limitada sobre todo por ${ERI_FALTA[debilP] || 'uno de sus componentes'}` : ''}.`);
     const r30 = rip30(t), rp = t.riparia?.poligono;
     const rib = rp ? (rp.con + rp.sin_suave + rp.sin_empinado > 0 ? rp.con / (rp.con + rp.sin_suave + rp.sin_empinado) * 100 : null) : r30?.bosque_sinia_pct;
     if (rib != null && rib < 50) p2.push(`Menos de la mitad de las orillas de los ríos tiene bosque (${pct(rib, 0)} de la franja ${rp ? 'de 50 m' : 'de 30 m'}).`);
@@ -708,7 +713,10 @@
       const v = cuenca ? cuenca.v : ind.get(t), r = cuenca ? null : rank(ind, t), pos = cuenca ? null : posicion(ind, t), tono = tone(r);
       const cifra = v == null && t.id === 'chcp' && MEDIDA_POR_SUBCUENCA.has(ind.k) ? 'Por subcuenca' : fmt(ind, v);
       const sinPos = cuenca ? cuenca.nota : t.poligono ? 'No se compara: un área dibujada no es una subcuenca.' : t.id === 'chcp' && v == null ? (MEDIDA_POR_SUBCUENCA.has(ind.k) ? 'Depende del límite de cada subcuenca: no se suma para toda la cuenca. Elija una subcuenca.' : 'Se mide por subcuenca. Elija una subcuenca.') : v == null ? (window.CHCP.pendiente().includes('en curso') ? 'Se está calculando' : 'Se calculará en la próxima actualización') : '';
-      const lectura = pos ? `<strong>${significado(ind, pos)}</strong> Puesto ${pos.puesto} de ${pos.n}, de mayor a menor valor.` : sinPos;
+      // El anillo es relativo a las subcuencas; la clase del ERI es absoluta. Se dicen las dos para que no se contradigan.
+      const igualesEri = ind.k === 'eri' && t.eri?.clase ? subs().filter((x) => x.eri?.clase === t.eri.clase).length : 0;
+      const claseEri = ind.k === 'eri' && t.eri?.clase ? ` Su clase es <b>${esc(t.eri.clase.toLowerCase())}</b> (${CLASE_RANGO[t.eri.clase] || ''}), como ${igualesEri} de las ${subs().length} subcuencas: el anillo compara dentro de la CHCP, la clase no.` : '';
+      const lectura = pos ? `<strong>${significado(ind, pos)}</strong> Puesto ${pos.puesto} de ${pos.n}, de mayor a menor valor.${claseEri}` : `${sinPos}${claseEri}`;
       return `<div class="fi-ind${v == null ? ' fi-ind-vacio' : ''}${pos ? '' : ' fi-ind-sinpos'}" data-tone="${tono}"><span>${esc(ind.label)}</span><div class="fi-an-caja">${anillo(pos ? pos.q : 0, tono)}<b>${cifra}</b></div><small>${lectura}</small><p>${esc(ind.lee)}</p></div>`;
     }).join('');
     // Colores oficiales de JRC TMF; «Otra cobertura» es blanca en JRC y aquí va en gris muy claro para verse sobre fondo blanco.
@@ -1290,15 +1298,15 @@
     // 3. Resiliencia ecológica (ERI)
     const e = t.eri;
     if (e?.valor != null) {
-      const nombres = { integridad_estructural: 'Integridad estructural', conectividad: 'Conectividad local', estabilidad_topografica: 'Estabilidad del relieve', proximidad_riparia: 'Cercanía a ríos' };
+      const nombres = ERI_NOMBRE;
       const comp = e.componentes ? Object.entries(e.componentes) : [];
-      const debil = comp.length ? comp.slice().sort((x, y) => x[1] - y[1])[0][0] : null;
+      const debil = comp.length ? eriDebil(e) : null;
       const eriFig = figuraCapa(t, 'eri');
       const nd = t.ndvi?.ndvi_delta_medio;
       B.push({
         orden: 2,
         html: `<h2>¿El bosque que queda está sano?</h2>
-          <p>${nd != null ? `El vigor de la vegetación (NDVI) ${Math.abs(nd) < 0.02 ? 'casi no cambió' : nd < 0 ? `bajó ${number(Math.abs(nd), 2)}` : `subió ${number(nd, 2)}`} entre 2020 y 2025${t.gedi_altura_m != null ? ` y el dosel mide en promedio ${number(t.gedi_altura_m, 1)} m (GEDI)` : ''}. ` : ''}La resiliencia ecológica de ${suj} es <b>${esc(String(e.clase || '').toLowerCase())}</b>, con <b>${number(e.valor * 100, 0)} de 100</b>.${debil ? ` Su componente más débil es la ${esc(nombres[debil].toLowerCase())} (${number(e.componentes[debil] * 100, 0)}/100): es donde la restauración aportaría más estabilidad.` : ''}</p>
+          <p>${nd != null ? `El vigor de la vegetación (NDVI) ${Math.abs(nd) < 0.02 ? 'casi no cambió' : nd < 0 ? `bajó ${number(Math.abs(nd), 2)}` : `subió ${number(nd, 2)}`} entre 2020 y 2025${t.gedi_altura_m != null ? ` y el dosel mide en promedio ${number(t.gedi_altura_m, 1)} m (GEDI)` : ''}. ` : ''}La resiliencia ecológica de ${suj} es <b>${esc(String(e.clase || '').toLowerCase())}</b>, con <b>${number(e.valor * 100, 0)} de 100</b>.${debil ? ` Lo que más la limita es ${ERI_FALTA[debil]} (${number(e.componentes[debil] * 100, 0)}/100)${debil === 'proximidad_riparia' ? ': depende de la geografía y no se cambia restaurando.' : ': es donde la restauración aportaría más.'}` : ''}</p>
           ${comp.length ? bars(comp.map(([k, v]) => ({ l: nombres[k] || k, v: v * 100, c: k === debil ? '#f28e2b' : '#76b72a' })), (v) => `${number(v, 0)}/100`) : `<p class="fi-rp-sub">Valor medio de los píxeles del área; los componentes se calculan por subcuenca.</p>`}
           ${aviso('Es un índice indicativo (Malaperdas y Soler, 2026): combina dosel, conexión con la red de bosque, pendiente y cercanía a ríos, pero no está calibrado con mediciones de campo y no modifica la preevaluación.')}
           <p class="fi-rp-param">${e.metodo === 'ERI-2026.2' ? 'Dynamic World, GEDI, Copernicus DEM, red SINIA 2021 e IGNTG' : 'Dynamic World, GEDI, Copernicus DEM y MERIT Hydro'} | pesos 35, 25, 20 y 20 % | año de referencia ${e.anio_referencia || 2024}</p>`,
