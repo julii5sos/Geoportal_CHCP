@@ -325,9 +325,11 @@
     const siguiente = st.tarea === 'red' && x.n
       ? '<button class="btn rs-siguiente" type="button" id="rs-siguiente">Siguiente: llevar esta red al Corredor Mesoamericano</button>' : '';
     const comparar = otra ? `<p class="rs-comparar">Propuesta ${st.esc === 'B' ? 'A' : 'B'}: ${number(otra.r.redes, 0)} redes, conectividad +${gpct(gananciaPct(otra, base))}, ${hectares(otra.ha, 1)}. Cambie de propuesta en «Sus corredores» para verla en el mapa.</p>` : '';
-    $('#rs-resumen').innerHTML = `<div class="rs-res-top"><span class="rs-res-et">Propuesta ${st.esc}${st.tarea === 'finca' ? ' en su finca' : ''}</span><span class="rs-res-acc">${x.n ? botonFicha() : ''}${siguiente}</span></div>
+    $('#rs-resumen').innerHTML = `<div class="rs-res-top"><span class="rs-res-et">${st.tarea === 'corredor' ? `Conectar con el Corredor Mesoamericano${x.n ? `, con los corredores de la propuesta ${st.esc}` : ''}` : `Propuesta ${st.esc}${st.tarea === 'finca' ? ' en su finca' : ''}`}</span><span class="rs-res-acc">${x.n ? botonFicha() : ''}${siguiente}</span></div>
       ${titular(base, x)}${kpis(base, x)}${comparar}
-      <p class="rs-partida">Es un punto de partida, no un diseño final: ajústelo con lo que usted sabe del terreno (tenencia, uso, acceso). Puede quitar corredores, elegir más parches o cambiar el ancho en «Ajustes».</p>`;
+      <p class="rs-partida">Es un punto de partida, no un diseño final: ajústelo con lo que usted sabe del terreno (tenencia, uso, acceso). ${st.tarea === 'corredor'
+    ? 'Haga clic en otro parche del mapa para cambiar el origen de la ruta, o cambie el ancho del corredor en «Ajustes». Para unir parches dentro de la subcuenca, elija «Reconectar el bosque».'
+    : 'Puede quitar corredores, elegir más parches o cambiar el ancho en «Ajustes».'}</p>`;
     conectarFicha();
     $('#rs-siguiente')?.addEventListener('click', () => { tarea('corredor'); document.getElementById('rs-map').scrollIntoView?.({ block: 'center' }); });
     animarKpis();
@@ -709,8 +711,8 @@
     return `<div class="rs-kpis">
       ${k('redes', 'Redes de bosque separadas', x.r.redes, 0, '', x.n ? `hoy ${number(base.r.redes, 0)}` : 'estado actual', x.n && x.r.redes < base.r.redes, 'red')}
       ${k('principal', 'Bosque en la red principal', x.r.red_mayor_pct, 1, ' %', x.n ? `hoy ${pct(base.r.red_mayor_pct, 1)}` : hectares(base.r.red_mayor_ha, 0), x.n && x.r.red_mayor_pct > base.r.red_mayor_pct + 0.05, null)}
-      ${k('iic', 'Mejora de la conectividad', g, Math.abs(g) >= 0.1 || !g ? 1 : 2, ' %', 'índice integral (IIC)', g > 0, 'iic')}
-      ${k('ha', 'Superficie a restaurar', x.ha, x.ha >= 10 ? 0 : 1, ' ha', x.n ? `${x.n} corredor${x.n > 1 ? 'es' : ''}, hipotético${x.n > 1 ? 's' : ''}` : 'sin corredores', false, 'franja')}
+      ${st.tarea === 'corredor' && !x.n ? '' : k('iic', 'Mejora de la conectividad', g, Math.abs(g) >= 0.1 || !g ? 1 : 2, ' %', 'índice integral (IIC)', g > 0, 'iic')}
+      ${st.tarea === 'corredor' && !x.n ? '' : k('ha', 'Superficie a restaurar', x.ha, x.ha >= 10 ? 0 : 1, ' ha', x.n ? `${x.n} corredor${x.n > 1 ? 'es' : ''}, hipotético${x.n > 1 ? 's' : ''}` : 'sin corredores', false, 'franja')}
       ${kpiRuta(k)}
     </div>`;
   }
@@ -2251,7 +2253,7 @@
   function modo(rutas) {
     st.rutas.activo = rutas;
     if (rutas) { st.unir = null; $('#rs-unir').classList.remove('on'); }
-    $('#rs-hint').textContent = rutas ? 'La ruta sale de la red principal, con sus corredores ya puestas. Para cambiar el origen, haga clic en otro parche del mapa.' : '';
+    $('#rs-hint').textContent = rutas ? 'La ruta sale de la red principal, con los corredores que ya haya puesto. Para cambiar el origen, haga clic en otro parche del mapa.' : '';
     leyendaVisible();
     if (st.areas) dibujar();
   }
@@ -2385,7 +2387,17 @@
     { sel: '#rs-resumen', titulo: 'Resultados', texto: 'Encima del mapa, cuánto cambia. Con <b>Ficha resumen</b> obtiene una hoja para imprimir o guardar en PDF.' },
     { titulo: 'Recuerde', texto: '<p>El simulador mide <b>conectividad estructural</b> (la disposición del bosque), no comprueba que la fauna se desplace. Antes de restaurar hay que verificar en campo la tenencia de la tierra y el uso actual.</p>' },
   ];
-  const recorrido = () => window.CHCP_TOUR?.iniciar(PASOS, { clave: 'simulador', textoFin: 'Entendido' });
+  // El recorrido muestra solo los pasos de lo que se ve en la tarea elegida.
+  const PASO_RUTAS = { sel: '#rs-rutas', titulo: 'Rutas al corredor', texto: 'La ruta de <b>menor costo</b> desde la red principal hasta cada tramo del Corredor Mesoamericano, con lo que habría que restaurar. Haga clic en otro parche del mapa para cambiar el origen. La <b>zona celeste</b> muestra otras rutas casi tan buenas, y <b>Ficha resumen</b> da una hoja para imprimir o guardar en PDF.' };
+  const visible = (sel) => { const e = document.querySelector(sel); return Boolean(e && !e.closest('[hidden]') && e.getClientRects().length); };
+  const pasosVisibles = () => {
+    const lista = PASOS.filter((p) => !p.sel || visible(p.sel)).map((p) => (st.tarea === 'corredor' && p.sel === '#rs-ajustes'
+      ? { ...p, texto: 'Aquí solo cuenta el <b>ancho de cada corredor</b>: con él se calculan las hectáreas que habría que restaurar fuera del bosque. El botón <b>i</b> lo explica.' }
+      : st.tarea === 'corredor' && p.sel === '#rs-resumen' ? { ...p, texto: 'Encima del mapa, cuánto falta para llegar al Corredor Mesoamericano: los kilómetros fuera del bosque y las hectáreas con el ancho elegido.' } : p));
+    if (st.tarea === 'corredor' && visible(PASO_RUTAS.sel)) lista.splice(lista.length - 1, 0, PASO_RUTAS);
+    return lista;
+  };
+  const recorrido = () => window.CHCP_TOUR?.iniciar(pasosVisibles(), { clave: 'simulador', textoFin: 'Entendido' });
   $('#rs-ayuda').addEventListener('click', recorrido);
   window.CHCP_TOUR?.invitar('simulador', 'Le explicamos el simulador en 1 minuto.', recorrido);
 })();
