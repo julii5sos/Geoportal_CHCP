@@ -201,7 +201,7 @@
         : COLOR_IMPORTANCIA[p.prioridad_conectividad] || '#9ccc65');
       st.capas.parches = L.geoJSON(geoP.parches, { pane: st.vistaPol ? 'rasters' : 'overlayPane', style: (f) => ({ color: '#0b3d17', weight: 0.6, fillColor: fill(f.properties), fillOpacity: 0.85 }), onEachFeature: (f, l) => l.bindTooltip(`Parche #${f.properties.patch_id}, ${hectares(f.properties.area_ha)}, importancia ${f.properties.prioridad_conectividad || '—'}${porRed ? `, ${colorRed.get(redDe(f.properties)) === PALETA_RED[0] ? 'red principal' : 'otra red'}` : ''}`) }).addTo(map);
     }
-    if (st.activas.has('brechas') && geoP) st.capas.brechas = L.geoJSON(geoP.brechas, { pane: st.vistaPol ? 'rasters' : 'overlayPane', style: { color: '#ff5252', weight: 3, dashArray: '6 5' } }).addTo(map);
+    if (st.activas.has('brechas') && geoP) st.capas.brechas = L.geoJSON(brechasAjustadas() || geoP.brechas, { pane: st.vistaPol ? 'rasters' : 'overlayPane', style: { color: '#ff5252', weight: 3, dashArray: '6 5' } }).addTo(map);
     if (st.activas.has('puntos')) st.capas.puntos = L.geoJSON(st.territory.critical_points, { pointToLayer: (_, ll) => L.circleMarker(ll, { radius: 5, color: '#fff', weight: 1.5, fillColor: '#f04438', fillOpacity: 1 }), onEachFeature: (f, l) => l.bindTooltip(esc(f.properties.notas || 'Punto crítico'), { maxWidth: 280 }) }).addTo(map);
     if (st.activas.has('sitios')) {
       const sitios = Object.values(st.data.territorios).filter((x) => x && (st.id === 'chcp' || x.id === st.id)).flatMap((x) => (x.sitios || []).map((s) => ({ ...s, sub: x.nombre })));
@@ -242,6 +242,40 @@
   // (las conexiones precalculadas llegan hasta 1 000 m). Sin elección: la del cálculo oficial.
   const umbralBase = () => st.geo?.red?.umbral_m || 500;
   const umbralFrag = () => st.fragU || umbralBase();
+  // Brechas a la distancia elegida: para cada parche de al menos el mínimo elegido que queda
+  // aislado (sin vecino a ≤ u), el tramo más corto hasta su vecino más cercano (hasta 1 km, el
+  // alcance de la red ampliada). Sin red ampliada se usan las brechas precalculadas a 500 m.
+  function brechasAjustadas(u = umbralFrag(), min = st.fragMin) {
+    const red = st.geo?.red;
+    if (st.vistaPol || !red?.nodos || !red.aristas_ampliadas) return null;
+    const area = new Map(red.nodos.map((n) => [n[0], n[1]]));
+    const propios = (st.geo.parches?.features || []).filter((f) => (f.properties.area_ha || 0) >= min);
+    const geom = new Map([...(st.geo.parches?.features || []), ...(st.geo.contexto?.features || [])].map((f) => [f.properties.patch_id, f.geometry]));
+    const vecino = new Map(), unido = new Set();
+    for (const [a, b, d] of red.aristas_ampliadas) {
+      if ((area.get(a) || 0) < min || (area.get(b) || 0) < min) continue;
+      if (d <= u) { unido.add(a); unido.add(b); }
+      for (const [x, y] of [[a, b], [b, a]]) if (!vecino.has(x) || d < vecino.get(x)[1]) vecino.set(x, [y, d]);
+    }
+    const verts = (g) => (g?.type === 'Polygon' ? [g.coordinates] : g?.type === 'MultiPolygon' ? g.coordinates : []).flatMap((p) => p[0] || []);
+    const cerca = (ga, gb) => {
+      const A = verts(ga), Bv = verts(gb), k = Math.cos(9 * Math.PI / 180);
+      let mejor = null, dm = Infinity;
+      for (const p of A) for (const q of Bv) { const d = ((p[0] - q[0]) * k) ** 2 + (p[1] - q[1]) ** 2; if (d < dm) { dm = d; mejor = [p, q]; } }
+      return mejor;
+    };
+    const vistos = new Set(), features = [];
+    for (const f of propios) {
+      const id = f.properties.patch_id;
+      if (unido.has(id) || !vecino.has(id)) continue;
+      const [otro, d] = vecino.get(id), par = [id, otro].sort((x, y) => x - y).join('-');
+      if (vistos.has(par)) continue;
+      vistos.add(par);
+      const linea = cerca(f.geometry, geom.get(otro));
+      if (linea) features.push({ type: 'Feature', properties: { tipo: 'Brecha potencial para revision', patch_id_origen: id, patch_id_destino: otro, distancia_m: d, umbral_m: u }, geometry: { type: 'LineString', coordinates: linea } });
+    }
+    return { type: 'FeatureCollection', features };
+  }
   function redAjustada(u = umbralFrag(), min = st.fragMin) {
     const red = st.geo?.red, feats = st.geo?.parches?.features || [];
     if (!red?.nodos || !window.CHCP_RED) return null;
@@ -316,6 +350,12 @@
           : modo === 'puentes' ? `<div><i style="background:#e8590c"></i>Parche puente: sin él la red se parte</div><div><i style="background:#1b5e20"></i>Gran hábitat: aporta mucho por su tamaño</div><div><i style="background:#dfe8d7"></i>Resto de parches</div><p class="pe-lg-nota">Los 10 parches cuya pérdida más bajaría la conectividad (dIIC). Grupos muestra cómo está dividido el bosque; Puentes, qué parches impiden que se divida.</p>${base500}`
           : `<div><i style="background:${COLOR_IMPORTANCIA.Alta}"></i>Prioridad alta: conservar primero</div><div><i style="background:${COLOR_IMPORTANCIA.Media}"></i>Prioridad media: soporte de la red</div><div><i style="background:${COLOR_IMPORTANCIA.Baja}"></i>Prioridad baja: valor local</div><p class="pe-lg-nota">Índice conector del parche: conexiones, papel de paso, tamaño.</p>${base500}`;
         return `<div class="pe-lg"><b>Parches de bosque 2021</b><div class="pe-lg-modo pe-lg-modo4" role="radiogroup" aria-label="Colorear los parches por">${b('importancia', 'Prioridad')}${b('red', 'Grupos')}${b('puentes', 'Puentes')}${b('conexiones', 'Conexiones')}</div>${cuerpoL}</div>`;
+      }
+      if (c.k === 'brechas') {
+        const br = brechasAjustadas() || geoParches()?.brechas, n = br?.features?.length || 0, uB = st.vistaPol ? umbralBase() : umbralFrag();
+        return `<div class="pe-lg"><div><i style="background:${c.color}"></i>${esc(c.nombre)} (${number(n, 0)})</div><p class="pe-lg-nota">${n
+          ? `Tramo más corto desde cada parche aislado (sin vecino a menos de ${number(uB, 0)} m) hasta su vecino más cercano, si está a menos de 1 km. Son candidatos a revisar, no corredores diseñados.`
+          : `Ningún parche queda aislado a ${number(uB, 0)} m, así que no hay brechas que cerrar${uB > 250 && !st.vistaPol ? '. Con una distancia menor (250 m) pueden aparecer' : ''}. Para diseñar corredores entre grupos, use el simulador.`}</p></div>`;
       }
       return `<div class="pe-lg"><div><i style="background:${c.color}"></i>${esc(c.nombre)}</div></div>`;
     });
