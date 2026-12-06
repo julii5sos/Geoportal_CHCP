@@ -677,7 +677,7 @@
   function resumenFinca() {
     const x = mio.enlaces, c = mio.cbm, ancho = anchoMio();
     if (!x && !c) {
-      if (mio.analizado) { $('#rs-resumen').innerHTML = '<div class="rs-res-top"><span class="rs-res-et">Corredor de sus fincas</span></div><p class="rs-titular">Su polígono está fuera del área con cobertura del simulador (la cuenca y unos 15 km alrededor), así que no se pueden trazar corredores. Revise que el archivo sea el correcto.</p>'; return; }
+      if (mio.analizado) { $('#rs-resumen').innerHTML = '<div class="rs-res-top"><span class="rs-res-et">Corredor de sus fincas</span></div><p class="rs-titular">Su polígono está fuera del área con cobertura del simulador (la cuenca y 25 km alrededor), así que no se pueden trazar corredores. Revise que el archivo sea el correcto.</p>'; return; }
       $('#rs-resumen').innerHTML = `<div class="rs-res-top"><span class="rs-res-et">Corredor de sus fincas</span></div><p class="rs-titular">Pulse «Diseñar el corredor de mis fincas» para trazar los corredores que unen el bosque de sus fincas entre sí y hasta el Corredor Mesoamericano.</p>`;
       return;
     }
@@ -1014,7 +1014,7 @@
 
   let entornoPromesa = null;
   /**
-   * Capas de la cuenca más su entorno (15 km alrededor, la extensión de los assets SINIA), para
+   * Capas de la cuenca más su entorno (25 km alrededor; SINIA llega a unos 15 km y más allá JRC y ESRI), para
    * que una ruta pueda salir de la cuenca y llegar al tramo del Corredor Mesoamericano más
    * cercano. Si el entorno todavía no está precalculado, se usan las capas de la cuenca.
    */
@@ -1780,7 +1780,7 @@
     mio.capaEnlaces = null;
     const caja = $('#rs-rutas');
     if (!mio.geo || (!mio.enlaces && !mio.cbm)) {
-      if (mio.geo) { caja.hidden = false; caja.innerHTML = '<p class="rs-warn">Su polígono está fuera del área con cobertura del simulador (la cuenca y unos 15 km alrededor), así que no se pueden trazar corredores.</p>'; }
+      if (mio.geo) { caja.hidden = false; caja.innerHTML = '<p class="rs-warn">Su polígono está fuera del área con cobertura del simulador (la cuenca y 25 km alrededor), así que no se pueden trazar corredores.</p>'; }
       resumenFinca(); return;
     }
     const ancho = anchoMio();
